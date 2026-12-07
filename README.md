@@ -87,7 +87,7 @@ Junte a galera por qualquer fonte. O SyncUp compara todos com todos, forma as du
 
 ![Match](docs/img/match.jpg)
 
-No navegador (desde a 1.16), o Match junta de 2 a 16 pessoas por ZIP ou convite e mostra cada par num cartão de namoro: a nota em corações, os artistas que os dois amam e um bilhetinho com o que cada um deveria ouvir. Tem stories com som e pôster do "casal do grupo". O convite gerado no navegador abre no app para PC e vice-versa.
+No navegador (desde a 1.16), o Match junta de 2 a 16 pessoas por ZIP ou convite e mostra cada par como um dueto: a nota de sintonia, as faixas que os dois têm em comum e o Lado B, com o que cada um deveria ouvir do outro. Tem stories com som e pôster do "dueto mais afinado". O convite gerado no navegador abre no app para PC e vice-versa.
 
 Fontes aceitas no app para PC, que podem ser misturadas:
 

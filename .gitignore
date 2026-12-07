@@ -2,14 +2,9 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .ruff_cache/
-.syncup_cache/
 .venv/
-exemplos_ficticios/
 # Históricos reais não devem ser acrescentados ao código-fonte.
 *.zip
-
-# Perfis coletados pelo login do Spotify (dados pessoais)
-perfis_spotify/
 
 # Grafo local do graphify (gerado; não vai para o repositório)
 graphify-out/

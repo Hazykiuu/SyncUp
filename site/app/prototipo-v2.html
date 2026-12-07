@@ -7,216 +7,138 @@
 <meta name="robots" content="noindex">
 <style>
 @font-face { font-family: Figtree; src: url('../assets/Figtree.ttf') format('truetype'); font-weight: 300 900; font-display: swap; }
-@font-face { font-family: 'Dela Gothic One'; src: url('../assets/fonts/dela-gothic-one-400-latin.woff2') format('woff2'); font-display: swap; }
 :root {
-  --pista: #0b0714; --a: #2de38a; --b: #b9a6ff; --destaque: #ffd23f;
-  --texto: #f6f2ff; --sub: #c9c0dc; --contorno: #1a1f8c; --cantado: #c4122f;
-  --sai: cubic-bezier(.16, 1, .3, 1);
+  --l1: #1ed760; --l2: #55cc94; --l3: #8dc2cb; --l4: #c4b7ff; /* a rampa das 4 barras da logo */
+  --tinta: #0c0b10; --ouro: #ffd23f; --sai: cubic-bezier(.16, 1, .3, 1); --salta: cubic-bezier(.34, 1.56, .64, 1);
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: #05030a; color: var(--texto); font-family: Figtree, system-ui, sans-serif; }
-::selection { background: var(--destaque); color: #0b0714; }
+html, body { margin: 0; height: 100%; background: #000; font-family: Figtree, system-ui, sans-serif; }
+::selection { background: var(--ouro); color: var(--tinta); }
 body { display: grid; place-items: center; overscroll-behavior: none; }
 
 .story {
-  position: relative; width: min(100vw, calc(100svh * 9 / 16)); aspect-ratio: 9 / 16; max-height: 100svh;
-  overflow: hidden; background: var(--pista); container-type: inline-size; isolation: isolate;
-  cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+  position: relative; width: min(100vw, calc(100svh * 9 / 16)); aspect-ratio: 9 / 16; max-height: 100svh; overflow: hidden;
+  container-type: inline-size; isolation: isolate; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+  background: var(--tinta); color: #fff;
 }
-#cena { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
-.palco { position: absolute; inset: 0; z-index: 1; display: grid; grid-template-rows: 28% auto auto 1fr auto; justify-items: center; padding: 0 6cqw 3cqw; }
+/* o corte de cor: o campo novo entra como uma faixa que cresce de baixo */
+.campo { position: absolute; inset: 0; background: var(--ouro); clip-path: inset(100% 0 0 0); z-index: 0; }
+.revelado .campo { clip-path: inset(0 0 0 0); transition: clip-path .55s var(--sai); }
 
-/* Faixa do videokê: número e modo, como a tela antes da música começar */
-.faixa { grid-row: 2; display: flex; gap: 2.4cqw; align-items: baseline; font: 400 max(12px, 3.4cqw) 'Dela Gothic One', sans-serif; letter-spacing: .04em; color: var(--destaque); font-variant-numeric: tabular-nums; }
-.faixa span { font: 800 max(12px, 3cqw) Figtree, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--sub); }
+.topo { position: absolute; top: 5cqw; left: 6cqw; right: 6cqw; z-index: 3; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: max(12px, 3.2cqw); letter-spacing: .02em; }
+.marca { display: inline-flex; align-items: flex-end; gap: .9cqw; height: 4cqw; }
+.marca i { width: 1.1cqw; border-radius: 1cqw; }
+.marca i:nth-child(1) { height: 55%; background: var(--l1); } .marca i:nth-child(2) { height: 100%; background: var(--l2); }
+.marca i:nth-child(3) { height: 40%; background: var(--l3); } .marca i:nth-child(4) { height: 75%; background: var(--l4); }
+.revelado .topo { color: var(--tinta); transition: color .3s .2s; }
 
-.capa { grid-row: 3; margin: 2.6cqw 0 0; width: 40cqw; display: grid; gap: 2cqw; justify-items: center; }
-.capa img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: block; border-radius: 3px; box-shadow: 0 3cqw 8cqw -2cqw rgb(0 0 0 / .85); }
-.capa figcaption { max-width: 100%; font-size: max(12px, 3.2cqw); color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.capa figcaption b { color: var(--texto); font-weight: 700; }
+/* ---------- Tempo 1: suspense ---------- */
+.pergunta { position: absolute; top: 15cqw; left: 6cqw; right: 6cqw; z-index: 2; margin: 0; font-weight: 900; font-size: 14.5cqw; line-height: .9; letter-spacing: -.035em; text-wrap: balance; }
+.pergunta em { font-style: normal; color: var(--l1); } .pergunta em + em { color: var(--l4); }
+.toque { position: absolute; bottom: 8cqw; left: 0; right: 0; z-index: 2; text-align: center; font-weight: 800; font-size: max(14px, 4cqw); animation: chama 1.6s ease-in-out infinite; }
+@keyframes chama { 50% { opacity: .45; } }
+.revelado :is(.pergunta, .toque) { opacity: 0; transform: translateY(-6cqw); transition: opacity .2s, transform .35s var(--sai); pointer-events: none; }
 
-/* Letra: branca com contorno azul; o cantado vira amarelo com contorno vermelho, sílaba a sílaba */
-.letra { grid-row: 4; align-self: start; margin: 5cqw 0 0; text-align: center; }
-.letra small { display: block; margin-top: 2.4cqw; font: 400 max(13px, 3.6cqw)/1.4 Figtree, sans-serif; color: var(--sub); }
-.letra small strong { color: var(--texto); font-weight: 800; }
-.verso { position: relative; display: block; font: 400 12.5cqw/1 'Dela Gothic One', sans-serif; letter-spacing: -.01em; white-space: nowrap; }
-.verso > span { display: block; color: #fff; -webkit-text-stroke: 2.2cqw var(--contorno); paint-order: stroke fill; }
-.verso > span + span { position: absolute; inset: 0; color: var(--destaque); -webkit-text-stroke-color: var(--cantado); clip-path: inset(-20% 100% -20% 0); animation: canta 1.9s steps(7, jump-none) 1.5s forwards; }
-@keyframes canta { to { clip-path: inset(-20% 0 -20% 0); } }
+/* ---------- As 4 barras em 3D: cada uma é uma pílula com espessura (camadas empilhadas em Z) ---------- */
+.palco3d { position: absolute; left: 0; right: 0; bottom: 22cqw; height: 78cqw; z-index: 1; perspective: 140cqw; perspective-origin: 50% 20%; transition: bottom .7s var(--sai), height .7s var(--sai); }
+.grupo { position: absolute; inset: 0; transform-style: preserve-3d; animation: gira 5s ease-in-out infinite alternate; }
+@keyframes gira { from { transform: rotateX(-10deg) rotateY(-38deg); } to { transform: rotateX(-10deg) rotateY(38deg); } }
+.barra { position: absolute; bottom: 0; left: calc(50% + var(--x) * 1cqw - 7cqw); width: 14cqw; height: calc(var(--h) * 1%); transform-style: preserve-3d; transition: height .9s var(--salta); }
+.barra b { position: absolute; inset: 0; border-radius: 7cqw; background: var(--c); transform: translateZ(calc(var(--z) * 1cqw)); }
+.barra b:not(:first-child):not(:last-child) { filter: brightness(.62); } /* as camadas do meio fazem a lateral, mais escura */
+.revelado .grupo { animation: assenta 1.1s var(--sai) forwards; }
+@keyframes assenta { to { transform: rotateX(0deg) rotateY(0deg); } }
+.revelado .palco3d { bottom: 126cqw; height: 40cqw; }
 
-.rodape { grid-row: 5; width: 100%; display: grid; gap: 4cqw; text-align: center; }
-.rodape p { margin: 0; font-size: max(13px, 3.7cqw); line-height: 1.4; color: var(--sub); text-wrap: balance; }
-.rodape p strong { color: var(--texto); font-weight: 800; }
+/* ---------- Tempo 2: revelação ---------- */
+.revela { position: absolute; inset: 0; z-index: 2; color: var(--tinta); pointer-events: none; }
+.numero { position: absolute; left: 4cqw; right: 4cqw; top: 54cqw; margin: 0; font-weight: 900; font-size: 46cqw; line-height: .8; letter-spacing: -.05em; font-variant-numeric: tabular-nums; text-align: center; opacity: 0; transform: scale(1.35); }
+.numero small { font-size: .45em; letter-spacing: -.02em; }
+.revelado .numero { opacity: 1; transform: none; transition: opacity .15s .55s, transform .7s .55s var(--salta); }
+.quem { position: absolute; left: 6cqw; right: 6cqw; top: 98cqw; display: grid; grid-template-columns: auto 1fr; gap: 4cqw; align-items: center; opacity: 0; transform: translateY(5cqw); }
+.revelado .quem { opacity: 1; transform: none; transition: opacity .3s 1.1s, transform .6s 1.1s var(--sai); }
+.quem img { width: 26cqw; height: 26cqw; border-radius: 2px; display: block; box-shadow: 0 2cqw 5cqw -1cqw rgb(12 11 16 / .45); rotate: -4deg; }
+.quem h2 { margin: 0; font-weight: 900; font-size: 9.5cqw; line-height: .95; letter-spacing: -.03em; }
+.quem p { margin: 1.6cqw 0 0; font-weight: 600; font-size: max(13px, 3.6cqw); line-height: 1.35; }
+.frase { position: absolute; left: 6cqw; right: 6cqw; top: 132cqw; margin: 0; font-weight: 800; font-size: max(15px, 5cqw); line-height: 1.2; opacity: 0; }
+.frase mark { background: var(--tinta); color: var(--ouro); padding: 0 .2em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.revelado .frase { opacity: 1; transition: opacity .3s 1.4s; }
 .compartilhar {
-  justify-self: center; min-height: 48px; padding: 0 8cqw; border: 0; border-radius: 12px; background: var(--destaque); color: #0b0714;
-  font: 400 max(14px, 3.9cqw) 'Dela Gothic One', sans-serif; letter-spacing: .03em; cursor: pointer;
-  box-shadow: 0 1cqw 0 #b88f00, 0 2cqw 5cqw -1cqw rgb(255 210 63 / .45); transition: translate .1s ease-out, box-shadow .1s ease-out;
+  position: absolute; left: 50%; bottom: 7cqw; translate: -50% 0; z-index: 3; min-height: 48px; padding: 0 8cqw; border: 0; border-radius: 999px;
+  background: var(--tinta); color: #fff; font: 800 max(14px, 4cqw) Figtree, sans-serif; cursor: pointer; opacity: 0; pointer-events: none; transition: scale .12s ease-out;
 }
-.compartilhar:active { translate: 0 1cqw; box-shadow: 0 0 0 #b88f00, 0 1cqw 3cqw -1cqw rgb(255 210 63 / .35); }
-.compartilhar:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
-.aviso { position: absolute; top: 2.5cqw; left: 0; right: 0; z-index: 2; text-align: center; font-size: 12px; color: rgb(255 255 255 / .5); }
+.revelado .compartilhar { opacity: 1; pointer-events: auto; transition: opacity .3s 1.6s, scale .12s ease-out; }
+.compartilhar:active { scale: .96; }
+.compartilhar:focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+.aviso { position: absolute; bottom: 1.6cqw; left: 0; right: 0; z-index: 3; text-align: center; font-size: 11px; opacity: .55; }
+.revelado .aviso { color: var(--tinta); }
 
-@media (prefers-reduced-motion: reduce) { .verso > span + span { animation: none; clip-path: inset(-20% 0 -20% 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .grupo, .toque { animation: none; } .grupo { transform: rotateX(-8deg) rotateY(-24deg); }
+  .revelado .grupo { animation: none; transform: none; }
+  .story * { transition-duration: .01s !important; transition-delay: 0s !important; }
+}
 </style>
 </head>
 <body>
-<main class="story" aria-label="Story de abertura da Dupla (protótipo)">
-  <canvas id="cena" aria-hidden="true"></canvas>
-  <div class="aviso">Protótipo V2.0 · dados e capa de exemplo · toque para tocar de novo</div>
-  <div class="palco">
-    <div class="faixa"><span>Dupla · faixa</span>04172</div>
-    <figure class="capa"><img src="fixtures/capas/capa-3.jpg" alt="Capa de My Kind of Woman, de Mac DeMarco (exemplo)" width="300" height="300"><figcaption><b>My Kind of Woman</b> · Mac DeMarco</figcaption></figure>
-    <h1 class="letra"><span class="verso"><span>Rafa &amp; Lu</span><span aria-hidden="true">Rafa &amp; Lu</span></span>
-      <small><strong>72% de escuta em comum. Quase afinados.</strong><br>38 artistas · mar 2023 → nov 2026</small></h1>
-    <div class="rodape">
-      <button class="compartilhar" type="button">Compartilhar</button>
+<main class="story" id="story" aria-label="Story de abertura da Dupla (protótipo)" aria-live="polite">
+  <div class="campo" aria-hidden="true"></div>
+  <div class="topo"><span class="marca" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>SyncUp · Dupla</span></div>
+
+  <h1 class="pergunta">Quanto <em>Rafa</em> e <em>Lu</em> combinam?</h1>
+  <div class="toque" role="button" tabindex="0">Toque para revelar</div>
+
+  <div class="palco3d" aria-hidden="true"><div class="grupo" id="grupo"></div></div>
+
+  <div class="revela">
+    <p class="numero">72<small>%</small></p>
+    <div class="quem">
+      <img src="fixtures/capas/capa-3.jpg" alt="Capa de My Kind of Woman, de Mac DeMarco (exemplo)" width="300" height="300">
+      <div><h2>Rafa &amp; Lu</h2><p>38 artistas em comum<br>mar 2023 → nov 2026</p></div>
     </div>
+    <p class="frase"><mark>Quase afinados.</mark> A música que mais une vocês: My Kind of Woman.</p>
   </div>
+  <button class="compartilhar" type="button">Compartilhar</button>
+  <div class="aviso">Protótipo V2.0 · dados e capa de exemplo</div>
 </main>
 <script>
-const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const tela = document.getElementById('cena'), ctx = tela.getContext('2d');
-let W, H, dpr, inicio = performance.now();
-
-const COR = { a: [45, 227, 138], b: [185, 166, 255], juntos: [255, 61, 139], ouro: [255, 210, 63] };
-const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
-const sai = (x) => 1 - Math.pow(1 - Math.min(Math.max(x, 0), 1), 4);
-
-/* ---------- Piso: "72%" em matriz 5x7 sobre 19 x 9 ladrilhos ---------- */
-const FONTE = {
-  '7': ['11111', '00001', '00010', '00100', '01000', '01000', '01000'],
-  '2': ['01110', '10001', '00001', '00010', '00100', '01000', '11111'],
-  '%': ['11001', '11010', '00010', '00100', '01000', '01011', '10011'],
-};
-const COLS = 19, LINHAS = 9;
-const acende = new Map(); // índice -> ordem
-let ordem = 0;
-for (let c = 0; c < COLS; c++) for (let l = 0; l < 7; l++) {
-  const k = Math.floor((c - 1) / 6), x = (c - 1) % 6, ch = '72%'[k];
-  if (ch && x >= 0 && x < 5 && FONTE[ch][l][x] === '1') acende.set((l + 1) * COLS + c, ordem++);
-}
-
-/* ---------- Globo: espelhinhos com tom próprio e uma fresta escura entre eles ---------- */
-const FAIXAS = 16, POR = 32;
-const tom = Array.from({ length: FAIXAS * POR }, () => Math.random());
-
-function medir() {
-  dpr = Math.min(devicePixelRatio || 1, 2);
-  const r = tela.getBoundingClientRect(); W = r.width; H = r.height;
-  tela.width = W * dpr; tela.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-}
-
-function feixe(x0, y0, x1, y1, abertura, cor, forca) {
-  // cone de luz: claro no eixo, some nas bordas e no fim
-  const ang = Math.atan2(y1 - y0, x1 - x0), comp = Math.hypot(x1 - x0, y1 - y0);
-  ctx.save(); ctx.translate(x0, y0); ctx.rotate(ang);
-  for (const [larg, a] of [[1, .10], [.62, .14], [.3, .2]]) {
-    const g = ctx.createLinearGradient(0, 0, comp, 0);
-    g.addColorStop(0, rgba(cor, a * forca * 1.6)); g.addColorStop(.75, rgba(cor, a * forca)); g.addColorStop(1, rgba(cor, 0));
-    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -2); ctx.lineTo(comp, -abertura * larg); ctx.lineTo(comp, abertura * larg); ctx.lineTo(0, 2); ctx.fill();
-  }
-  ctx.restore();
-}
-
-function poca(x, y, rx, cor, forca) {
-  const g = ctx.createRadialGradient(x, y, 0, x, y, rx);
-  g.addColorStop(0, rgba(cor, .55 * forca)); g.addColorStop(1, rgba(cor, 0));
-  ctx.save(); ctx.translate(x, y); ctx.scale(1, .28); ctx.translate(-x, -y);
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rx, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-}
-
-function piso(t) {
-  // projeção de verdade: o fundo da pista some na névoa
-  const topo = H * .745, base = H * .915, meio = W / 2, largFundo = W * .74, largFrente = W * .98;
-  const p = (u, v) => { const z = v, larg = largFundo + (largFrente - largFundo) * z * z; return [meio + (u - .5) * larg, topo + (base - topo) * (.35 * z + .65 * z * z)]; };
-  for (let l = 0; l < LINHAS; l++) for (let c = 0; c < COLS; c++) {
-    const g = .08, u0 = (c + g) / COLS, u1 = (c + 1 - g) / COLS, v0 = (l + g) / LINHAS, v1 = (l + 1 - g) / LINHAS;
-    const pts = [p(u0, v0), p(u1, v0), p(u1, v1), p(u0, v1)];
-    const n = l * COLS + c, k = acende.get(n);
-    const aceso = k !== undefined ? (reduzir ? 1 : sai((t - 2500 - k * 32) / 260)) : 0;
-    const nevoa = .35 + .65 * (l / LINHAS);
-    const cx = (pts[0][0] + pts[2][0]) / 2, cy = (pts[0][1] + pts[2][1]) / 2, r = (pts[1][0] - pts[0][0]) * .9;
-    let base = `rgba(28,18,46,${.9 * nevoa})`;
-    ctx.fillStyle = base; ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fill();
-    if (aceso > 0) {
-      const gl = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-      gl.addColorStop(0, `rgba(255,236,244,${aceso * nevoa})`); gl.addColorStop(.35, rgba(COR.juntos, aceso * nevoa)); gl.addColorStop(1, rgba([150, 20, 70], aceso * .9 * nevoa));
-      ctx.fillStyle = gl; ctx.fill();
-    }
-  }
-  // brilho dos ladrilhos acesos refletido na pista
-  const halo = ctx.createRadialGradient(W / 2, H * .86, 0, W / 2, H * .86, W * .6);
-  halo.addColorStop(0, rgba(COR.juntos, .16 * sai((t - 2600) / 900))); halo.addColorStop(1, rgba(COR.juntos, 0));
-  ctx.fillStyle = halo; ctx.fillRect(0, H * .6, W, H * .4);
-}
-
-function globo(t, giro) {
-  const cx = W / 2, cy = H * .145, R = W * .155;
-  ctx.strokeStyle = '#2a2238'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, cy - R); ctx.stroke();
-  ctx.fillStyle = '#0d0a14'; ctx.beginPath(); ctx.arc(cx, cy, R * 1.005, 0, Math.PI * 2); ctx.fill(); // as frestas
-  for (let f = 0; f < FAIXAS; f++) {
-    const t0 = (f / FAIXAS) * Math.PI - Math.PI / 2, t1 = ((f + 1) / FAIXAS) * Math.PI - Math.PI / 2, tm = (t0 + t1) / 2;
-    for (let m = 0; m < POR; m++) {
-      const l0 = (m / POR) * Math.PI * 2 + giro, l1 = ((m + 1) / POR) * Math.PI * 2 + giro, lm = (l0 + l1) / 2;
-      const nx = Math.cos(tm) * Math.sin(lm), ny = Math.sin(tm), nz = Math.cos(tm) * Math.cos(lm);
-      if (nz <= .04) continue;
-      const P = (tt, ll) => [cx + R * Math.cos(tt) * Math.sin(ll), cy + R * Math.sin(tt)];
-      const s = .07, ta = t0 + (t1 - t0) * s, tb = t1 - (t1 - t0) * s, la = l0 + (l1 - l0) * s, lb = l1 - (l1 - l0) * s;
-      const q = [P(ta, la), P(ta, lb), P(tb, lb), P(tb, la)];
-      // cada espelho reflete o que está na frente dele: o refletor verde à esquerda, o lilás à direita, a pista embaixo
-      const k = tom[f * POR + m];
-      const verde = Math.max(0, -nx * .9 + ny * .3), lilas = Math.max(0, nx * .9 + ny * .3), pista = Math.max(0, ny) * .5;
-      const chave = Math.pow(Math.max(0, -.35 * nx - .55 * ny + .76 * nz), 6);
-      const faisca = !reduzir && ((k * 9973 + t / 70) % 160) < 1.1;
-      let r = 34 + k * 40 + chave * 220, g = 32 + k * 38 + chave * 215, b = 44 + k * 44 + chave * 225;
-      r += verde * COR.a[0] * .55 + lilas * COR.b[0] * .55 + pista * COR.juntos[0] * .5;
-      g += verde * COR.a[1] * .55 + lilas * COR.b[1] * .55 + pista * COR.juntos[1] * .5;
-      b += verde * COR.a[2] * .55 + lilas * COR.b[2] * .55 + pista * COR.juntos[2] * .5;
-      const borda = Math.pow(nz, .5); // escurece na beira da esfera
-      ctx.fillStyle = faisca ? '#fff' : `rgb(${Math.min(255, r * borda)},${Math.min(255, g * borda)},${Math.min(255, b * borda)})`;
-      ctx.beginPath(); q.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fill();
-      if (faisca) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const [x, y] = q[0]; const g2 = ctx.createRadialGradient(x, y, 0, x, y, R * .5); g2.addColorStop(0, 'rgba(255,255,255,.55)'); g2.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g2; ctx.fillRect(x - R * .5, y - R * .5, R, R); ctx.restore(); }
-    }
-  }
-  return [cx, cy, R];
-}
-
-function quadro(agora) {
-  const t = reduzir ? 99999 : agora - inicio, giro = reduzir ? .5 : t / 3200;
-  ctx.globalCompositeOperation = 'source-over';
-  const fundo = ctx.createLinearGradient(0, 0, 0, H); fundo.addColorStop(0, '#120a20'); fundo.addColorStop(.55, '#0b0714'); fundo.addColorStop(1, '#07040d');
-  ctx.fillStyle = fundo; ctx.fillRect(0, 0, W, H);
-
-  // refletores: entram um depois do outro e param apontando para a dupla
-  ctx.globalCompositeOperation = 'lighter';
-  const ea = sai((t - 500) / 1300), eb = sai((t - 950) / 1300);
-  const alvoA = W * (.18 + .18 * ea), alvoB = W * (.82 - .18 * eb);
-  if (ea > 0) { feixe(-W * .05, H * .02, alvoA, H * .86, W * .2, COR.a, ea); poca(alvoA, H * .86, W * .32, COR.a, ea); }
-  if (eb > 0) { feixe(W * 1.05, H * .02, alvoB, H * .86, W * .2, COR.b, eb); poca(alvoB, H * .86, W * .32, COR.b, eb); }
-
-  // pontos de luz do globo varrendo a pista e as paredes
-  for (let k = 0; k < 34; k++) {
-    const a = k * 2.399 + giro * 1.6, alt = ((k * 0.618) % 1), vis = Math.sin(a) * .5 + .5;
-    if (vis < .25) continue;
-    const x = W / 2 + Math.cos(a) * W * .7, y = H * (.05 + alt * .6), cor = [COR.a, COR.b, COR.juntos, COR.ouro, [255, 255, 255]][k % 5];
-    const rr = 2 + vis * 5, g = ctx.createRadialGradient(x, y, 0, x, y, rr * 2.2);
-    g.addColorStop(0, rgba(cor, .7 * vis)); g.addColorStop(1, rgba(cor, 0));
-    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, rr * 2.2, rr * 1.5, 0, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.globalCompositeOperation = 'source-over';
-  piso(t);
-  globo(t, giro);
-  if (!reduzir) requestAnimationFrame(quadro);
-}
-
-medir(); addEventListener('resize', () => { medir(); if (reduzir) requestAnimationFrame(quadro); });
-requestAnimationFrame(quadro);
-
-document.querySelector('.story').addEventListener('click', (e) => {
-  if (e.target.closest('button')) return;
-  inicio = performance.now();
-  const v = document.querySelector('.verso > span + span'); v.style.animation = 'none'; v.offsetWidth; v.style.animation = '';
+// As 4 barras da logo: alturas da marca (55, 100, 40, 75) e as cores da rampa
+const BARRAS = [[55, '--l1'], [100, '--l2'], [40, '--l3'], [75, '--l4']];
+const CAMADAS = 18, grupo = document.getElementById('grupo');
+const els = BARRAS.map(([h, cor], k) => {
+  const b = document.createElement('div');
+  b.className = 'barra';
+  b.style.cssText = `--x:${(k - 1.5) * 17};--h:${h};--c:var(${cor})`;
+  for (let z = 0; z < CAMADAS; z++) { const c = document.createElement('b'); c.style.setProperty('--z', (z - (CAMADAS - 1) / 2) * 0.55); b.append(c); }
+  grupo.append(b);
+  return b;
 });
+
+const story = document.getElementById('story');
+let eq;
+function revelar() {
+  if (story.classList.contains('revelado')) return;
+  story.classList.add('revelado');
+  // as barras saltam como equalizador e assentam como régua do 72%
+  const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const final = BARRAS.map(([h]) => h); // assentam no desenho da logo
+  if (reduzir) { els.forEach((b, k) => b.style.setProperty('--h', final[k])); return; }
+  let n = 0;
+  eq = setInterval(() => {
+    els.forEach((b, k) => b.style.setProperty('--h', 20 + Math.random() * 80));
+    if (++n > 4) { clearInterval(eq); els.forEach((b, k) => b.style.setProperty('--h', final[k])); }
+  }, 140);
+}
+function recomecar() {
+  clearInterval(eq);
+  story.classList.remove('revelado');
+  els.forEach((b, k) => b.style.setProperty('--h', BARRAS[k][0]));
+}
+story.addEventListener('click', (e) => {
+  if (e.target.closest('.compartilhar')) return;
+  story.classList.contains('revelado') ? recomecar() : revelar();
+});
+document.querySelector('.toque').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); revelar(); } });
 </script>
 </body>
 </html>

@@ -35,9 +35,10 @@ body { display: grid; place-items: center; overscroll-behavior: none; }
 /* ---------- Tempo 1: suspense ---------- */
 .pergunta { position: absolute; top: 15cqw; left: 6cqw; right: 6cqw; z-index: 2; margin: 0; font-weight: 900; font-size: 14.5cqw; line-height: .9; letter-spacing: -.035em; text-wrap: balance; }
 .pergunta em { font-style: normal; color: var(--l1); } .pergunta em + em { color: var(--l4); }
-.toque { position: absolute; bottom: 8cqw; left: 0; right: 0; z-index: 2; text-align: center; font-weight: 800; font-size: max(14px, 4cqw); animation: chama 1.6s ease-in-out infinite; }
+.toque { position: absolute; bottom: 8cqw; left: 50%; translate: -50% 0; z-index: 2; min-height: 48px; padding: 0 6cqw; border: 0; border-radius: 999px; background: none; color: inherit; font: 800 max(14px, 4cqw) Figtree, sans-serif; cursor: pointer; animation: chama 1.6s ease-in-out infinite; }
+.toque:focus-visible { outline: 3px solid var(--l1); outline-offset: 2px; animation: none; }
 @keyframes chama { 50% { opacity: .45; } }
-.revelado :is(.pergunta, .toque) { opacity: 0; transform: translateY(-6cqw); transition: opacity .2s, transform .35s var(--sai); pointer-events: none; }
+.revelado :is(.pergunta, .toque) { opacity: 0; transform: translateY(-6cqw); transition: opacity .2s, transform .35s var(--sai), visibility 0s .35s; pointer-events: none; visibility: hidden; }
 
 /* ---------- As 4 barras em 3D: cada uma é uma pílula com espessura (camadas empilhadas em Z) ---------- */
 .palco3d { position: absolute; left: 0; right: 0; bottom: 22cqw; height: 78cqw; z-index: 1; perspective: 140cqw; perspective-origin: 50% 20%; transition: bottom .7s var(--sai), height .7s var(--sai); }
@@ -52,7 +53,8 @@ body { display: grid; place-items: center; overscroll-behavior: none; }
 
 /* ---------- Tempo 2: revelação ---------- */
 .revela { position: absolute; inset: 0; z-index: 2; color: var(--tinta); pointer-events: none; }
-.numero { position: absolute; left: 4cqw; right: 4cqw; top: 54cqw; margin: 0; font-weight: 900; font-size: 46cqw; line-height: .8; letter-spacing: -.05em; font-variant-numeric: tabular-nums; text-align: center; opacity: 0; transform: scale(1.35); }
+.story:not(.revelado) :is(.revela, .compartilhar) { visibility: hidden; }
+.numero { position: absolute; left: 4cqw; right: 4cqw; top: 54cqw; margin: 0; font-weight: 900; font-size: 46cqw; line-height: .8; letter-spacing: -.04em; font-variant-numeric: tabular-nums; text-align: center; opacity: 0; transform: scale(1.35); }
 .numero small { font-size: .45em; letter-spacing: -.02em; }
 .revelado .numero { opacity: 1; transform: none; transition: opacity .15s .55s, transform .7s .55s var(--salta); }
 .quem { position: absolute; left: 6cqw; right: 6cqw; top: 98cqw; display: grid; grid-template-columns: auto 1fr; gap: 4cqw; align-items: center; opacity: 0; transform: translateY(5cqw); }
@@ -81,16 +83,16 @@ body { display: grid; place-items: center; overscroll-behavior: none; }
 </style>
 </head>
 <body>
-<main class="story" id="story" aria-label="Story de abertura da Dupla (protótipo)" aria-live="polite">
+<main class="story" id="story" aria-label="Story de abertura da Dupla (protótipo)">
   <div class="campo" aria-hidden="true"></div>
   <div class="topo"><span class="marca" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>SyncUp · Dupla</span></div>
 
   <h1 class="pergunta">Quanto <em>Rafa</em> e <em>Lu</em> combinam?</h1>
-  <div class="toque" role="button" tabindex="0">Toque para revelar</div>
+  <button class="toque" type="button">Toque para revelar</button>
 
   <div class="palco3d" aria-hidden="true"><div class="grupo" id="grupo"></div></div>
 
-  <div class="revela">
+  <div class="revela" aria-live="polite">
     <p class="numero">72<small>%</small></p>
     <div class="quem">
       <img src="fixtures/capas/capa-3.jpg" alt="Capa de My Kind of Woman, de Mac DeMarco (exemplo)" width="300" height="300">
@@ -138,7 +140,9 @@ story.addEventListener('click', (e) => {
   if (e.target.closest('.compartilhar')) return;
   story.classList.contains('revelado') ? recomecar() : revelar();
 });
-document.querySelector('.toque').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); revelar(); } });
+const toque = document.querySelector('.toque'), compartilhar = document.querySelector('.compartilhar');
+toque.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); revelar(); compartilhar.focus({ preventScroll: true }); } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && story.classList.contains('revelado')) { recomecar(); toque.focus({ preventScroll: true }); } });
 </script>
 </body>
 </html>

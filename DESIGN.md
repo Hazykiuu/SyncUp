@@ -135,9 +135,9 @@ Noite quase preta, com três cores de pessoa que carregam significado e nunca s�
 - **Fio** (`hairline`): bordas de 1 px e separadores.
 
 ### Named Rules
-**The Cor de Pessoa Rule.** Verde é a pessoa A, lilás é a B e rosa é "juntos", em todos os modos, stories e pôsteres. Uma cor de pessoa nunca é usada só para enfeitar.
+**The Cor de Pessoa Rule.** No app, verde é a pessoa A, lilás é a B e rosa é "juntos", em todos os modos, stories e pôsteres. Uma cor de pessoa nunca é usada só para enfeitar. Na landing, as cores da logo seguem a Logo Rule.
 
-**The Logo Rule.** O degradê verde → violeta existe nas 4 barras da logo (`--logo-1..4`, feitas com `color-mix`) e quase em nenhum outro lugar. Degradê fora da logo só se tiver sentido, como a cor da capa no fundo do story ou a capa de playlist.
+**The Logo Rule.** O degradê verde → violeta nasce nas 4 barras da logo (`--logo-1..4`, feitas com `color-mix`) e quer dizer "você → a outra pessoa". Na landing, desde a 1.22, as 4 cores da logo dão cor aos modos, ao painel atrás do mock, ao respiro em degradê e aos números e passos. No app, degradê só com sentido: a cor da capa no fundo do story e a capa de playlist.
 
 **The Tinta Rule.** Cada modo tinge a interface pela variável `--tinta` (um trio RGB): verde na Dupla e no Wrapped, laranja na Batalha, rosa no Match.
 

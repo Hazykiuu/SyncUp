@@ -7,187 +7,216 @@
 <meta name="robots" content="noindex">
 <style>
 @font-face { font-family: Figtree; src: url('../assets/Figtree.ttf') format('truetype'); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: 'Dela Gothic One'; src: url('../assets/fonts/dela-gothic-one-400-latin.woff2') format('woff2'); font-display: swap; }
 :root {
-  --pista: #08060f; --a: #2de38a; --b: #b9a6ff; --juntos: #ff3d8b; --destaque: #ffd23f;
-  --texto: #f6f2ff; --sub: #b8b0cc; --sai: cubic-bezier(.16, 1, .3, 1);
+  --pista: #0b0714; --a: #2de38a; --b: #b9a6ff; --destaque: #ffd23f;
+  --texto: #f6f2ff; --sub: #c9c0dc; --contorno: #1a1f8c; --cantado: #c4122f;
+  --sai: cubic-bezier(.16, 1, .3, 1);
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: #000; color: var(--texto); font-family: Figtree, system-ui, sans-serif; }
-::selection { background: var(--destaque); color: #000; }
+html, body { margin: 0; height: 100%; background: #05030a; color: var(--texto); font-family: Figtree, system-ui, sans-serif; }
+::selection { background: var(--destaque); color: #0b0714; }
 body { display: grid; place-items: center; overscroll-behavior: none; }
 
 .story {
   position: relative; width: min(100vw, calc(100svh * 9 / 16)); aspect-ratio: 9 / 16; max-height: 100svh;
-  overflow: hidden; background: radial-gradient(120% 60% at 50% 0%, #1a1030 0%, var(--pista) 60%);
-  container-type: inline-size; isolation: isolate; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+  overflow: hidden; background: var(--pista); container-type: inline-size; isolation: isolate;
+  cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
 }
-#globo { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+#cena { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.palco { position: absolute; inset: 0; z-index: 1; display: grid; grid-template-rows: 28% auto auto 1fr auto; justify-items: center; padding: 0 6cqw 3cqw; }
 
-/* Refletores: um por pessoa, o feixe nasce no alto e procura o nome */
-.feixe {
-  position: absolute; top: -4%; width: 46cqw; height: 78%; z-index: 1; mix-blend-mode: screen; opacity: 0;
-  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); transform-origin: 50% 0;
-  animation: procura 1.6s var(--sai) forwards;
-}
-.feixe.a { left: -2cqw; background: linear-gradient(to bottom, rgb(45 227 138 / .55), rgb(45 227 138 / 0) 92%); --de: -38deg; --para: -14deg; animation-delay: .5s; }
-.feixe.b { right: -2cqw; background: linear-gradient(to bottom, rgb(185 166 255 / .55), rgb(185 166 255 / 0) 92%); --de: 38deg; --para: 14deg; animation-delay: .9s; }
-@keyframes procura { from { opacity: 0; transform: rotate(var(--de)); } 30% { opacity: 1; } to { opacity: .9; transform: rotate(var(--para)); } }
+/* Faixa do videokê: número e modo, como a tela antes da música começar */
+.faixa { grid-row: 2; display: flex; gap: 2.4cqw; align-items: baseline; font: 400 max(12px, 3.4cqw) 'Dela Gothic One', sans-serif; letter-spacing: .04em; color: var(--destaque); font-variant-numeric: tabular-nums; }
+.faixa span { font: 800 max(12px, 3cqw) Figtree, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--sub); }
 
-.palco { position: absolute; inset: 0; z-index: 2; display: grid; grid-template-rows: 27% auto auto auto minmax(0, 1fr) auto; justify-items: center; padding: 0 6cqw 5cqw; }
+.capa { grid-row: 3; margin: 2.6cqw 0 0; width: 40cqw; display: grid; gap: 2cqw; justify-items: center; }
+.capa img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: block; border-radius: 3px; box-shadow: 0 3cqw 8cqw -2cqw rgb(0 0 0 / .85); }
+.capa figcaption { max-width: 100%; font-size: max(12px, 3.2cqw); color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.capa figcaption b { color: var(--texto); font-weight: 700; }
 
-.catalogo {
-  grid-row: 2; display: flex; gap: 2cqw; align-items: baseline; font-variant-numeric: tabular-nums;
-  font-weight: 800; font-size: max(12px, 3.2cqw); letter-spacing: .12em; color: var(--destaque);
-  text-transform: uppercase;
-}
-.catalogo b { padding: .15em .45em; border: 2px solid currentColor; border-radius: 6px; letter-spacing: .08em; }
+/* Letra: branca com contorno azul; o cantado vira amarelo com contorno vermelho, sílaba a sílaba */
+.letra { grid-row: 4; align-self: start; margin: 5cqw 0 0; text-align: center; }
+.letra small { display: block; margin-top: 2.4cqw; font: 400 max(13px, 3.6cqw)/1.4 Figtree, sans-serif; color: var(--sub); }
+.letra small strong { color: var(--texto); font-weight: 800; }
+.verso { position: relative; display: block; font: 400 12.5cqw/1 'Dela Gothic One', sans-serif; letter-spacing: -.01em; white-space: nowrap; }
+.verso > span { display: block; color: #fff; -webkit-text-stroke: 2.2cqw var(--contorno); paint-order: stroke fill; }
+.verso > span + span { position: absolute; inset: 0; color: var(--destaque); -webkit-text-stroke-color: var(--cantado); clip-path: inset(-20% 100% -20% 0); animation: canta 1.9s steps(7, jump-none) 1.5s forwards; }
+@keyframes canta { to { clip-path: inset(-20% 0 -20% 0); } }
 
-.capa {
-  grid-row: 3; margin-top: 3cqw; width: 40cqw; aspect-ratio: 1; border-radius: 4px; position: relative;
-  box-shadow: 0 2cqw 6cqw -1cqw rgb(0 0 0 / .8), 0 0 0 1px rgb(255 255 255 / .08);
-  background: conic-gradient(from 210deg at 30% 70%, #f2c14e, #e07a5f, #3d405b, #81b29a, #f2c14e);
-}
-.capa figcaption { position: absolute; top: 100%; left: 0; right: 0; margin-top: 1.6cqw; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: max(12px, 3cqw); color: var(--sub); }
-
-/* Letra de videokê: o branco contornado é a letra, o amarelo pinta por cima, da esquerda para a direita */
-.letra { grid-row: 4; margin: 9cqw 0 0; text-align: center; line-height: .95; }
-.verso { position: relative; display: inline-block; font-weight: 900; font-size: 11.5cqw; letter-spacing: -.02em; text-transform: uppercase; white-space: nowrap; }
-.verso > span { display: block; color: #fff; -webkit-text-stroke: 1.6cqw #120a24; paint-order: stroke fill; }
-.verso > span + span { position: absolute; inset: 0; color: var(--destaque); clip-path: inset(0 100% 0 0); animation: canta 1.8s steps(14, jump-none) forwards; animation-delay: var(--quando, 1.4s); }
-.verso .p-a { color: var(--a); } .verso .p-b { color: var(--b); }
-.verso > span + span .p-a, .verso > span + span .p-b { color: inherit; }
-.verso.menor { font-size: 6.4cqw; margin-top: 1.4cqw; --quando: 3.1s; }
-@keyframes canta { to { clip-path: inset(0 0 0 0); } }
-
-/* Piso de LED em perspectiva: o número acende ladrilho por ladrilho */
-.piso { grid-row: 5; align-self: center; width: 84cqw; position: relative; z-index: 0; perspective: 70cqw; perspective-origin: 50% -40%; margin: 0; }
-.grade {
-  display: grid; grid-template-columns: repeat(19, 1fr); gap: .7cqw; padding: 1.2cqw;
-  transform: rotateX(52deg); transform-origin: 50% 100%; background: #05030a; border-radius: 1cqw;
-  box-shadow: 0 -2cqw 10cqw rgb(255 61 139 / .15);
-}
-.grade i { aspect-ratio: 1; border-radius: .5cqw; background: #160e26; transition: background .25s, box-shadow .25s; }
-.grade i.acesa { background: var(--juntos); box-shadow: 0 0 2.4cqw rgb(255 61 139 / .9); }
-.grade i.pulso { background: #24173a; }
-
-.rodape { grid-row: 6; width: 100%; display: grid; gap: 2.4cqw; text-align: center; }
-.rodape p { margin: 0; font-size: max(13px, 3.6cqw); line-height: 1.35; color: var(--sub); text-wrap: balance; }
+.rodape { grid-row: 5; width: 100%; display: grid; gap: 4cqw; text-align: center; }
+.rodape p { margin: 0; font-size: max(13px, 3.7cqw); line-height: 1.4; color: var(--sub); text-wrap: balance; }
 .rodape p strong { color: var(--texto); font-weight: 800; }
 .compartilhar {
-  justify-self: center; min-height: 44px; padding: 0 7cqw; border: 0; border-radius: 999px; background: var(--destaque); color: #120a24;
-  font: 900 max(14px, 4cqw) Figtree, system-ui, sans-serif; letter-spacing: .02em; text-transform: uppercase; cursor: pointer;
-  transition: scale .12s ease-out;
+  justify-self: center; min-height: 48px; padding: 0 8cqw; border: 0; border-radius: 12px; background: var(--destaque); color: #0b0714;
+  font: 400 max(14px, 3.9cqw) 'Dela Gothic One', sans-serif; letter-spacing: .03em; cursor: pointer;
+  box-shadow: 0 1cqw 0 #b88f00, 0 2cqw 5cqw -1cqw rgb(255 210 63 / .45); transition: translate .1s ease-out, box-shadow .1s ease-out;
 }
-.compartilhar:active { scale: .97; }
-.compartilhar:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-.aviso { position: absolute; top: 2.5cqw; left: 0; right: 0; z-index: 3; text-align: center; font-size: 11px; color: rgb(255 255 255 / .45); }
+.compartilhar:active { translate: 0 1cqw; box-shadow: 0 0 0 #b88f00, 0 1cqw 3cqw -1cqw rgb(255 210 63 / .35); }
+.compartilhar:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.aviso { position: absolute; top: 2.5cqw; left: 0; right: 0; z-index: 2; text-align: center; font-size: 12px; color: rgb(255 255 255 / .5); }
 
-@media (prefers-reduced-motion: reduce) {
-  .feixe { animation: none; opacity: .9; transform: rotate(var(--para)); }
-  .verso > span + span { animation: none; clip-path: inset(0 0 0 0); }
-}
+@media (prefers-reduced-motion: reduce) { .verso > span + span { animation: none; clip-path: inset(-20% 0 -20% 0); } }
 </style>
 </head>
 <body>
 <main class="story" aria-label="Story de abertura da Dupla (protótipo)">
-  <canvas id="globo" aria-hidden="true"></canvas>
-  <div class="feixe a" aria-hidden="true"></div>
-  <div class="feixe b" aria-hidden="true"></div>
-  <div class="aviso">Protótipo V2.0 · dados de exemplo · toque para tocar de novo</div>
+  <canvas id="cena" aria-hidden="true"></canvas>
+  <div class="aviso">Protótipo V2.0 · dados e capa de exemplo · toque para tocar de novo</div>
   <div class="palco">
-    <div class="catalogo"><span>Dupla</span><b>Nº 04172</b></div>
-    <figure class="capa" style="margin-inline:0"><figcaption>My Kind of Woman · Mac DeMarco</figcaption></figure>
-    <h1 class="letra">
-      <span class="verso"><span><span class="p-a">Rafa</span> &amp; <span class="p-b">Lu</span></span><span aria-hidden="true">Rafa &amp; Lu</span></span></h1>
-    <div class="piso" aria-hidden="true"><div class="grade" id="grade"></div></div>
+    <div class="faixa"><span>Dupla · faixa</span>04172</div>
+    <figure class="capa"><img src="fixtures/capas/capa-3.jpg" alt="Capa de My Kind of Woman, de Mac DeMarco (exemplo)" width="300" height="300"><figcaption><b>My Kind of Woman</b> · Mac DeMarco</figcaption></figure>
+    <h1 class="letra"><span class="verso"><span>Rafa &amp; Lu</span><span aria-hidden="true">Rafa &amp; Lu</span></span>
+      <small><strong>72% de escuta em comum. Quase afinados.</strong><br>38 artistas · mar 2023 → nov 2026</small></h1>
     <div class="rodape">
-      <p><strong>72% de escuta em comum. Quase afinados.</strong><br>38 artistas em comum · mar 2023 → nov 2026</p>
       <button class="compartilhar" type="button">Compartilhar</button>
     </div>
   </div>
 </main>
 <script>
 const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tela = document.getElementById('cena'), ctx = tela.getContext('2d');
+let W, H, dpr, inicio = performance.now();
 
-/* ---------- Piso: "72%" em matriz 5x7, 19 colunas ---------- */
+const COR = { a: [45, 227, 138], b: [185, 166, 255], juntos: [255, 61, 139], ouro: [255, 210, 63] };
+const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const sai = (x) => 1 - Math.pow(1 - Math.min(Math.max(x, 0), 1), 4);
+
+/* ---------- Piso: "72%" em matriz 5x7 sobre 19 x 9 ladrilhos ---------- */
 const FONTE = {
   '7': ['11111', '00001', '00010', '00100', '01000', '01000', '01000'],
   '2': ['01110', '10001', '00001', '00010', '00100', '01000', '11111'],
   '%': ['11001', '11010', '00010', '00100', '01000', '01011', '10011'],
 };
-const grade = document.getElementById('grade');
-const COLS = 19, LINHAS = 7, texto = '72%';
-const ladrilhos = [];
-for (let l = 0; l < LINHAS; l++) for (let c = 0; c < COLS; c++) { const i = document.createElement('i'); grade.append(i); ladrilhos.push(i); }
-const acesos = [];
-[...texto].forEach((ch, k) => {
-  const x0 = 1 + k * 6;
-  FONTE[ch].forEach((linha, l) => [...linha].forEach((v, c) => { if (v === '1') acesos.push(l * COLS + x0 + c); }));
-});
-acesos.sort((p, q) => (p % COLS) - (q % COLS) || p - q); // acende da esquerda para a direita, como a letra
-let timers = [];
-function acenderPiso() {
-  timers.forEach(clearTimeout); timers = [];
-  ladrilhos.forEach((t) => t.classList.remove('acesa'));
-  if (reduzir) { acesos.forEach((n) => ladrilhos[n].classList.add('acesa')); return; }
-  acesos.forEach((n, k) => timers.push(setTimeout(() => ladrilhos[n].classList.add('acesa'), 2600 + k * 28)));
+const COLS = 19, LINHAS = 9;
+const acende = new Map(); // índice -> ordem
+let ordem = 0;
+for (let c = 0; c < COLS; c++) for (let l = 0; l < 7; l++) {
+  const k = Math.floor((c - 1) / 6), x = (c - 1) % 6, ch = '72%'[k];
+  if (ch && x >= 0 && x < 5 && FONTE[ch][l][x] === '1') acende.set((l + 1) * COLS + c, ordem++);
 }
 
-/* ---------- Globo espelhado em 3D (canvas 2D, sem biblioteca) ---------- */
-const tela = document.getElementById('globo'), ctx = tela.getContext('2d');
-const FAIXAS = 14, POR_FAIXA = 28;
-const brilhos = Array.from({ length: FAIXAS * POR_FAIXA }, () => Math.random());
-const pontos = Array.from({ length: 26 }, (_, k) => ({ ang: Math.random() * Math.PI * 2, alt: Math.random(), cor: ['#2de38a', '#b9a6ff', '#ff3d8b', '#ffd23f', '#ffffff'][k % 5] }));
-let largura, altura, dpr;
+/* ---------- Globo: espelhinhos com tom próprio e uma fresta escura entre eles ---------- */
+const FAIXAS = 16, POR = 32;
+const tom = Array.from({ length: FAIXAS * POR }, () => Math.random());
+
 function medir() {
   dpr = Math.min(devicePixelRatio || 1, 2);
-  const r = tela.getBoundingClientRect(); largura = r.width; altura = r.height;
-  tela.width = largura * dpr; tela.height = altura * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const r = tela.getBoundingClientRect(); W = r.width; H = r.height;
+  tela.width = W * dpr; tela.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
-function quadro(t) {
-  const giro = reduzir ? 0.6 : t / 2600;
-  ctx.clearRect(0, 0, largura, altura);
-  const cx = largura / 2, cy = altura * 0.15, R = largura * 0.17;
-  // pontos de luz refletidos, girando com o globo
-  for (const p of pontos) {
-    const a = p.ang + giro, x = cx + Math.cos(a) * largura * 0.62, y = altura * (0.08 + p.alt * 0.62);
-    const vis = Math.sin(a) * 0.5 + 0.5; if (vis < 0.15) continue;
-    ctx.globalAlpha = vis * 0.55; ctx.fillStyle = p.cor;
-    ctx.beginPath(); ctx.ellipse(x, y, 3 + vis * 4, 2 + vis * 3, 0, 0, Math.PI * 2); ctx.fill();
+
+function feixe(x0, y0, x1, y1, abertura, cor, forca) {
+  // cone de luz: claro no eixo, some nas bordas e no fim
+  const ang = Math.atan2(y1 - y0, x1 - x0), comp = Math.hypot(x1 - x0, y1 - y0);
+  ctx.save(); ctx.translate(x0, y0); ctx.rotate(ang);
+  for (const [larg, a] of [[1, .10], [.62, .14], [.3, .2]]) {
+    const g = ctx.createLinearGradient(0, 0, comp, 0);
+    g.addColorStop(0, rgba(cor, a * forca * 1.6)); g.addColorStop(.75, rgba(cor, a * forca)); g.addColorStop(1, rgba(cor, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -2); ctx.lineTo(comp, -abertura * larg); ctx.lineTo(comp, abertura * larg); ctx.lineTo(0, 2); ctx.fill();
   }
-  ctx.globalAlpha = 1;
-  // corrente
-  ctx.strokeStyle = '#3a3150'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, cy - R); ctx.stroke();
-  // espelhinhos: latitude x longitude, só a metade da frente
-  for (let f = 0; f < FAIXAS; f++) {
-    const t0 = (f / FAIXAS) * Math.PI - Math.PI / 2, t1 = ((f + 1) / FAIXAS) * Math.PI - Math.PI / 2;
-    for (let m = 0; m < POR_FAIXA; m++) {
-      const l0 = (m / POR_FAIXA) * Math.PI * 2 + giro, l1 = ((m + 1) / POR_FAIXA) * Math.PI * 2 + giro;
-      const lm = (l0 + l1) / 2, tm = (t0 + t1) / 2;
-      const nz = Math.cos(tm) * Math.cos(lm); if (nz <= 0.02) continue;
-      const P = (tt, ll) => [cx + R * Math.cos(tt) * Math.sin(ll), cy + R * Math.sin(tt)];
-      const nx = Math.cos(tm) * Math.sin(lm), ny = Math.sin(tm);
-      const luz = Math.max(0, -0.4 * nx - 0.5 * ny + 0.77 * nz);
-      const b = brilhos[f * POR_FAIXA + m];
-      const faisca = !reduzir && ((b * 997 + t / 90) % 100) < 1.2;
-      const v = faisca ? 255 : Math.round(40 + luz * 150 + b * 45);
-      ctx.fillStyle = faisca ? '#ffffff' : `rgb(${v * 0.92},${v * 0.9},${v})`;
-      ctx.beginPath();
-      const [a, b2, c, d] = [P(t0, l0), P(t0, l1), P(t1, l1), P(t1, l0)];
-      ctx.moveTo(a[0], a[1]); ctx.lineTo(b2[0], b2[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+function poca(x, y, rx, cor, forca) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, rx);
+  g.addColorStop(0, rgba(cor, .55 * forca)); g.addColorStop(1, rgba(cor, 0));
+  ctx.save(); ctx.translate(x, y); ctx.scale(1, .28); ctx.translate(-x, -y);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rx, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+}
+
+function piso(t) {
+  // projeção de verdade: o fundo da pista some na névoa
+  const topo = H * .745, base = H * .915, meio = W / 2, largFundo = W * .74, largFrente = W * .98;
+  const p = (u, v) => { const z = v, larg = largFundo + (largFrente - largFundo) * z * z; return [meio + (u - .5) * larg, topo + (base - topo) * (.35 * z + .65 * z * z)]; };
+  for (let l = 0; l < LINHAS; l++) for (let c = 0; c < COLS; c++) {
+    const g = .08, u0 = (c + g) / COLS, u1 = (c + 1 - g) / COLS, v0 = (l + g) / LINHAS, v1 = (l + 1 - g) / LINHAS;
+    const pts = [p(u0, v0), p(u1, v0), p(u1, v1), p(u0, v1)];
+    const n = l * COLS + c, k = acende.get(n);
+    const aceso = k !== undefined ? (reduzir ? 1 : sai((t - 2500 - k * 32) / 260)) : 0;
+    const nevoa = .35 + .65 * (l / LINHAS);
+    const cx = (pts[0][0] + pts[2][0]) / 2, cy = (pts[0][1] + pts[2][1]) / 2, r = (pts[1][0] - pts[0][0]) * .9;
+    let base = `rgba(28,18,46,${.9 * nevoa})`;
+    ctx.fillStyle = base; ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fill();
+    if (aceso > 0) {
+      const gl = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      gl.addColorStop(0, `rgba(255,236,244,${aceso * nevoa})`); gl.addColorStop(.35, rgba(COR.juntos, aceso * nevoa)); gl.addColorStop(1, rgba([150, 20, 70], aceso * .9 * nevoa));
+      ctx.fillStyle = gl; ctx.fill();
     }
   }
+  // brilho dos ladrilhos acesos refletido na pista
+  const halo = ctx.createRadialGradient(W / 2, H * .86, 0, W / 2, H * .86, W * .6);
+  halo.addColorStop(0, rgba(COR.juntos, .16 * sai((t - 2600) / 900))); halo.addColorStop(1, rgba(COR.juntos, 0));
+  ctx.fillStyle = halo; ctx.fillRect(0, H * .6, W, H * .4);
+}
+
+function globo(t, giro) {
+  const cx = W / 2, cy = H * .145, R = W * .155;
+  ctx.strokeStyle = '#2a2238'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, cy - R); ctx.stroke();
+  ctx.fillStyle = '#0d0a14'; ctx.beginPath(); ctx.arc(cx, cy, R * 1.005, 0, Math.PI * 2); ctx.fill(); // as frestas
+  for (let f = 0; f < FAIXAS; f++) {
+    const t0 = (f / FAIXAS) * Math.PI - Math.PI / 2, t1 = ((f + 1) / FAIXAS) * Math.PI - Math.PI / 2, tm = (t0 + t1) / 2;
+    for (let m = 0; m < POR; m++) {
+      const l0 = (m / POR) * Math.PI * 2 + giro, l1 = ((m + 1) / POR) * Math.PI * 2 + giro, lm = (l0 + l1) / 2;
+      const nx = Math.cos(tm) * Math.sin(lm), ny = Math.sin(tm), nz = Math.cos(tm) * Math.cos(lm);
+      if (nz <= .04) continue;
+      const P = (tt, ll) => [cx + R * Math.cos(tt) * Math.sin(ll), cy + R * Math.sin(tt)];
+      const s = .07, ta = t0 + (t1 - t0) * s, tb = t1 - (t1 - t0) * s, la = l0 + (l1 - l0) * s, lb = l1 - (l1 - l0) * s;
+      const q = [P(ta, la), P(ta, lb), P(tb, lb), P(tb, la)];
+      // cada espelho reflete o que está na frente dele: o refletor verde à esquerda, o lilás à direita, a pista embaixo
+      const k = tom[f * POR + m];
+      const verde = Math.max(0, -nx * .9 + ny * .3), lilas = Math.max(0, nx * .9 + ny * .3), pista = Math.max(0, ny) * .5;
+      const chave = Math.pow(Math.max(0, -.35 * nx - .55 * ny + .76 * nz), 6);
+      const faisca = !reduzir && ((k * 9973 + t / 70) % 160) < 1.1;
+      let r = 34 + k * 40 + chave * 220, g = 32 + k * 38 + chave * 215, b = 44 + k * 44 + chave * 225;
+      r += verde * COR.a[0] * .55 + lilas * COR.b[0] * .55 + pista * COR.juntos[0] * .5;
+      g += verde * COR.a[1] * .55 + lilas * COR.b[1] * .55 + pista * COR.juntos[1] * .5;
+      b += verde * COR.a[2] * .55 + lilas * COR.b[2] * .55 + pista * COR.juntos[2] * .5;
+      const borda = Math.pow(nz, .5); // escurece na beira da esfera
+      ctx.fillStyle = faisca ? '#fff' : `rgb(${Math.min(255, r * borda)},${Math.min(255, g * borda)},${Math.min(255, b * borda)})`;
+      ctx.beginPath(); q.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fill();
+      if (faisca) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const [x, y] = q[0]; const g2 = ctx.createRadialGradient(x, y, 0, x, y, R * .5); g2.addColorStop(0, 'rgba(255,255,255,.55)'); g2.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g2; ctx.fillRect(x - R * .5, y - R * .5, R, R); ctx.restore(); }
+    }
+  }
+  return [cx, cy, R];
+}
+
+function quadro(agora) {
+  const t = reduzir ? 99999 : agora - inicio, giro = reduzir ? .5 : t / 3200;
+  ctx.globalCompositeOperation = 'source-over';
+  const fundo = ctx.createLinearGradient(0, 0, 0, H); fundo.addColorStop(0, '#120a20'); fundo.addColorStop(.55, '#0b0714'); fundo.addColorStop(1, '#07040d');
+  ctx.fillStyle = fundo; ctx.fillRect(0, 0, W, H);
+
+  // refletores: entram um depois do outro e param apontando para a dupla
+  ctx.globalCompositeOperation = 'lighter';
+  const ea = sai((t - 500) / 1300), eb = sai((t - 950) / 1300);
+  const alvoA = W * (.18 + .18 * ea), alvoB = W * (.82 - .18 * eb);
+  if (ea > 0) { feixe(-W * .05, H * .02, alvoA, H * .86, W * .2, COR.a, ea); poca(alvoA, H * .86, W * .32, COR.a, ea); }
+  if (eb > 0) { feixe(W * 1.05, H * .02, alvoB, H * .86, W * .2, COR.b, eb); poca(alvoB, H * .86, W * .32, COR.b, eb); }
+
+  // pontos de luz do globo varrendo a pista e as paredes
+  for (let k = 0; k < 34; k++) {
+    const a = k * 2.399 + giro * 1.6, alt = ((k * 0.618) % 1), vis = Math.sin(a) * .5 + .5;
+    if (vis < .25) continue;
+    const x = W / 2 + Math.cos(a) * W * .7, y = H * (.05 + alt * .6), cor = [COR.a, COR.b, COR.juntos, COR.ouro, [255, 255, 255]][k % 5];
+    const rr = 2 + vis * 5, g = ctx.createRadialGradient(x, y, 0, x, y, rr * 2.2);
+    g.addColorStop(0, rgba(cor, .7 * vis)); g.addColorStop(1, rgba(cor, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, rr * 2.2, rr * 1.5, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  piso(t);
+  globo(t, giro);
   if (!reduzir) requestAnimationFrame(quadro);
 }
-medir(); addEventListener('resize', medir); requestAnimationFrame(quadro);
 
-/* ---------- Tocar de novo ---------- */
-function tocar() {
-  document.querySelectorAll('.feixe, .verso > span + span').forEach((el) => { el.style.animation = 'none'; el.offsetWidth; el.style.animation = ''; });
-  acenderPiso();
-}
-document.querySelector('.story').addEventListener('click', (e) => { if (!e.target.closest('button')) tocar(); });
-acenderPiso();
+medir(); addEventListener('resize', () => { medir(); if (reduzir) requestAnimationFrame(quadro); });
+requestAnimationFrame(quadro);
+
+document.querySelector('.story').addEventListener('click', (e) => {
+  if (e.target.closest('button')) return;
+  inicio = performance.now();
+  const v = document.querySelector('.verso > span + span'); v.style.animation = 'none'; v.offsetWidth; v.style.animation = '';
+});
 </script>
 </body>
 </html>

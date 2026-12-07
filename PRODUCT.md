@@ -34,7 +34,7 @@ Funciona inteiro no navegador, sem conta, sem instalar e sem servidor próprio: 
 - Uso principal no celular. O Redmi do Carlos é o aparelho de referência de desempenho; ele já caiu para 30-40 fps com vidro em blur.
 - Quem ainda não tem o histórico usa "Ver um exemplo". O ZIP do Spotify leva em geral menos de 1 dia para chegar por e-mail.
 - Os resultados circulam como PNG no Instagram e no WhatsApp, pela folha de compartilhar do celular.
-- Existe também um app de PC (Gradio) com o Grupo, o ListenBrainz e a playlist da festa. Ele está congelado no visual antigo e fora do escopo da V2.0.
+- O app de PC (Gradio) e o notebook saíram na fase 0 da V2.0; ficam no release v1.28.0.
 
 ## Capabilities and Constraints
 
@@ -43,7 +43,7 @@ Funciona inteiro no navegador, sem conta, sem instalar e sem servidor próprio: 
 - Todo o texto em português do Brasil (`lang="pt-BR"`).
 - Redes externas, só quando ligadas: capas do Spotify (oEmbed), trechos de 30 s do iTunes, artistas do MusicBrainz, escutas do Last.fm. O README lista exatamente o que sai.
 - Regras de marca do Spotify: capas nítidas e inteiras, sem blur nem texto por cima, com logo e link de volta.
-- Paridade com o motor Python: os cálculos do app web têm testes que conferem o mesmo resultado do PC.
+- Os cálculos do app web têm testes próprios em JavaScript (`tests/js/`).
 - Testes: pytest (~390), `node --test` (~154), Playwright (~59), ruff.
 
 ## Brand Commitments
@@ -57,7 +57,7 @@ Funciona inteiro no navegador, sem conta, sem instalar e sem servidor próprio: 
 
 ## Evidence on Hand
 
-- Demos com pessoas fictícias (Rafa, Lu, Teo, Nina) no "Ver um exemplo" e em `exemplos_ficticios/`.
+- Demos com pessoas fictícias (Rafa, Lu, Teo, Nina) no "Ver um exemplo".
 - Capturas de referência em `.claude/capturas/v1.28/` e `docs/auditoria/rodada-2/`.
 - Não existem depoimentos, números de uso nem estatísticas agregadas de usuários. Nenhuma tela deve inventar porcentagens do tipo "só 6% das pessoas".
 

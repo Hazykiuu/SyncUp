@@ -1,6 +1,5 @@
-// Comparação da Dupla em JavaScript, sem Python: as mesmas regras de analise.comparar e metricas.py.
-// Entrada: as colunas de historico.lerHistorico para cada pessoa. A paridade com o Python é conferida em
-// tests/test_paridade_dupla.py (mesmos arquivos nos dois lados, números com tolerância de 1e-9).
+// Comparação da Dupla em JavaScript.
+// Entrada: as colunas de historico.lerHistorico para cada pessoa.
 import { compararTexto, DIAS_SEMANA, iso, TEMPO_MINIMO_PLAY_MS } from './calculo.js';
 import { normalizarNome } from './historico.js';
 
@@ -17,7 +16,7 @@ const ordenado = (mapa) => new Map([...mapa].sort(([a], [b]) => compararTexto(a,
 const quote = (texto) => encodeURIComponent(texto).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
 export const linkSpotify = (artista, musica = '') => `https://open.spotify.com/search/${quote(`${artista} ${musica}`.trim())}`;
 
-/* ---------- Métricas (metricas.py) ---------- */
+/* ---------- Métricas ---------- */
 export const PONDERACOES = ['bruta', 'raiz', 'log1p'];
 
 export function ponderar(contagens, modo = 'bruta') {
@@ -496,7 +495,7 @@ export function fmtNum(valor, casas = 0) {
 // html.escape(texto, quote=True) do Python.
 const escapar = (texto) => String(texto).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
 
-// zlib.crc32 (o tom da capa tipográfica de cada nome, igual ao do app para PC).
+// zlib.crc32 (o tom da capa tipográfica de cada nome).
 const TABELA_CRC = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
 function crc32(texto) {
   let c = 0xffffffff;

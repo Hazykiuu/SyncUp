@@ -2,6 +2,9 @@
 
 ## [Não lançado]
 
+### Removido
+- **App para PC (Gradio) e notebook:** o SyncUp passa a ser só o site e o app no navegador. Saem o motor Python, a interface Gradio, os testes de paridade entre Python e JavaScript e o notebook do CRISP-DM. O Grupo, o ListenBrainz, os gêneros do MusicBrainz e a playlist da festa existiam só no PC. Tudo isso continua no release v1.28.0. No navegador, a mensagem de arquivo grande demais não manda mais para o app para PC.
+
 ### Corrigido
 - **Erro logo depois de uma atualização do site:** por até 10 minutos o navegador podia juntar um arquivo novo do app com um antigo guardado em cache (o Match falhou assim na 1.28.0; recarregar com Ctrl+F5 resolvia). A publicação agora marca a versão no endereço dos arquivos.
 - **Erro inesperado nos cálculos:** a mensagem passa a terminar com o erro original ("Detalhe técnico: …"), e ele também vai para o console do navegador.

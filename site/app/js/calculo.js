@@ -1,5 +1,4 @@
-// Wrapped da vida toda a partir das colunas de historico.js, com as regras de wrapped.py,
-// arquetipos.py e ponte._trilha. Devolve o mesmo JSON (`dados`, `trilha`) que a ponte do Python.
+// Wrapped da vida toda a partir das colunas de historico.js. Devolve `dados` e `trilha`.
 // Sem DOM: roda no Worker do Wrapped e no Node (teste de paridade com o Python).
 import { fmtNum, fmtPct } from './stories/logica.js';
 
@@ -34,7 +33,7 @@ const somar = (mapa, chave, valor = 1) => mapa.set(chave, (mapa.get(chave) || 0)
 const DIAS_CHAVE = 100_000; // chave (par, dia) das repetições: dia < 100 mil (até o ano 2243)
 const SEP = '\u0000'; // separa música e artista nas chaves compostas
 
-/* ---------- Arquétipos (arquetipos.py) ---------- */
+/* ---------- Arquétipos ---------- */
 export const AVISO_ARQUETIPOS = 'Arquétipos são regras sobre os hábitos de escuta deste histórico.';
 // [chave, nome, ícone, medida, limiar, frase, formato, teto]
 export const REGRAS = [

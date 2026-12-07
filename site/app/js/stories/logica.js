@@ -78,10 +78,10 @@ export const restanteEm = (r, agora) => Math.max(0, r.desde === null ? r.restant
 export const correr = (r, agora) => (r.desde === null ? { ...r, desde: agora } : r);
 export const parar = (r, agora) => (r.desde === null ? r : { ...r, restante: restanteEm(r, agora), desde: null });
 
-/* ---------- Formatação (mesmas regras de formatacao.py / wrapped.py) ---------- */
+/* ---------- Formatação ---------- */
 export const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
-// Este fmtNum é o do Wrapped (halfEven, como formatacao.py). O da Dupla (dupla.js) arredonda .5 para
+// Este fmtNum é o do Wrapped (halfEven). O da Dupla (dupla.js) arredonda .5 para
 // cima, como o Python da Dupla: são dois de propósito, cada um com a paridade do seu lado.
 // Metade vai para o par, como o format do Python (12,25 → 12,2); navegador antigo ignora e arredonda para cima.
 export function fmtNum(valor, casas = 0) {

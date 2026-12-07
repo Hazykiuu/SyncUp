@@ -1,4 +1,4 @@
-// Corrida dos artistas e onda nos botões: o mesmo do syncup.js (app para PC), como módulo do app web.
+// Corrida dos artistas e onda nos botões.
 // Sem MutationObserver: quem a desenha liga ao montar e desliga ao desmontar (ligarCorrida).
 import { MESES } from './stories/logica.js';
 

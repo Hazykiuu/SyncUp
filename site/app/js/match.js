@@ -1,4 +1,4 @@
-// Match no app web: o mesmo cálculo de perfil_gosto.py e conciliacao.py, em JS puro.
+// Match no app web, em JS puro.
 // Perfil = rankings (top 50 artistas e músicas em três janelas); compatibilidade = cosseno dos artistas ponderados.
 import { compararTexto, TEMPO_MINIMO_PLAY_MS } from './calculo.js';
 import { contribuicoes, cosseno, jaccard } from './dupla.js';

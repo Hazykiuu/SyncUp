@@ -148,7 +148,7 @@ def test_foco_do_teclado_nao_fica_sob_a_barra_no_celular(nova_pagina, site_url):
 
 @pytest.mark.parametrize('nome, mensagem', [
     ('quebrado.zip', 'inválido ou incompleto'),
-    ('grande.zip', 'Use o app para PC'),
+    ('grande.zip', 'grande demais para abrir no navegador'),
     ('outro.json', 'Use o histórico estendido de áudio do Spotify'),
 ])  # fmt: skip
 def test_erro_de_entrada_aparece_na_tela(page, site_url, tmp_path, nome, mensagem):

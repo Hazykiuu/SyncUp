@@ -1,4 +1,4 @@
-// Batalha (no app web, no lugar do Grupo do app para PC): de 3 a 6 históricos disputam rodadas de números do período.
+// Batalha: de 3 a 6 históricos disputam rodadas de números do período.
 // Funções puras: o Worker (batalha-worker.js) lê os arquivos e chama numerosDoLutador e montarBatalha.
 import { medidasNovas, numerosDoGrupo } from './batalha-medidas.js';
 import { ausente, FAMILIAS, OPOSTOS, TEMA, TEMAS, TITULOS } from './batalha-temas.js';

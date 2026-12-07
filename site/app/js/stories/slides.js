@@ -1,5 +1,4 @@
-// Slides novos do Wrapped ("Capa Viva" + "Liquid Glass"), desenhados a partir de `dados` (JSON da ponte).
-// O Gradio continua com o HTML de stories.py; o app web usa só estes.
+// Slides novos do Wrapped ("Capa Viva" + "Liquid Glass"), desenhados a partir de `dados`.
 import { createContext, html, useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact-htm';
 import { AVISO_ARQUETIPOS } from '../calculo.js';
 import {

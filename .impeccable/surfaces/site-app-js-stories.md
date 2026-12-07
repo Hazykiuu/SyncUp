@@ -13,6 +13,13 @@ Intocáveis: a logo (4 barras verde → violeta) e as capas do Spotify sempre n�
 Parece errado: cara de feito por IA; ficar sério.
 Histórico: a Pista de baile + Videokê foi prototipada e recusada ("cara de barato e de IA"). No segundo sorteio o Carlos tomou a saída padrão: "mais parecido com o Wrapped do Spotify, mas único". Barra de acabamento: Spotify Wrapped e YouTube Music Recap.
 
+## Estado (07/12/2026)
+- Protótipo aprovado pelo Carlos ("ficou perfeito"): `site/app/prototipo-v2.html`, abertura da Dupla em dois tempos.
+- **Trocar o fundo amarelo da revelação**: o Carlos não gostou. Escolher outra cor de campo que deixe as 4 barras visíveis (o amarelo foi usado porque o verde e o lilás somem nas barras de mesma cor).
+- Ainda não medido no Redmi.
+- Próximo: levar o mundo aos outros stories da Dupla e depois a Wrapped, Match e Batalha; landing e app herdam depois.
+- Ideias do Tuiter Wrapped ainda abertas: story secreto por regra real e compartilhar cada story.
+
 ## Direction contract
 THESIS: Retrospectiva no padrão Wrapped, feita com o capricho dele, onde a forma é a logo: as 4 barras do SyncUp são o personagem de todo story. Recusa o Wrapped genérico de blobs e degradês.
 OWN-WORLD: Cada story é um campo de cor chapada que toma a tela inteira, trocando a cada story entre os tons da rampa da logo (verde, verde-lilás, lilás) e um preto de respiro. As 4 barras em pílula viram objetos 3D com espessura, que giram, sobem como equalizador, viram gráfico, régua e moldura. Tipografia Figtree 900 enorme e apertada, em preto ou branco, nunca degradê. Dourado só para o momento revelado.

@@ -15,7 +15,7 @@ Histórico: a Pista de baile + Videokê foi prototipada e recusada ("cara de bar
 
 ## Estado (07/12/2026)
 - Protótipo aprovado pelo Carlos ("ficou perfeito"): `site/app/prototipo-v2.html`, abertura da Dupla em dois tempos.
-- **Trocar o fundo amarelo da revelação**: o Carlos não gostou. Escolher outra cor de campo que deixe as 4 barras visíveis (o amarelo foi usado porque o verde e o lilás somem nas barras de mesma cor).
+- Fundo da revelação trocado (07/12): o amarelo saiu; o Carlos escolheu o **violeta profundo `#2a1d63` com o número em dourado** (entre rosa "juntos", violeta e creme). Texto branco, Compartilhar branco, destaque da frase em dourado. As 4 barras ficam com contraste de 7,4 a 8:1 sobre ele.
 - Ainda não medido no Redmi.
 - Próximo: levar o mundo aos outros stories da Dupla e depois a Wrapped, Match e Batalha; landing e app herdam depois.
 - Ideias do Tuiter Wrapped ainda abertas: story secreto por regra real e compartilhar cada story.

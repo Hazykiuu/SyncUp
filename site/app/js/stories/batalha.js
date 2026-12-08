@@ -1,19 +1,14 @@
 // Stories da Batalha, desenhados a partir do JSON de montarBatalha (batalha.js), na moldura dos stories.
-// Ordem: abertura, uma rodada por story, dupla mais afinada, quadro de medalhas e o pódio por último (regra do Carlos).
-// Selos e títulos na tipografia do Kicker; pódio sem mola nem quique (trava anti-slop do plano).
+// Ordem: abertura, uma rodada por story, dupla mais afinada, suspense, quadro de medalhas e o pódio por último (regra do Carlos).
+// V2.0: tudo no mundo novo (.st-mundo); pódio sem mola nem quique (trava anti-slop do plano).
 import { html, useRef } from 'preact-htm';
 import { TEMA } from '../batalha-temas.js';
 import { acesas, fmtNum, NOTA_APROX, piso } from './logica.js';
-import { Barras3D, Contador, Entra, LOGO, Slide, useCaber } from './slides.js';
+import { Barras3D, Contador, Entra, LOGO, Slide, Suspense, useCaber } from './slides.js';
 
-const rgb = (hex) => [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));
-const inicial = (nome) => ([...nome.trim()][0] || '?').toUpperCase();
 const SELOS = { 'por-um-triz': 'Por um triz', massacre: 'Massacre' };
 const MEDALHAS = [['ouro', 'ouro', 'ouros'], ['prata', 'prata', 'pratas'], ['bronze', 'bronze', 'bronzes']];
 const textoMedalhas = (m) => MEDALHAS.filter(([t]) => m[t]).map(([t, um, varios]) => `${m[t]} ${m[t] === 1 ? um : varios}`).join(', ') || 'sem medalha';
-const Avatar = ({ l, classe = '' }) => html`<span class=${`sb-avatar ${classe}`} style=${{ '--lut': l.cor }} aria-hidden="true">${inicial(l.nome)}</span>`;
-const Medalhas = ({ m }) => html`<span class="sb-medalhas"><span class="sr-only">${textoMedalhas(m)}</span>
-  ${MEDALHAS.map(([t]) => m[t] > 0 && html`<span class=${`sb-med ${t}`} aria-hidden="true"><i></i>${m[t]}</span>`)}</span>`;
 const ordemMedalhas = (b) => b.lutadores.map((_, i) => i).sort((i, j) => {
   const x = b.lutadores[i].medalhas, y = b.lutadores[j].medalhas;
   return y.ouro - x.ouro || y.prata - x.prata || y.bronze - x.bronze || i - j;
@@ -155,28 +150,44 @@ function Quadro({ b, i }) {
   <//>`;
 }
 
-// Último story: o pódio (2º, 1º, 3º), o título de classe e o convite para comparar. Empates: "Empate no topo" ou "Empate geral".
+// V2.0: suspense antes do quadro (que já entrega o placar), barras em pódio: nada de uma alta entre três baixas.
+const SuspensePodio = ({ i }) => html`<${Suspense} tipo="suspense_podio" classe="sb"
+  pergunta="Quem levou a Batalha?" alturas=${[72, 100, 56, 34]} deps=${[]} i=${i} />`;
+
+// Último story: o pódio no visual "Capa do disco" (violeta + dourado): degraus em pílula 3D na cor de cada um (2º, 1º, 3º),
+// o campeão gigante, o título de classe no carimbo e o placar no encarte. Empates: "Empate no topo" ou "Empate geral".
 function Podio({ b, i }) {
   const campeoes = b.campeoes.map((k) => b.lutadores[k]);
-  const ordem = ordemMedalhas(b).slice(0, 3);
+  const ordem = ordemMedalhas(b);
   const igual = (x, y) => x.ouro === y.ouro && x.prata === y.prata && x.bronze === y.bronze;
   const pos = ordem.map((k, n) => 1 + ordem.slice(0, n).filter((j) => !igual(b.lutadores[j].medalhas, b.lutadores[k].medalhas)).length);
   const geral = campeoes.length >= 3;
-  return html`<${Slide} tipo="podio" classe="sb s-poster" i=${i} cor=${rgb(campeoes[0].cor)}>
-    <${Entra} i=${0} classe="st-poster-topo"><span class="marca"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>SyncUp</span><small>Batalha</small><//>
-    <${Entra} i=${1} classe="sb-cabeca"><span class="st-kicker">${campeoes.length === 1 ? 'Quem levou' : campeoes.length === 2 ? 'Empate no topo' : 'Empate geral'}</span><//>
-    ${!geral && html`<${Entra} i=${2} tag="h2" classe="st-titulo sb-vence">${campeoes.map((l) => l.nome).join(' e ')}<//>`}
-    ${geral
-      ? html`<${Entra} i=${2} classe="sb-empate">${campeoes.map((l) => html`<span><${Avatar} l=${l} classe="mini" /><b>${l.nome}</b></span>`)}<//>
-        <${Entra} i=${3} tag="p">Todos com ${textoMedalhas(campeoes[0].medalhas)}.<//>`
-      : html`<ol class="sb-podio" aria-label="Pódio">${[1, 0, 2].filter((n) => n < ordem.length).map((n) => {
+  const medida = useRef(null);
+  useCaber(medida, [b]);
+  const sep = (n, total) => (n === 0 ? '' : n === total - 1 ? ' e ' : ', '); // A, B e C
+  const nomes = campeoes.map((l, n) => html`${n > 0 && html`<span class="sb-r-e">${sep(n, campeoes.length)}</span>`}<span style=${{ color: l.cor }}>${l.nome}</span>`);
+  return html`<${Slide} tipo="podio" classe="sb st-mundo s-poster" faixa="alta" i=${i}>
+    <span ref=${medida} hidden></span>
+    <${Entra} i=${0} tag="p" classe="mn-poster-topo"><b>SyncUp</b> · Batalha<//>
+    <${Entra} i=${1} classe="mn-poster-capa">
+      <span class="mn-poster-kicker">${campeoes.length === 1 ? 'Quem levou' : campeoes.length === 2 ? 'Empate no topo' : 'Empate geral'}</span>
+      ${!geral && html`<ol class="sb-degraus" aria-label="Pódio">${[1, 0, 2].filter((n) => n < ordem.length).map((n) => {
         const l = b.lutadores[ordem[n]];
-        return html`<li class=${`p${pos[n]}`} style=${{ '--lut': l.cor, '--k': 2 - n }}>
-          <${Avatar} l=${l} /><b class="sb-nome">${l.nome}</b>
-          ${pos[n] === 1 && b.titulo && html`<small class="sb-titulo">${b.titulo}</small>`}
-          <${Medalhas} m=${l.medalhas} /><span class="sb-bloco"><span>${pos[n]}º</span></span></li>`;
+        return html`<li class=${`p${pos[n]}`} style=${{ '--lut': l.cor, '--k': 2 - n }}><b>${l.nome}</b><i><span>${pos[n]}º</span></i></li>`;
       })}</ol>`}
-    <${Entra} i=${6} tag="p" classe="st-poster-pe">Compare comigo · <b>hazykiuu.github.io/SyncUp</b><//>
+      <h2 class="mn-poster-nomes sb-campeao" data-n=${campeoes.length}>${nomes}</h2>
+      <p class="mn-poster-frase">${b.titulo && !geral && html`<mark>${b.titulo}</mark>`} <span>${geral ? 'Todos com ' : ''}${textoMedalhas(campeoes[0].medalhas)}</span></p>
+    <//>
+    <${Entra} i=${2} classe="mn-poster-encarte">
+      <span class="mn-poster-kicker">Placar final</span>
+      <ol class="mn-poster-faixas">${ordem.slice(0, 3).map((k, n) => {
+        const l = b.lutadores[k];
+        return html`<li><span class="mn-faixa-num">0${pos[n]}</span><b style=${{ color: l.cor }}>${l.nome}</b><${Bolinhas} m=${l.medalhas} /></li>`;
+      })}</ol>
+      <p class="sb-p-afinada"><span class="mn-poster-kicker">A dupla mais afinada</span>
+        ${b.lutadores[b.afinada.par[0]].nome} & ${b.lutadores[b.afinada.par[1]].nome} · ${fmtNum(b.afinada.valor, 1)}%</p>
+    <//>
+    <${Entra} i=${3} tag="p" classe="mn-poster-pe">Compare comigo · <b>hazykiuu.github.io/SyncUp</b><//>
   <//>`;
 }
 
@@ -186,6 +197,7 @@ export function slidesDaBatalha(b) {
     { tipo: 'abertura', render: (p) => html`<${Abertura} b=${b} ...${p} />` },
     ...b.rodadas.map((r) => ({ tipo: `rodada-${r.chave}`, titulo: r.titulo, render: (p) => html`<${Rodada} b=${b} r=${r} ...${p} />` })),
     { tipo: 'afinada', render: (p) => html`<${Afinada} b=${b} ...${p} />` },
+    { tipo: 'suspense_podio', titulo: 'Quem levou…', render: (p) => html`<${SuspensePodio} ...${p} />` },
     { tipo: 'medalhas', render: (p) => html`<${Quadro} b=${b} ...${p} />` },
     { tipo: 'podio', render: (p) => html`<${Podio} b=${b} ...${p} />` },
   ];

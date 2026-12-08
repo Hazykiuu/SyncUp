@@ -82,7 +82,7 @@ def test_poster_com_nomes_longos_nada_cortado_nem_sobreposto(
     for k in campeoes:
         assert NOMES[k] in escritos, f'{NOMES[k]} cortado: {escritos}'
     if titulo:
-        assert titulo.upper() in escritos
+        assert titulo.upper() in escritos.upper()
     assert any(t['t'].endswith('87,4%') for t in textos), escritos
     fora = [t['t'] for t in textos if t['x0'] < 89 or t['x1'] > 991]
     assert not fora, fora
@@ -130,7 +130,7 @@ def _ate_o_fim(pagina):
 
 def _confere_rodadas(pagina, vistos):
     rodadas = [t.removeprefix('rodada-') for t in vistos if t.startswith('rodada-')]
-    assert vistos[0] == 'abertura' and vistos[-3:] == ['afinada', 'medalhas', 'podio'], vistos
+    assert vistos[0] == 'abertura' and vistos[-4:] == ['afinada', 'suspense_podio', 'medalhas', 'podio'], vistos
     titulos = pagina.evaluate(
         "ks => import('/app/js/batalha-temas.js').then(m => ks.map(k => m.TEMA[k].titulo))", rodadas
     )

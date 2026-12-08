@@ -44,26 +44,6 @@ function capa(ctx, img, nome, x, y, lado, raio) {
   ctx.restore();
 }
 
-// Tema dos stories (1.18) no Canvas: "capa de playlist" (a cor vem do alto e se apaga em #121212, com o mesmo
-// véu do CSS) e o vidro com borda de luz. `extra`: uma segunda luz no canto de baixo (o violeta de B na Dupla).
-const SUP_1 = '#121212';
-const rgbTexto = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`;
-function fundoPlaylist(ctx, cor, extra = null) {
-  ctx.fillStyle = SUP_1; ctx.fillRect(0, 0, L, A);
-  // Elipse larga como a do CSS (140% × 70%): escala o eixo x para o raio vertical virar o de referência.
-  ctx.save(); ctx.translate(L * 0.22, -A * 0.08); ctx.scale((1.4 * L) / (0.7 * A), 1);
-  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 0.7 * A);
-  [[0, 0.95], [0.42, 0.45], [0.7, 0.08], [0.88, 0]].forEach(([p, a]) => g.addColorStop(p, rgbTexto(cor, a)));
-  ctx.fillStyle = g; ctx.fillRect(-L * 2, -A, L * 6, A * 3); ctx.restore();
-  if (extra) {
-    const e = ctx.createRadialGradient(L, A * 1.05, 0, L, A * 1.05, A * 0.5);
-    e.addColorStop(0, rgbTexto(extra, 0.3)); e.addColorStop(1, rgbTexto(extra, 0));
-    ctx.fillStyle = e; ctx.fillRect(0, 0, L, A);
-  }
-  const veu = ctx.createLinearGradient(0, 0, 0, A);
-  veu.addColorStop(0, 'rgba(0,0,0,.42)'); veu.addColorStop(0.45, 'rgba(18,18,18,.5)'); veu.addColorStop(1, 'rgba(18,18,18,.82)');
-  ctx.fillStyle = veu; ctx.fillRect(0, 0, L, A);
-}
 // Kicker do Spotify: 700, tracking curto, branco cheio (como .st-kicker).
 function kickerEm(ctx, texto, x, y, cor = '#fff', alinhamento = 'left') {
   ctx.fillStyle = cor; ctx.font = FONTE(700, 30); ctx.textAlign = alinhamento;
@@ -73,21 +53,8 @@ function kickerEm(ctx, texto, x, y, cor = '#fff', alinhamento = 'left') {
   ctx.textAlign = 'left';
 }
 
-// Topo dos pôsteres: as 4 barras do SyncUp, em degradê verde → violeta como no site, e o período.
+// As 4 barras do SyncUp, em degradê verde → violeta como no site.
 const BARRAS = ['#1ed760', '#55cc94', '#8dc2cb', '#c4b7ff']; // = color-mix do estilo.css (0, 33, 67 e 100%)
-function topo(ctx, d, direita = `${mesAno(d.inicio)} → ${mesAno(d.fim)}`) {
-  [0.55, 1, 0.4, 0.75].forEach((h, k) => { ctx.fillStyle = BARRAS[k]; retangulo(ctx, M + k * 16, 150 - 48 * h, 10, 48 * h, 5); ctx.fill(); });
-  ctx.fillStyle = '#fff'; ctx.font = FONTE(900, 48); ctx.fillText('SyncUp', M + 78, 150);
-  ctx.font = FONTE(400, 34); ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.textAlign = 'right';
-  ctx.fillText(direita, L - M, 148); ctx.textAlign = 'left';
-}
-
-// Pé dos pôsteres: o convite em duas linhas discretas, separadas por um fio. A ênfase é a pessoa, não o site.
-function pe(ctx) {
-  ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(M, A - 220, UTIL, 2);
-  ctx.fillStyle = '#fff'; ctx.font = FONTE(800, 36); ctx.fillText('Compare a sua sintonia comigo', M, A - 150);
-  ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.font = FONTE(400, 32); ctx.fillText('hazykiuu.github.io/SyncUp', M, A - 100);
-}
 
 // Quebra o texto em linhas que cabem na largura (por palavra; palavra maior que a linha é partida). Nunca corta.
 export function quebrar(ctx, texto, largura) {
@@ -425,98 +392,104 @@ export async function desenharPosterDupla(d) {
   return new Promise((ok, falha) => canvas.toBlob((blob) => (blob ? ok(blob) : falha(new Error('Não deu para gerar a imagem.'))), 'image/png'));
 }
 
-// Pôster da Batalha (o pódio, último story): campeão, título de classe, pódio de vidro e, no rodapé, a dupla mais
-// afinada numa linha própria, com respiro antes do convite (mesma sobriedade do pôster da Dupla).
 const MEDALHA = { ouro: '#f5c542', prata: '#c9d1d9', bronze: '#d08b4f' }; // os mesmos de --ouro/--prata/--bronze (estilo.css)
-const rgba = (hex, a) => `rgba(${[1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16)).join(',')},${a})`;
+// Pôster da Batalha (V2.0): o story final no visual "Capa do disco", no violeta + dourado (faixa alta).
+// Degraus em pílula 3D na cor de cada um (2º, 1º, 3º), campeão gigante, título no carimbo e o placar 01–03 no encarte.
 export async function desenharPosterBatalha(b) {
-  await Promise.all([FONTE(900, 64), FONTE(800, 36), FONTE(400, 36)].map((f) => document.fonts.load(f).catch(() => null)));
+  await Promise.all([FONTE(900, 64), FONTE(800, 36), FONTE(700, 32), FONTE(400, 36)].map((f) => document.fonts.load(f).catch(() => null)));
   const canvas = Object.assign(document.createElement('canvas'), { width: L, height: A });
   const ctx = canvas.getContext('2d');
-  const inicial = (nome) => ([...nome.trim()][0] || '?').toUpperCase();
+  const tema = FAIXAS_MUNDO.alta, mEnc = M, utilEnc = UTIL;
   const ordem = b.lutadores.map((_, i) => i).sort((i, j) => {
     const x = b.lutadores[i].medalhas, y = b.lutadores[j].medalhas;
     return y.ouro - x.ouro || y.prata - x.prata || y.bronze - x.bronze || i - j;
   });
+  const igual = (x, y) => x.ouro === y.ouro && x.prata === y.prata && x.bronze === y.bronze;
+  const pos = ordem.map((k, n) => 1 + ordem.slice(0, n).filter((j) => !igual(b.lutadores[j].medalhas, b.lutadores[k].medalhas)).length);
   const campeoes = b.campeoes.map((k) => b.lutadores[k]);
-
-  // Fundo de playlist: a cor de quem levou no alto, a do 2º no canto de baixo (como os stories).
-  const rgbDe = (hex) => [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));
-  fundoPlaylist(ctx, rgbDe(campeoes[0].cor), ordem[1] === undefined ? null : rgbDe(b.lutadores[ordem[1]].cor));
-  topo(ctx, null, 'Batalha');
-
-  const kicker = (texto, y) => kickerEm(ctx, texto, M, y);
-  const avatar = (l, cx, cy, r) => {
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.fillStyle = l.cor; ctx.fill();
-    ctx.fillStyle = '#000'; ctx.font = FONTE(900, r * 0.95); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(inicial(l.nome), cx, cy + r * 0.04); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  };
-  const medalhas = (m, x, y) => {
-    const itens = ['ouro', 'prata', 'bronze'].filter((t) => m[t] > 0);
-    ctx.font = FONTE(800, 34);
-    const larg = itens.reduce((s, t) => s + 40 + ctx.measureText(String(m[t])).width + 24, 0) - 24;
-    let xi = x - larg / 2;
-    for (const t of itens) {
-      ctx.beginPath(); ctx.arc(xi + 14, y - 12, 14, 0, 2 * Math.PI); ctx.fillStyle = MEDALHA[t]; ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.fillText(String(m[t]), xi + 40, y);
-      xi += 40 + ctx.measureText(String(m[t])).width + 24;
-    }
-  };
-
   const geral = campeoes.length >= 3;
-  kicker(campeoes.length === 1 ? 'Quem levou' : campeoes.length === 2 ? 'Empate no topo' : 'Empate geral', 330);
+  const textoMed = (m) => ['ouro', 'prata', 'bronze'].filter((t) => m[t]).map((t) => `${m[t]} ${t}${m[t] === 1 ? '' : 's'}`).join(', ') || 'sem medalha';
+
+  ctx.fillStyle = tema.campo;
+  ctx.fillRect(0, 0, L, A);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '2px';
+  textoCentralizado(ctx, [{ txt: 'SYNCUP', fonte: FONTE(900, 32), cor: '#fff' }, { txt: ' · BATALHA', fonte: FONTE(700, 32), cor: 'rgba(255,255,255,.76)' }], 132);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+  kickerEm(ctx, campeoes.length === 1 ? 'Quem levou' : campeoes.length === 2 ? 'Empate no topo' : 'Empate geral', L / 2, 300, ROSA_CLARO, 'center');
+
+  let yy = 360;
   if (!geral) {
-    // O nome encolhe até 80 px; dois campeões que não cabem numa linha vão um em cada linha. Nome longo ainda
-    // encolhe até 64 px antes de ser cortado (o nome de quem levou é o que o pôster mostra).
-    let px = 130;
-    const nomes = campeoes.map((l) => l.nome);
-    let linhas = [nomes.join(' e ')];
-    const larga = () => Math.max(...linhas.map((t) => ctx.measureText(t).width)) > UTIL;
-    ctx.font = FONTE(900, px);
-    while (px > 80 && larga()) ctx.font = FONTE(900, (px -= 4));
-    if (larga() && nomes.length === 2) linhas = [`${nomes[0]} e`, nomes[1]];
-    while (px > 64 && larga()) ctx.font = FONTE(900, (px -= 4));
-    ctx.fillStyle = '#fff';
-    linhas.forEach((texto, k) => ctx.fillText(cortar(ctx, texto, UTIL), M, 330 + px + 20 + k * (px + 10)));
-    if (b.titulo) kicker(b.titulo, 330 + px + 90);
-    // Pódio: 2º, 1º, 3º; quem empata no placar fica à mesma altura.
-    const top = ordem.slice(0, 3);
-    const igual = (x, y) => x.ouro === y.ouro && x.prata === y.prata && x.bronze === y.bronze;
-    const pos = top.map((k, n) => 1 + top.slice(0, n).filter((j) => !igual(b.lutadores[j].medalhas, b.lutadores[k].medalhas)).length);
-    const gap = 30, w = (UTIL - 2 * gap) / 3, base = 1420, altura = { 1: 420, 2: 320, 3: 240 };
-    [1, 0, 2].filter((n) => n < top.length).forEach((n, coluna) => {
-      const l = b.lutadores[top[n]], h = altura[pos[n]], x = M + coluna * (w + gap), y = base - h;
-      retangulo(ctx, x, y, w, h, [36, 36, 12, 12]); ctx.fillStyle = rgba(l.cor, 0.34); ctx.fill(); // como .sb-bloco: cor chapada e fio claro
-      ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = '#fff'; ctx.font = FONTE(900, 72); ctx.textAlign = 'center'; ctx.fillText(`${pos[n]}º`, x + w / 2, y + 100);
+    // Degraus: pílulas de 150 px, quem empata no placar fica à mesma altura; sombra lateral como o chanfro do CSS.
+    const w = 150, gap = 110, base = 860, altura = { 1: 360, 2: 280, 3: 210 };
+    const cols = [1, 0, 2].filter((n) => n < ordem.length);
+    const x0 = (L - (3 * w + 2 * gap)) / 2;
+    cols.forEach((n) => {
+      const coluna = [1, 0, 2].indexOf(n), l = b.lutadores[ordem[n]], h = altura[pos[n]];
+      const x = x0 + coluna * (w + gap), y = base - h;
+      retangulo(ctx, x, y, w, h, w / 2); ctx.fillStyle = l.cor; ctx.fill();
+      ctx.save(); ctx.clip(); ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(x + w - 22, y, 22, h); ctx.restore();
+      ctx.font = FONTE(900, 52); ctx.fillStyle = TINTA; ctx.textAlign = 'center'; ctx.fillText(`${pos[n]}º`, x + w / 2, y + 92);
+      ctx.font = FONTE(800, 38); ctx.fillStyle = l.cor; ctx.fillText(cortar(ctx, l.nome, w + gap - 20), x + w / 2, y - 26);
       ctx.textAlign = 'left';
-      const r = pos[n] === 1 ? 84 : 66;
-      medalhas(l.medalhas, x + w / 2, y - 40);
-      ctx.font = FONTE(800, 40); ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText(cortar(ctx, l.nome, w), x + w / 2, y - 100);
-      ctx.textAlign = 'left';
-      avatar(l, x + w / 2, y - 150 - r, r);
     });
-  } else {
-    let y = 450, px = 60; // os nomes encolhem juntos até 48 px antes de cortar
-    ctx.font = FONTE(900, px);
-    while (px > 48 && campeoes.some((l) => ctx.measureText(l.nome).width > UTIL - 130)) ctx.font = FONTE(900, (px -= 2));
-    for (const l of campeoes) {
-      avatar(l, M + 44, y - 16, 44);
-      ctx.fillStyle = '#fff'; ctx.font = FONTE(900, px); ctx.fillText(cortar(ctx, l.nome, UTIL - 130), M + 120, y + 4);
-      y += 130;
-    }
-    const m = campeoes[0].medalhas;
-    ctx.font = FONTE(400, 38); ctx.fillStyle = 'rgba(255,255,255,.85)';
-    ctx.fillText(`Todos com ${['ouro', 'prata', 'bronze'].filter((t) => m[t]).map((t) => `${m[t]} ${t}${m[t] === 1 ? '' : 's'}`).join(', ')}.`, M, y + 10);
+    yy = base;
   }
 
-  // Rodapé: a dupla mais afinada numa linha própria, com respiro antes do convite.
-  const [nomeX, nomeY] = b.afinada.par.map((k) => b.lutadores[k].nome);
-  kicker('A dupla mais afinada', A - 360);
-  ctx.fillStyle = '#fff'; ctx.font = FONTE(800, 42);
-  const pct = ` — ${fmtNum(b.afinada.valor, 1)}%`; // nomes longos são cortados, a porcentagem nunca
-  ctx.fillText(cortar(ctx, `${nomeX} & ${nomeY}`, UTIL - ctx.measureText(pct).width) + pct, M, A - 300);
-  pe(ctx);
+  // Campeão(ões): cada nome na sua cor, ligados por "e"; encolhe e, no limite, um por linha.
+  const fN = (px) => FONTE(900, px), E = (px, k) => ({ txt: k === campeoes.length - 1 ? ' e ' : ', ', fonte: FONTE(400, px), cor: 'rgba(255,255,255,.55)' }); // A, B e C
+  let px = campeoes.length === 1 ? 150 : 96;
+  const linha = (px2) => campeoes.flatMap((l, k) => [...(k ? [E(px2, k)] : []), { txt: l.nome, fonte: fN(px2), cor: l.cor }]);
+  const larg = (partes) => partes.reduce((s2, p2) => { ctx.font = p2.fonte; return s2 + ctx.measureText(p2.txt).width; }, 0);
+  while (px > 64 && larg(linha(px)) > utilEnc) px -= 4;
+  if (larg(linha(px)) <= utilEnc) {
+    yy += 40 + px * 0.86; textoCentralizado(ctx, linha(px), yy);
+  } else {
+    for (const l of campeoes) { ctx.font = fN(px); yy += 20 + px * 0.9; textoCentralizado(ctx, [{ txt: cortar(ctx, l.nome, utilEnc), fonte: fN(px), cor: l.cor }], yy); }
+  }
+  yy += 40;
+
+  // Carimbo dourado com o título de classe e as medalhas de quem levou.
+  const medTxt = `${geral ? 'Todos com ' : ''}${textoMed(campeoes[0].medalhas)}`;
+  const titulo = !geral && b.titulo ? b.titulo : '';
+  const fMark = FONTE(800, 35), fCom = FONTE(700, 35), markH = 50;
+  ctx.font = fMark; const wMark = titulo ? ctx.measureText(titulo).width + 26 : 0;
+  ctx.font = fCom; const wCom = ctx.measureText(medTxt).width;
+  const xm = (L - (wMark + (titulo ? 18 : 0) + wCom)) / 2;
+  if (titulo) {
+    ctx.fillStyle = tema.destaque; ctx.fillRect(xm, yy, wMark, markH);
+    ctx.font = fMark; ctx.fillStyle = TINTA; ctx.fillText(titulo, xm + 13, yy + markH * 0.72);
+  }
+  ctx.font = fCom; ctx.fillStyle = '#fff'; ctx.fillText(medTxt, xm + wMark + (titulo ? 18 : 0), yy + markH * 0.72);
+  yy += markH;
+
+  // Encarte: placar final, 01–03 com fios de 1 px e uma bolinha por medalha; fecha com a dupla mais afinada.
+  yy = Math.max(yy + 90, 1220);
+  ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(mEnc, yy, utilEnc, 2);
+  kickerEm(ctx, 'Placar final', mEnc, yy + 62, ROSA_CLARO);
+  yy += 92;
+  ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(mEnc, yy, utilEnc, 2);
+  ordem.slice(0, 3).forEach((k, n) => {
+    const l = b.lutadores[k], yBase = yy + 64;
+    ctx.font = FONTE(800, 30); ctx.fillStyle = tema.destaque; ctx.fillText(`0${pos[n]}`, mEnc, yBase);
+    const wNum = ctx.measureText('00').width + 26;
+    const bolas = ['ouro', 'prata', 'bronze'].flatMap((t) => Array(l.medalhas[t]).fill(t));
+    const r = 14, passo = 34, wBolas = bolas.length * passo;
+    bolas.forEach((t, j) => { ctx.beginPath(); ctx.arc(mEnc + utilEnc - wBolas + j * passo + r, yBase - 12, r, 0, 2 * Math.PI); ctx.fillStyle = MEDALHA[t]; ctx.fill(); });
+    ctx.font = FONTE(800, 38); ctx.fillStyle = l.cor; ctx.fillText(cortar(ctx, l.nome, utilEnc - wNum - wBolas - 24), mEnc + wNum, yBase);
+    yy += 96;
+    ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(mEnc, yy, utilEnc, 2);
+  });
+  const [ax, ay] = b.afinada.par.map((k) => b.lutadores[k].nome);
+  kickerEm(ctx, 'A dupla mais afinada', mEnc, yy + 58, ROSA_CLARO);
+  const pct = ` · ${fmtNum(b.afinada.valor, 1)}%`; // nomes longos são cortados, a porcentagem nunca
+  ctx.font = FONTE(800, 38); const wPct = ctx.measureText(pct).width;
+  ctx.fillStyle = '#fff'; ctx.fillText(cortar(ctx, `${ax} & ${ay}`, utilEnc - wPct) + pct, mEnc, yy + 112);
+
+  ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(mEnc, A - 154, utilEnc, 2);
+  textoCentralizado(ctx, [
+    { txt: 'Compare comigo · ', fonte: FONTE(400, 32), cor: 'rgba(255,255,255,.76)' },
+    { txt: 'hazykiuu.github.io/SyncUp', fonte: FONTE(800, 32), cor: '#fff' },
+  ], A - 94);
 
   return new Promise((ok, falha) => canvas.toBlob((blob) => (blob ? ok(blob) : falha(new Error('Não deu para gerar a imagem.'))), 'image/png'));
 }

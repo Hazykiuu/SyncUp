@@ -1042,8 +1042,8 @@
   padding: calc(2.6cqw * var(--e, 1)) 0; border-bottom: 1px solid rgb(255 255 255 / .14); }
 .sb-enc-num { grid-row: span 2; align-self: start; padding-top: .8cqw; font-size: calc(3cqw * var(--e, 1)); font-weight: 800; font-variant-numeric: tabular-nums; color: rgb(255 255 255 / .6); }
 .sb-encarte b { font-size: calc(6cqw * var(--e, 1)); line-height: 1; font-weight: 900; letter-spacing: -.02em; overflow-wrap: break-word; }
-.sb-bolinhas { display: flex; flex-wrap: wrap; gap: 1.2cqw; min-height: 3.4cqw; }
-.sb-bolinhas i, .sb-leg { display: inline-block; width: calc(3.4cqw * var(--e, 1)); aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 -.5cqw 0 rgb(0 0 0 / .28), inset 0 1px 0 rgb(255 255 255 / .4); }
+.sb-bolinhas { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2cqw; min-height: 3.4cqw; }
+.sb-bolinhas i, .sb-leg { display: inline-block; flex: none; width: calc(3.4cqw * var(--e, 1)); aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 -.5cqw 0 rgb(0 0 0 / .28), inset 0 1px 0 rgb(255 255 255 / .4); }
 .sb-leg { width: 2.6cqw; margin: 0 .8cqw 0 2cqw; vertical-align: -.2cqw; } .sb-leg:first-child { margin-left: 0; }
 :is(.sb-bolinhas i, .sb-leg).ouro { background: var(--ouro); } :is(.sb-bolinhas i, .sb-leg).prata { background: var(--prata); } :is(.sb-bolinhas i, .sb-leg).bronze { background: var(--bronze); }
 .st-slot.ativo .sb:is(.s-afinada, .s-medalhas) .st-conteudo > * { animation: mn-entra-curto .5s var(--sai) both; }
@@ -1054,3 +1054,23 @@
 @media (prefers-reduced-motion: reduce) { .st-slot.ativo .sb:is(.s-afinada, .s-medalhas) .st-conteudo > *, .st-slot.ativo .sb-encarte li { animation: none; } }
 @media (forced-colors: active) { .sb-bolinhas i, .sb-leg { forced-color-adjust: none; } }
 .st-mundo.sb.s-afinada .mn-sintonia-logo { margin-top: auto; } /* o bloco fica no meio, o rodapé embaixo */
+
+/* Batalha no mundo novo (passo 4): pódio "Capa do disco" no violeta + dourado, degraus em pílula 3D (sem quique). */
+.sb-degraus { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 3cqw; }
+.sb-degraus li { display: flex; flex-direction: column; align-items: center; gap: 1.4cqw; min-width: 0; }
+.sb-degraus li:only-child { grid-column: 2; }
+.sb-degraus b { max-width: 100%; font-size: calc(3.6cqw * var(--e, 1)); font-weight: 800; color: var(--lut); overflow-wrap: break-word; line-height: 1.1; }
+.sb-degraus i { display: grid; place-items: start center; width: 17cqw; height: calc(21cqw * var(--e, 1)); padding-top: 2.4cqw; border-radius: 99px;
+  background: var(--lut); box-shadow: inset -1.6cqw 0 0 rgb(0 0 0 / .28), inset 0 1px 0 rgb(255 255 255 / .38); transform-origin: bottom; font-style: normal; }
+.sb-degraus .p1 i { height: calc(34cqw * var(--e, 1)); } .sb-degraus .p2 i { height: calc(27cqw * var(--e, 1)); }
+.sb-degraus i span { font-size: calc(4.6cqw * var(--e, 1)); font-weight: 900; color: #0c0b10; }
+.st-mundo .sb-campeao[data-n="1"] { font-size: calc(13cqw * var(--e, 1)); }
+.st-mundo .sb-campeao:not([data-n="1"]) { font-size: calc(7.6cqw * var(--e, 1)); }
+.sb.s-podio .mn-poster-faixas li { grid-template-columns: auto minmax(0, 1fr) auto; }
+.sb.s-podio .mn-poster-faixas .sb-bolinhas { gap: .8cqw; justify-content: flex-end; max-width: 34cqw; }
+.sb.s-podio .mn-poster-faixas .sb-bolinhas i { width: calc(2.6cqw * var(--e, 1)); }
+@media (prefers-reduced-motion: no-preference) {
+  .st-slot.ativo .sb-degraus i { animation: mn-cresce-y .6s var(--sai) both; animation-delay: calc(300ms + var(--k, 0) * 140ms); }
+}
+@media (forced-colors: active) { .sb-degraus i { forced-color-adjust: none; } }
+.st-mundo .sb-p-afinada { margin: 0; display: grid; gap: .4cqw; font-size: calc(3.6cqw * var(--e, 1)); font-weight: 800; color: #fff; overflow-wrap: anywhere; }

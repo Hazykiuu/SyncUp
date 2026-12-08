@@ -74,6 +74,39 @@ def test_menos_movimento_troca_direto(nova_pagina, site_url):
     expect(player).to_be_focused()  # sem a transição, o foco vai direto para o player
 
 
+@pytest.mark.parametrize('movimento', ['no-preference', 'reduce'])
+def test_wrapped_revela_em_dois_tempos(nova_pagina, site_url, movimento):
+    """Abertura, artista, recorde e arquétipo: sem spoiler no suspense, o toque revela sem trocar de story e tudo cabe."""
+    pagina = nova_pagina(viewport={'width': 360, 'height': 740}, reduced_motion=movimento)
+    player = _abrir_exemplo(pagina, site_url, 'wrapped')
+    player.focus()
+    player.press(' ')  # pausa: o story não troca sozinho no meio do teste
+    tipos = pagina.eval_on_selector_all(
+        '.resultado .st-player:visible .st-slot section',
+        'ss => ss.map(s => [...s.classList].find(c => c.startsWith("s-")).slice(2))')
+    contador = player.locator('.st-contador')
+    for tipo in ['intro', 'artista', 'recorde', 'arquetipo']:
+        player.press('Home')
+        for _ in range(tipos.index(tipo)):
+            player.press('ArrowRight')
+        story = player.locator(f'.st-slot.ativo .s-{tipo}')
+        expect(story).to_have_class(re.compile(r'\bmn-dois-tempos\b'))
+        expect(story).not_to_have_class(re.compile(r'\bmn-revelado\b'))
+        expect(story.locator('.mn-revela')).to_be_hidden()  # sem spoiler, nem para o leitor de tela
+        antes = contador.inner_text()
+        story.get_by_role('button', name='Toque para revelar').click()
+        expect(story).to_have_class(re.compile(r'\bmn-revelado\b'))
+        expect(contador).to_have_text(antes)
+        pagina.wait_for_timeout(1800)  # campo, barras e conteúdo assentam
+        fora = story.evaluate('''s => { const c = s.getBoundingClientRect();
+          return [...s.querySelectorAll('.mn-revela > *')].flatMap(b => {
+            const r = b.getBoundingClientRect(), erros = [];
+            if (b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1) erros.push(b.className + ' transborda');
+            if (r.bottom > c.bottom + 1 || r.top < c.top - 1) erros.push(b.className + ' fora do story');
+            return erros; }); }''')
+        assert fora == [], (tipo, fora)
+
+
 def test_app_sem_rolagem_lateral_no_celular(nova_pagina, site_url):
     pagina = nova_pagina(viewport={'width': 375, 'height': 812})
     _abrir_exemplo(pagina, site_url, 'wrapped')

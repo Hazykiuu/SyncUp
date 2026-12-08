@@ -31,9 +31,15 @@ Histórico: a Pista de baile + Videokê foi prototipada e recusada ("cara de bar
   - **Suspenses entre stories (Opção A, aprovados em 08/12):** 3 slides curtos de `3,6 s` (`suspense_frente`, `suspense_sintonia` e `suspense_musica` em `#24101c`) com pergunta gigante e barras 3D girando; avançam sozinhos ou no toque.
 - **Wrapped no mundo novo (08/12, aprovado por capturas, commits `07ad9ae` a `ed51761`):** os 17 stories em `.st-mundo`.
   - Preto de respiro nos dados; campos chapados só nos momentos fortes: *Artista da vida* e *Resumo* em violeta `#2a1d63` + dourado, *Recorde* em vinho `#4f1430` + rosa `#faafc9`, *Arquétipo* em cobre `#542514` + creme `#f6efe2`. Sem cor tirada da capa (cada pessoa teria uma paleta) e sem vidro.
-  - 2 suspenses de 3,6 s: "Quem mais tocou na sua vida?" (barras em escada) e "Que tipo de ouvinte você é?" (zigue-zague). Evitar a pose de uma barra alta entre três baixas: lembra um dedo do meio.
+  - ~~2 suspenses de 3,6 s~~ substituídos em 08/12 pelas revelações em dois tempos (abaixo). Evitar a pose de uma barra alta entre três baixas: lembra um dedo do meio.
   - Rankings e números em encarte `01–05` com fios de 1 px e pílulas 3D na cor de cada barra da logo; *Resumo* e pôster PNG (`desenharPoster`) no visual "Capa do disco" do pôster da Dupla (`.s-poster`, faixa `alta`).
   - Peças comuns em `slides.js`: `Barras3D`, `LOGO`, `Suspense`, `useCaberCaixa`.
+- **Revelações em dois tempos no Wrapped (08/12, aprovadas por capturas, commits `faab58d`, `2efe20b`, `7a812ca`, `d00c8c8`, `efbedd2`):** a abertura da Dupla virou a peça comum `Revelacao` (`slides.js`) e 4 stories do Wrapped passaram a usá-la. Suspense no preto com a pergunta gigante e as barras girando; revela sozinho em 2,4 s ou antes com um toque (sem trocar de story); o campo sobe de baixo para cima e as barras assentam no alto.
+  - *Abertura*: "<nome>, quantas horas de música tem a sua vida?" → período, horas gigantes e dias; o campo **continua preto**.
+  - *Artista da vida*: "Quem mais tocou na sua vida?" → violeta + dourado, capa ao lado do nome, horas e fatos.
+  - *Dia recorde*: "Qual foi o seu dia mais musical?" → vinho + rosa, data, horas, frase e a música repetida.
+  - *Arquétipo*: "Que tipo de ouvinte você é?" → cobre + creme, ícone ao lado do nome, explicação e chips.
+  - Os 2 suspenses separados saíram: o Wrapped tem 2 stories a menos. Rankings, relógio e anos ficaram como estavam. Teste: `test_wrapped_revela_em_dois_tempos` (sem spoiler, toque não troca de story, tudo cabe a 360 px, com e sem menos movimento).
 - **Movimento (08/12, pedido do Carlos: "alguns slides estão muito duros"):** fade de 0,34 s na troca de story, `--sai` mais macio no mundo novo (`cubic-bezier(.22, 1, .36, 1)`), barras nascendo do chão com quique e pôster em cascata. Com menos movimento, nada anima (conferido nos 27 stories).
 - **Match no mundo novo (08/12, aprovado por capturas, commits `5c03d95`, `0d8e2fd`, `d74c948`):** 5 stories em `.st-mundo`.
   - *Abertura* no preto: barras 3D da logo e o elenco, cada nome na cor da pessoa; nomes longos quebram a linha, nunca são cortados.

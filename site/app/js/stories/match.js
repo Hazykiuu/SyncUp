@@ -70,7 +70,7 @@ function Poster({ r, cor, ativo, i }) {
   const l = linhaDoPar(r, x, y), bloco = useRef(null);
   useCaberCaixa(bloco, [r]);
   const refrao = l.refrao.slice(0, LIMITE_STORY);
-  return html`<${Revelacao} tipo="poster" classe="sm mn-match-poster" faixa=${faixaDoNivel(l.nivel)} i=${i} ativo=${ativo}
+  return html`<${Revelacao} tipo="dueto" classe="sm mn-match-poster" faixa=${faixaDoNivel(l.nivel)} i=${i} ativo=${ativo}
     deps=${[]} pergunta="Qual é o dueto mais afinado?"
     revela=${(revelado) => html`<div ref=${bloco} class="mn-match-bloco">
       <div class="mn-poster-capa">
@@ -93,6 +93,6 @@ export function slidesDoMatch(r) {
   return [
     { tipo: 'abertura', render: (p) => html`<${Abertura} r=${r} cor=${cor} ...${p} />` },
     ...duetos(r).map((d, n) => ({ tipo: `par-${n}`, titulo: d.nomes.join(' × '), render: (p) => html`<${Grupo} d=${d} n=${n} cor=${cor} ...${p} />` })),
-    { tipo: 'poster', titulo: 'O dueto mais afinado', render: (p) => html`<${Poster} r=${r} cor=${cor} ...${p} />` },
+    { tipo: 'dueto', titulo: 'O dueto mais afinado', render: (p) => html`<${Poster} r=${r} cor=${cor} ...${p} />` },
   ];
 }

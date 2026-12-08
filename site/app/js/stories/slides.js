@@ -421,34 +421,30 @@ export function useCaber(ref, deps) {
   }, deps);
 }
 
+// V2.0: o último story é a "Capa do disco" do Wrapped (as peças do pôster da Dupla, campo violeta com dourado):
+// nome, horas gigantes e, no encarte, o artista da vida e as 5 mais tocadas.
 export function Resumo({ d, ativo, i }) {
-  const p = d.arquetipos.principal, a = d.artista_vida, top = d.top_musicas.slice(0, 5);
+  const p = d.arquetipos.principal, a = d.artista_vida, top = d.top_musicas.slice(0, 5), capa = useCapa(a, 'artista');
   const medida = useRef(null);
   useCaber(medida, [d]);
-  return html`<${Slide} tipo="resumo" i=${i} capa=${useCapa(a, 'artista')?.url}>
-    <${Entra} i=${0} classe="st-poster-topo">
-      <span class="marca"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>SyncUp</span>
-      <small>${mesAno(d.inicio)} → ${mesAno(d.fim)}</small>
-    <//>
-    <${Entra} i=${1} classe="st-poster-nome">
-      <p class="st-poster-quem"><span class="st-poster-avatar" aria-hidden="true">${([...d.nome.trim()][0] || '?').toUpperCase()}</span><span>Sua retrospectiva</span></p>
-      <h2 class="st-nome-xxl" style=${{ '--tam': tamanho(d.nome, 12.5, 7, 9) }}>${d.nome}</h2>
-      <p class="st-poster-tempo"><b class="st-poster-horas">${aprox(d.aproximado)}<${Contador} valor=${d.horas} ativo=${ativo} /> horas</b><span>de música · ${fmtNum(d.horas / 24)} dias sem parar</span></p>
-    <//>
-    <${Entra} i=${2} classe="st-poster-artista">
-      <${Capa} item=${a} tipo="artista" classe="grande" />
-      <div><span class="st-kicker">Artista da vida</span><b style=${{ '--tam': tamanho(a.nome, 7, 4.6, 16) }}>${a.nome}</b><small>${fmtNum(a.plays)} plays</small></div>
-    <//>
-    <${Entra} i=${3} classe="st-poster-musicas">
-      <div class="st-poster-capas">${top.map((m) => html`<${Capa} item=${m} tipo="faixa" />`)}</div>
-      <ol>${top.map((m, k) => html`<li><b>${k + 1}</b>${m.nome}</li>`)}</ol>
-    <//>
-    <${Entra} i=${4} classe="st-poster-fatos">
-      <span class="st-vidro"><${Icone} id=${p.chave} classe="mini" /> ${p.nome}</span>
-      <span class="st-vidro">pico às <b>${d.pico_hora}h</b></span>
-    <//>
-    <${Entra} i=${5} tag="p" classe="st-poster-pe">Compare a sua sintonia comigo · <b>hazykiuu.github.io/SyncUp</b><//>
+  return html`<${Slide} tipo="resumo" classe="st-mundo s-poster" faixa="alta" i=${i} capa=${capa?.url} link=${capa?.link}>
     <span ref=${medida} hidden></span>
+    <${Entra} i=${0} tag="p" classe="mn-poster-topo"><b>SyncUp</b> · ${mesAno(d.inicio)} → ${mesAno(d.fim)}<//>
+    <${Entra} i=${1} classe="mn-poster-capa">
+      <${Barras3D} alturas=${LOGO.map(([h]) => h)} />
+      <h2 class="mn-poster-nomes">${d.nome}</h2>
+      <p class="mn-poster-pct mn-resumo-horas">${aprox(d.aproximado)}<${Contador} valor=${d.horas} ativo=${ativo} /></p>
+      <p class="mn-poster-frase"><mark>horas de música</mark> <span>${fmtNum(d.horas / 24)} dias sem parar</span></p>
+    <//>
+    <${Entra} i=${2} classe="mn-poster-encarte">
+      <div class="mn-resumo-artista">
+        <${Capa} item=${a} tipo="artista" classe="mn-resumo-capa" />
+        <div><span class="mn-poster-kicker">Artista da vida</span><b>${a.nome}</b><small>${fmtNum(a.plays)} plays</small></div>
+      </div>
+      <ol class="mn-poster-faixas">${top.map((m, k) => html`<li><span class="mn-faixa-num">0${k + 1}</span><b>${m.nome}</b><em>${m.artista}</em></li>`)}</ol>
+      <p class="mn-resumo-fatos"><${Icone} id=${p.chave} classe="mini" /> ${p.nome} · pico às <b>${d.pico_hora}h</b></p>
+    <//>
+    <${Entra} i=${3} tag="p" classe="mn-poster-pe">Compare a sua sintonia comigo · <b>hazykiuu.github.io/SyncUp</b><//>
   <//>`;
 }
 

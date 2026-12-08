@@ -2,8 +2,8 @@
 // celular e sem Pillow. Mesmo layout do story; capas nítidas e nada por cima (regras do Spotify).
 import { linhaDoPar } from './match.js';
 import { larguraComum, LIMITE_STORY } from './stories/match.js';
-import { capaTeste, chaveCapa, corMedia, doSpotify } from './stories/slides.js';
-import { aprox, corReserva, cortar, faixaEmComum, fmtNum, fraseEmComum, hashNome, mesAno } from './stories/logica.js';
+import { capaTeste, chaveCapa, doSpotify } from './stories/slides.js';
+import { aprox, cortar, faixaEmComum, fmtNum, fraseEmComum, hashNome, mesAno } from './stories/logica.js';
 import { MEDIR_FPS } from './stories/player.js';
 
 const L = 1080, A = 1920, M = 90, UTIL = L - 2 * M;
@@ -26,9 +26,6 @@ function retangulo(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
 }
-
-// Cor média da foto (como no story), ou a de reserva.
-const corDe = (img) => (img && corMedia(img)) || corReserva(0);
 
 // Capa nítida (cantos arredondados), ou a capa tipográfica com a mesma matiz do story.
 function capa(ctx, img, nome, x, y, lado, raio) {
@@ -67,12 +64,6 @@ function fundoPlaylist(ctx, cor, extra = null) {
   veu.addColorStop(0, 'rgba(0,0,0,.42)'); veu.addColorStop(0.45, 'rgba(18,18,18,.5)'); veu.addColorStop(1, 'rgba(18,18,18,.82)');
   ctx.fillStyle = veu; ctx.fillRect(0, 0, L, A);
 }
-// Peça dos pôsteres (como .st-vidro): superfície escura translúcida e fio claro de 1 px, sem aro nem brilho.
-function vidro(ctx, x, y, w, h, raio) {
-  retangulo(ctx, x, y, w, h, raio);
-  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 2; ctx.stroke();
-}
 // Kicker do Spotify: 700, tracking curto, branco cheio (como .st-kicker).
 function kickerEm(ctx, texto, x, y, cor = '#fff', alinhamento = 'left') {
   ctx.fillStyle = cor; ctx.font = FONTE(700, 30); ctx.textAlign = alinhamento;
@@ -98,14 +89,6 @@ function pe(ctx) {
   ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.font = FONTE(400, 32); ctx.fillText('hazykiuu.github.io/SyncUp', M, A - 100);
 }
 
-function pilula(ctx, texto, x, y, cor) {
-  ctx.font = FONTE(800, 36);
-  const w = ctx.measureText(texto).width + 64;
-  vidro(ctx, x, y, w, 76, 38, cor);
-  ctx.font = FONTE(800, 36); ctx.fillStyle = '#fff'; ctx.fillText(texto, x + 32, y + 50);
-  return x + w + 20;
-}
-
 // Quebra o texto em linhas que cabem na largura (por palavra; palavra maior que a linha é partida). Nunca corta.
 export function quebrar(ctx, texto, largura) {
   const linhas = []; let linha = '';
@@ -129,106 +112,7 @@ function caber(ctx, texto, largura, peso, px, min, maxLinhas) {
   return { linhas, px };
 }
 
-// Pôster do Wrapped = o último story (resumo): período sob o logo, iniciais e "Sua retrospectiva", nome, horas em
-// destaque, o Artista da vida com a luz da capa atrás, as 5 mais tocadas e as pílulas. Nenhum texto é cortado:
-// o que não cabe quebra a linha ou encolhe a fonte, e os blocos se distribuem na altura que sobra.
-export async function desenharPoster(d, capas) {
-  await Promise.all([FONTE(900, 64), FONTE(800, 36), FONTE(400, 36), FONTE(700, 30), FONTE(500, 38)].map((f) => document.fonts.load(f).catch(() => null)));
-  const url = (item, tipo) => capaTeste(item) || capas?.get(chaveCapa(item, tipo))?.url || null;
-  const a = d.artista_vida, top = d.top_musicas.slice(0, 5), p = d.arquetipos.principal;
-  const [foto, ...capasTop] = await Promise.all([imagem(url(a, 'artista')), ...top.map((m) => imagem(url(m, 'faixa')))]);
-  const temSpotify = [url(a, 'artista'), ...top.map((m) => url(m, 'faixa'))].some(doSpotify);
-  const logo = temSpotify ? await imagem('marcas/spotify-logo-branco.svg') : null;
-
-  const canvas = Object.assign(document.createElement('canvas'), { width: L, height: A });
-  const ctx = canvas.getContext('2d');
-  const cor = corDe(foto);
-
-  // Medidas de cada bloco antes de desenhar. Se tudo não couber entre o topo e o pé, encolhe tudo por igual (e)
-  // até caber; o espaço que sobra é distribuído entre os blocos.
-  const topoFim = 230, baseLivre = A - 260 - (logo ? 90 : 0);
-  const medir = (e) => {
-    const m = { e };
-    m.nome = caber(ctx, d.nome.toUpperCase(), UTIL, 900, Math.round(150 * e), Math.round(64 * e), 2);
-    m.lado = Math.round(380 * e); m.xt = M + m.lado + 48; m.wt = L - M - m.xt;
-    m.artista = caber(ctx, a.nome, m.wt, 900, Math.round(78 * e), Math.round(36 * e), 3);
-    m.lc = Math.round(((UTIL - 4 * 24) / 5) * Math.min(1, e + 0.15));
-    m.fm = Math.round(32 * Math.max(e, 0.6)); m.lm = Math.round(m.fm * 1.3);
-    ctx.font = FONTE(400, m.fm);
-    m.musicas = top.map((x) => quebrar(ctx, x.nome, UTIL - 40));
-    m.horasPx = Math.round(104 * e);
-    m.hNome = 60 + m.nome.linhas.length * m.nome.px * 0.95 + m.horasPx * 1.08 + 52;
-    m.hArtista = Math.max(m.lado, 110 + m.artista.linhas.length * m.artista.px * 1.08 + 50);
-    m.hMusicas = m.lc + 30 + m.musicas.flat().length * m.lm;
-    ctx.font = FONTE(800, 36);
-    m.emDuas = M + ctx.measureText(p.nome).width + 64 + 20 + ctx.measureText(`pico às ${d.pico_hora}h`).width + 64 > L - M;
-    m.hPilulas = m.emDuas ? 172 : 76;
-    m.total = m.hNome + m.hArtista + m.hMusicas + m.hPilulas;
-    return m;
-  };
-  let med = medir(1);
-  for (let e = 0.95; med.total + 5 * 16 > baseLivre - topoFim && e >= 0.5; e -= 0.05) med = medir(e);
-  const { nome, lado, xt, artista, lc, fm, lm, musicas, horasPx, hNome, hArtista, hMusicas, hPilulas, emDuas: pilulasEmDuas } = med;
-  const vao = Math.max(16, (baseLivre - topoFim - med.total) / 5);
-  let y = topoFim + vao;
-  const yArt = y + hNome + vao;
-
-  // Fundo escuro com uma luz só, na cor da capa, atrás do Artista da vida.
-  ctx.fillStyle = '#0b0b0e'; ctx.fillRect(0, 0, L, A);
-  const luz = ctx.createRadialGradient(M + lado / 2, yArt + lado / 2, 0, M + lado / 2, yArt + lado / 2, 900);
-  luz.addColorStop(0, rgbTexto(cor, 0.42)); luz.addColorStop(0.5, rgbTexto(cor, 0.12)); luz.addColorStop(1, rgbTexto(cor, 0));
-  ctx.fillStyle = luz; ctx.fillRect(0, 0, L, A);
-
-  // Topo: logo e, embaixo, o período.
-  [0.55, 1, 0.4, 0.75].forEach((h, k) => { ctx.fillStyle = BARRAS[k]; retangulo(ctx, M + k * 16, 150 - 48 * h, 10, 48 * h, 5); ctx.fill(); });
-  ctx.fillStyle = '#fff'; ctx.font = FONTE(900, 48); ctx.fillText('SyncUp', M + 78, 150);
-  ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.font = FONTE(400, 32); ctx.fillText(`${mesAno(d.inicio)} → ${mesAno(d.fim)}`, M, 205);
-
-  // Identidade: iniciais + "Sua retrospectiva", o nome e as horas.
-  ctx.beginPath(); ctx.arc(M + 30, y + 22, 30, 0, 2 * Math.PI); ctx.fillStyle = VERDE; ctx.fill();
-  ctx.fillStyle = '#0b0b0e'; ctx.font = FONTE(900, 32); ctx.textAlign = 'center'; ctx.fillText(([...d.nome.trim()][0] || '?').toUpperCase(), M + 30, y + 34); ctx.textAlign = 'left';
-  kickerEm(ctx, 'Sua retrospectiva', M + 80, y + 33, 'rgba(255,255,255,.65)');
-  y += 60;
-  ctx.fillStyle = '#fff'; ctx.font = FONTE(900, nome.px);
-  nome.linhas.forEach((l) => { y += nome.px * 0.95; ctx.fillText(l, M, y); });
-  y += horasPx * 1.08; ctx.fillStyle = '#1db954'; ctx.font = FONTE(800, horasPx); ctx.fillText(`${aprox(d.aproximado)}${fmtNum(d.horas)} horas`, M, y);
-  y += 52; ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.font = FONTE(500, 38); ctx.fillText(`de música · ${fmtNum(d.horas / 24)} dias sem parar`, M, y);
-
-  // Artista da vida: foto à esquerda, texto ao lado (nunca por cima), o nome em quantas linhas precisar.
-  y = yArt;
-  capa(ctx, foto, a.nome, M, y, lado, 16);
-  kickerEm(ctx, 'Artista da vida', xt, y + 70);
-  ctx.fillStyle = '#fff'; ctx.font = FONTE(900, artista.px);
-  let ya = y + 70;
-  artista.linhas.forEach((l) => { ya += artista.px * 1.08; ctx.fillText(l, xt, ya); });
-  ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.font = FONTE(400, 36); ctx.fillText(`${fmtNum(a.plays)} plays`, xt, ya + 50);
-  y += hArtista + vao;
-
-  // Top 5: capas lado a lado e a lista numerada, uma música por linha (quebra se for longa).
-  const gc = (UTIL - 5 * lc) / 4;
-  top.forEach((m, k) => capa(ctx, capasTop[k], m.nome, M + k * (lc + gc), y, lc, 10));
-  let ym = y + lc + 30;
-  ctx.font = FONTE(400, fm);
-  musicas.forEach((ls, k) => ls.forEach((l, j) => {
-    ym += lm;
-    if (j === 0) { ctx.fillStyle = VERDE; ctx.font = FONTE(800, fm); ctx.fillText(`${k + 1}`, M, ym); ctx.font = FONTE(400, fm); }
-    ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.fillText(l, M + 40, ym);
-  }));
-  y += hMusicas + vao;
-
-  // Arquétipo e pico (o segundo desce de linha se não couber ao lado).
-  const x2 = pilula(ctx, p.nome, M, y, cor);
-  if (pilulasEmDuas) pilula(ctx, `pico às ${d.pico_hora}h`, M, y + 96, cor); else pilula(ctx, `pico às ${d.pico_hora}h`, x2, y, cor);
-
-  // Logo do Spotify (regra das capas), só se alguma capa veio dele.
-  if (logo) ctx.drawImage(logo, M, A - 330, 240, 240 * (225.25 / 823.46));
-  pe(ctx);
-
-  return new Promise((ok, falha) => canvas.toBlob((blob) => (blob ? ok(blob) : falha(new Error('Não deu para gerar a imagem.'))), 'image/png'));
-}
-
-// Pôster da Dupla ("Capa do disco" da V2.0): fundo chapado pela faixa de compatibilidade (20/30/40%),
-// barras 3D na pose da logo, % gigante, carimbo da frase e encarte com fios de 1 px.
+// Constantes do mundo novo, usadas pelos pôsteres do Wrapped e da Dupla.
 const VIOLETA = '#c4b7ff', ROSA_CLARO = '#faafc9', TINTA = '#0c0b10';
 const FAIXAS_MUNDO = {
   baixa: { campo: '#1f2430', destaque: '#ffffff' },
@@ -255,6 +139,123 @@ function barrasLogo3D(ctx, cx, baseY, escala) {
   });
 }
 
+// Pôster do Wrapped (V2.0) = o último story, no visual "Capa do disco" do pôster da Dupla: campo violeta,
+// barras 3D, nome, horas em dourado e, no encarte, o artista da vida e as 5 mais tocadas. Capas nítidas, nada
+// por cima delas. Se tudo não couber, encolhe por igual (e); nomes longos quebram a linha ou são cortados com "…".
+export async function desenharPoster(d, capas) {
+  await Promise.all([FONTE(900, 64), FONTE(800, 36), FONTE(700, 32), FONTE(400, 36)].map((f) => document.fonts.load(f).catch(() => null)));
+  const url = (item, tipo) => capaTeste(item) || capas?.get(chaveCapa(item, tipo))?.url || null;
+  const a = d.artista_vida, top = d.top_musicas.slice(0, 5), p = d.arquetipos.principal;
+  const foto = await imagem(url(a, 'artista'));
+  const temSpotify = [url(a, 'artista'), ...top.map((m) => url(m, 'faixa'))].some(doSpotify);
+  const logo = temSpotify ? await imagem('marcas/spotify-logo-branco.svg') : null;
+
+  const canvas = Object.assign(document.createElement('canvas'), { width: L, height: A });
+  const ctx = canvas.getContext('2d');
+  const tema = FAIXAS_MUNDO.alta, mEnc = 84, utilEnc = L - 2 * mEnc;
+  const horasTxt = `${aprox(d.aproximado)}${fmtNum(d.horas)}`;
+  const diasTxt = `${fmtNum(d.horas / 24)} dias sem parar`, marcaTxt = 'horas de música';
+
+  const medir = (e) => {
+    const m = { e, hBarras: 220 * e };
+    m.nome = caber(ctx, d.nome, utilEnc, 900, Math.round(110 * e), Math.round(56 * e), 2);
+    m.horasPx = Math.round(260 * e);
+    ctx.font = FONTE(900, m.horasPx);
+    while (m.horasPx > 120 * e && ctx.measureText(horasTxt).width > utilEnc) { m.horasPx -= 8; ctx.font = FONTE(900, m.horasPx); }
+    m.markH = Math.round(50 * e);
+    m.hCapa = m.hBarras + 40 * e + m.nome.linhas.length * m.nome.px * 1.0 + 24 * e + m.horasPx * 0.86 + 36 * e + m.markH;
+    m.lado = Math.round(150 * e);
+    m.artista = caber(ctx, a.nome, utilEnc - m.lado - 36 * e, 900, Math.round(56 * e), Math.round(34 * e), 2);
+    m.hArt = Math.max(m.lado, 44 * e + m.artista.linhas.length * m.artista.px * 1.08 + 46 * e);
+    m.hLinha = 88 * e;
+    m.hEnc = 34 * e + m.hArt + 28 * e + top.length * m.hLinha + 30 * e + 50 * e;
+    m.total = m.hCapa + m.hEnc;
+    return m;
+  };
+  const topoFim = 190, baseMax = A - 245 - (logo ? 90 : 0);
+  let med = medir(1);
+  for (let e = 0.95; med.total + 60 > baseMax - topoFim && e >= 0.55; e -= 0.05) med = medir(e);
+  const { e, hBarras, nome, horasPx, markH, hCapa, lado, artista, hArt, hLinha, hEnc, total } = med;
+  const sobra = Math.max(28, baseMax - topoFim - total), gapEncarte = Math.min(110, sobra * 0.45);
+  let y = topoFim + (sobra - gapEncarte) * 0.35;
+
+  ctx.fillStyle = tema.campo; ctx.fillRect(0, 0, L, A);
+
+  // Topo centralizado: SYNCUP · PERÍODO.
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '2px';
+  textoCentralizado(ctx, [
+    { txt: 'SYNCUP', fonte: FONTE(900, 32), cor: '#fff' },
+    { txt: ` · ${mesAno(d.inicio)} → ${mesAno(d.fim)}`.toUpperCase(), fonte: FONTE(700, 32), cor: 'rgba(255,255,255,.76)' },
+  ], 132);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+
+  // Capa: barras 3D, nome, horas em dourado e o carimbo.
+  y += hBarras;
+  barrasLogo3D(ctx, L / 2, y, e);
+  y += 40 * e;
+  ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = FONTE(900, nome.px);
+  nome.linhas.forEach((l) => { y += nome.px; ctx.fillText(l, L / 2, y); });
+  y += 24 * e + horasPx * 0.82;
+  ctx.fillStyle = tema.destaque; ctx.font = FONTE(900, horasPx); ctx.fillText(horasTxt, L / 2, y);
+  ctx.textAlign = 'left';
+  y += 36 * e;
+  const fMarca = FONTE(800, Math.round(35 * e)), fDias = FONTE(700, Math.round(35 * e));
+  ctx.font = fMarca; const wMark = ctx.measureText(marcaTxt).width + 26 * e;
+  ctx.font = fDias; const wDias = ctx.measureText(diasTxt).width;
+  const x0 = (L - (wMark + 18 * e + wDias)) / 2;
+  ctx.fillStyle = tema.destaque; ctx.fillRect(x0, y, wMark, markH);
+  ctx.font = fMarca; ctx.fillStyle = TINTA; ctx.fillText(marcaTxt, x0 + 13 * e, y + markH * 0.72);
+  ctx.font = fDias; ctx.fillStyle = '#fff'; ctx.fillText(diasTxt, x0 + wMark + 18 * e, y + markH * 0.72);
+
+  // Encarte: fio, artista da vida (capa ao lado, nunca texto por cima), as 5 mais tocadas e os fatos.
+  y = Math.max(y + markH + gapEncarte, topoFim + hCapa + gapEncarte);
+  ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(mEnc, y, utilEnc, 2);
+  y += 34 * e;
+  capa(ctx, foto, a.nome, mEnc, y, lado, 14);
+  const xt = mEnc + lado + 36 * e;
+  let ya = y + (hArt - (44 * e + artista.linhas.length * artista.px * 1.08 + 46 * e)) / 2;
+  kickerEm(ctx, 'Artista da vida', xt, ya + 30 * e, tema.destaque);
+  ya += 44 * e;
+  ctx.fillStyle = '#fff'; ctx.font = FONTE(900, artista.px);
+  artista.linhas.forEach((l) => { ya += artista.px * 1.08; ctx.fillText(l, xt, ya); });
+  ctx.fillStyle = 'rgba(255,255,255,.72)'; ctx.font = FONTE(400, Math.round(34 * e)); ctx.fillText(`${fmtNum(a.plays)} plays`, xt, ya + 44 * e);
+  y += hArt + 28 * e;
+
+  ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(mEnc, y, utilEnc, 2);
+  const pxItem = Math.round(38 * e), pxArt = Math.round(30 * e), pxNum = Math.round(30 * e);
+  top.forEach((m, k) => {
+    const yBase = y + 56 * e;
+    ctx.font = FONTE(800, pxNum); ctx.fillStyle = tema.destaque; ctx.fillText(`0${k + 1}`, mEnc, yBase);
+    const xNome = mEnc + ctx.measureText('00').width + 26 * e;
+    ctx.font = FONTE(400, pxArt);
+    const artTxt = cortar(ctx, m.artista, utilEnc * 0.34), wArt = ctx.measureText(artTxt).width;
+    ctx.fillStyle = 'rgba(255,255,255,.66)'; ctx.textAlign = 'right'; ctx.fillText(artTxt, L - mEnc, yBase); ctx.textAlign = 'left';
+    ctx.font = FONTE(800, pxItem); ctx.fillStyle = '#fff';
+    ctx.fillText(cortar(ctx, m.nome, L - mEnc - wArt - 28 * e - xNome), xNome, yBase);
+    y += hLinha;
+    ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(mEnc, y, utilEnc, 2);
+  });
+  y += 30 * e;
+  textoCentralizado(ctx, [
+    { txt: `${p.nome} · pico às `, fonte: FONTE(700, Math.round(34 * e)), cor: 'rgba(255,255,255,.82)' },
+    { txt: `${d.pico_hora}h`, fonte: FONTE(800, Math.round(34 * e)), cor: tema.destaque },
+  ], y + 34 * e);
+
+  // Logo do Spotify (regra das capas), só se alguma capa veio dele.
+  if (logo) ctx.drawImage(logo, (L - 240) / 2, A - 245 - 66, 240, 240 * (225.25 / 823.46));
+
+  // Pé centralizado: fio e convite.
+  ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(mEnc, A - 154, utilEnc, 2);
+  textoCentralizado(ctx, [
+    { txt: 'Compare a sua sintonia comigo · ', fonte: FONTE(400, 32), cor: 'rgba(255,255,255,.76)' },
+    { txt: 'hazykiuu.github.io/SyncUp', fonte: FONTE(800, 32), cor: '#fff' },
+  ], A - 94);
+
+  return new Promise((ok, falha) => canvas.toBlob((blob) => (blob ? ok(blob) : falha(new Error('Não deu para gerar a imagem.'))), 'image/png'));
+}
+
+// Pôster da Dupla ("Capa do disco" da V2.0): fundo chapado pela faixa de compatibilidade (20/30/40%),
+// barras 3D na pose da logo, % gigante, carimbo da frase e encarte com fios de 1 px.
 function textoCentralizado(ctx, partes, y) {
   const total = partes.reduce((s, p) => { ctx.font = p.fonte; return s + ctx.measureText(p.txt).width; }, 0);
   let x = (L - total) / 2;

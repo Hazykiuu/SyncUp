@@ -185,27 +185,24 @@ export function Intro({ d, ativo, i }) {
   <//>`;
 }
 
+// V2.0: o artista da vida em dois tempos: "Quem mais tocou na sua vida?" no preto e, na revelação, o violeta sobe
+// com a capa nítida, o nome, as horas em dourado e os fatos. (Substitui o suspense separado de antes.)
 export function Artista({ d, ativo, i }) {
   const a = d.artista_vida, capa = useCapa(a, 'artista'), nome = useRef(null);
   useCaberCaixa(nome, [d]);
-  return html`<${Slide} tipo="artista" classe="st-mundo mn-violeta" i=${i} capa=${capa?.url} link=${capa?.link}>
-    <span class="mn-faixa-num mn-artista-kicker">O artista da sua vida</span>
-    <div class="mn-artista-palco">
-      <${Barras3D} alturas=${LOGO.map(([h]) => h)} />
-      <${Capa} item=${a} tipo="artista" classe="mn-artista-capa" />
-    </div>
-    <h2 ref=${nome} class="mn-artista-nome">${a.nome}</h2>
-    <p class="mn-artista-horas"><b>${aprox(d.aproximado)}<${Contador} valor=${a.horas} ativo=${ativo} /></b><span>horas juntos</span></p>
-    <dl class="mn-artista-fatos">
-      <div><dt>plays</dt><dd>${fmtNum(a.plays)}</dd></div>
-      <div><dt>de tudo</dt><dd>${fmtPct(d.participacao_artista_vida)}</dd></div>
-      <div><dt>desde</dt><dd>${mesAno(d.descoberta_artista_vida)}</dd></div>
-    </dl>
-  <//>`;
+  return html`<${Revelacao} tipo="artista" classe="mn-artista" faixa="alta" i=${i} ativo=${ativo} capa=${capa?.url} link=${capa?.link}
+    deps=${[]} pergunta="Quem mais tocou na sua vida?"
+    revela=${(revelado) => html`<div class="mn-artista-bloco">
+      <span class="mn-kicker">O artista da sua vida</span>
+      <div class="mn-artista-linha"><${Capa} item=${a} tipo="artista" classe="mn-artista-capa" /><h3 ref=${nome} class="mn-artista-nome">${a.nome}</h3></div>
+      <p class="mn-artista-horas"><b>${aprox(d.aproximado)}<${Contador} valor=${a.horas} ativo=${ativo && revelado} /></b><span>horas juntos</span></p>
+      <dl class="mn-artista-fatos">
+        <div><dt>plays</dt><dd>${fmtNum(a.plays)}</dd></div>
+        <div><dt>de tudo</dt><dd>${fmtPct(d.participacao_artista_vida)}</dd></div>
+        <div><dt>desde</dt><dd>${mesAno(d.descoberta_artista_vida)}</dd></div>
+      </dl>
+    </div>`} />`;
 }
-
-const SuspenseArtista = ({ i }) => html`<${Suspense} tipo="suspense_artista"
-  pergunta="Quem mais tocou na sua vida?" alturas=${[34, 56, 78, 100]} deps=${[]} i=${i} />`;
 
 export const Kicker = ({ i = 0, children }) => html`<${Entra} i=${i} tag="span" classe="st-kicker">${children}<//>`;
 const hora = (iso) => iso.slice(11, 16);
@@ -495,7 +492,7 @@ export function Trilha({ d, i }) {
 }
 
 export const NOVOS = {
-  intro: Intro, primeira: Primeira, suspense_artista: SuspenseArtista, artista: Artista, top_artistas: TopArtistas, top_musicas: TopMusicas, trilha: Trilha,
+  intro: Intro, primeira: Primeira, artista: Artista, top_artistas: TopArtistas, top_musicas: TopMusicas, trilha: Trilha,
   anos: Anos, descobertas: Descobertas, recorde: Recorde, relogio: RelogioSlide, maratona: Maratona,
   fiel: Fiel, habitos: Habitos, suspense_arquetipo: SuspenseArquetipo, arquetipo: Arquetipo, resumo: Resumo,
 };

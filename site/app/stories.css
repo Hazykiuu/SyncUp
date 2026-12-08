@@ -726,17 +726,12 @@
   .st-mundo * { transition-duration: .01s !important; transition-delay: 0s !important; }
 }
 
-/* 8. Wrapped no mundo novo. Artista da vida: campo violeta, capa nítida ao lado das 4 barras, horas em dourado. */
-.st-player .st.su-story.st-mundo.mn-violeta { background: var(--mn-campo); }
-.st-mundo.s-artista .st-conteudo { gap: 3.4cqw; }
-.mn-artista-kicker { font-size: max(12px, 3.4cqw); text-transform: uppercase; letter-spacing: .08em; }
-.mn-artista-palco { display: grid; grid-template-columns: 46cqw 1fr; align-items: end; gap: 4cqw; height: 46cqw; }
-.mn-artista-capa { width: 46cqw; height: 46cqw; border-radius: 2.4cqw; object-fit: cover; box-shadow: 0 3cqw 8cqw rgb(0 0 0 / .45); }
-.mn-artista-palco .mn-palco { position: relative; top: auto; height: 100%; transition: none; }
-.mn-artista-palco .mn-grupo { transform: rotateX(-10deg) rotateY(-24deg) scale(.62); transform-origin: 50% 100%; }
-.st-slot.ativo .s-artista .mn-artista-palco .mn-grupo { animation: mn-gira-pequeno 6s ease-in-out infinite alternate; }
+/* 8. Wrapped no mundo novo. Artista da vida em dois tempos (Revelacao): o violeta sobe e, sob as barras assentadas, vêm capa + nome, horas em dourado e fatos. */
 @keyframes mn-gira-pequeno { from { transform: rotateX(-10deg) rotateY(-30deg) scale(.62); } to { transform: rotateX(-10deg) rotateY(30deg) scale(.62); } }
-.mn-artista-nome { margin: 0; height: 30cqw; overflow: hidden; overflow-wrap: anywhere; font-size: calc(14cqw * var(--e, 1)); line-height: .9;
+.mn-revela .mn-artista-bloco { top: 56cqw; display: grid; gap: 3.2cqw; }
+.mn-artista-linha { display: grid; grid-template-columns: 30cqw minmax(0, 1fr); align-items: end; gap: 4cqw; }
+.mn-artista-capa { width: 30cqw; height: 30cqw; border-radius: 2.4cqw; object-fit: cover; box-shadow: 0 3cqw 8cqw rgb(0 0 0 / .45); }
+.mn-artista-nome { margin: 0; height: 30cqw; overflow: hidden; overflow-wrap: anywhere; font-size: calc(11cqw * var(--e, 1)); line-height: .9;
   font-weight: 900; letter-spacing: -.04em; text-transform: uppercase; text-wrap: balance; color: #fff; display: flex; align-items: flex-end; }
 .mn-artista-horas { margin: 0; display: grid; gap: .6cqw; }
 .mn-artista-horas b { font-size: 24cqw; line-height: .84; font-weight: 900; letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: var(--mn-destaque); }
@@ -745,13 +740,6 @@
   border-top: 1px solid rgb(255 255 255 / .24); border-bottom: 1px solid rgb(255 255 255 / .16); padding: 2.6cqw 0; }
 .mn-artista-fatos dt { font-size: max(11px, 2.8cqw); font-weight: 700; color: rgb(255 255 255 / .72); text-transform: uppercase; letter-spacing: .06em; }
 .mn-artista-fatos dd { margin: 0; font-size: max(14px, 4.6cqw); font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; }
-.st-slot.ativo .s-artista :is(.mn-artista-palco, .mn-artista-nome, .mn-artista-horas, .mn-artista-fatos) { animation: mn-entra-curto .5s var(--sai) both; }
-.st-slot.ativo .s-artista .mn-artista-nome { animation-delay: .12s; }
-.st-slot.ativo .s-artista .mn-artista-horas { animation-delay: .24s; }
-.st-slot.ativo .s-artista .mn-artista-fatos { animation-delay: .4s; }
-@media (prefers-reduced-motion: reduce) {
-  .st-slot.ativo .s-artista :is(.mn-artista-palco, .mn-artista-nome, .mn-artista-horas, .mn-artista-fatos, .mn-grupo) { animation: none; }
-}
 
 /* Rankings do Wrapped (passo 2): preto de respiro, kicker discreto, título gigante e encarte 01–05. */
 .st-mundo .mn-kicker { font-size: max(12px, 3.2cqw); font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: rgb(255 255 255 / .7); }

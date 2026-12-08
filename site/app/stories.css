@@ -952,3 +952,25 @@
 .mn-resumo-fatos b { color: var(--mn-destaque); }
 /* nucleo.css pinta .s-resumo com !important (pôster antigo do PC); no mundo novo o campo é o da faixa. */
 .st-player .st.su-story.st-mundo.s-resumo { background: var(--mn-campo) !important; }
+
+/* Match no mundo novo (passo 1): abertura com a logo em 3D e o elenco nas cores de cada pessoa. */
+.st-mundo.sm.s-abertura .st-conteudo { display: flex; gap: 3.4cqw; padding: 22cqw 6cqw 10cqw; } /* o tipo "abertura" é o mesmo da Dupla, que zera o padding */
+.st-mundo .mn-match-titulo { font-size: 15cqw; line-height: .88; text-wrap: balance; }
+.mn-match-palco { position: relative; height: 30cqw; }
+.mn-match-palco .mn-palco { top: 0; height: 100%; transition: none; }
+.mn-match-palco .mn-grupo { transform: rotateX(-10deg) rotateY(-24deg) scale(.55); transform-origin: 50% 100%; }
+.st-slot.ativo .sm.s-abertura .mn-match-palco .mn-grupo { animation: mn-gira-pequeno 6s ease-in-out infinite alternate; }
+.mn-elenco { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1.4cqw 4cqw;
+  border-top: 1px solid rgb(255 255 255 / .2); padding-top: 3cqw; }
+.mn-elenco li { min-width: 0; overflow-wrap: anywhere; text-wrap: balance; font-size: 6.4cqw; line-height: 1.05;
+  font-weight: 900; letter-spacing: -.03em; }
+.mn-elenco[data-n="2"], .mn-elenco[data-n="3"] { grid-template-columns: 1fr; }
+.mn-elenco[data-n="2"] li, .mn-elenco[data-n="3"] li { font-size: 10cqw; }
+.st-slot.ativo .sm.s-abertura .st-conteudo > * { animation: mn-entra-curto .5s var(--sai) both; }
+.st-slot.ativo .sm.s-abertura .st-conteudo > :nth-child(2) { animation-delay: 90ms; }
+.st-slot.ativo .sm.s-abertura .st-conteudo > :nth-child(3) { animation-delay: 160ms; }
+.st-slot.ativo .sm.s-abertura .st-conteudo > :nth-child(n+4) { animation-delay: 240ms; }
+.st-slot.ativo .mn-elenco li { animation: mn-entra-curto .44s var(--sai) both; animation-delay: calc(300ms + var(--k) * 70ms); }
+@media (prefers-reduced-motion: reduce) {
+  .st-slot.ativo .sm.s-abertura :is(.st-conteudo > *, .mn-grupo), .st-slot.ativo .mn-elenco li { animation: none; }
+}

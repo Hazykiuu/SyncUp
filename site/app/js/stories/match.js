@@ -4,7 +4,7 @@ import { html } from 'preact-htm';
 import { CORES } from '../batalha.js';
 import { duetos, linhaDoPar, melhorPar } from '../match.js';
 import { fmtNum } from './logica.js';
-import { Contador, Entra, Kicker, Slide } from './slides.js';
+import { Barras3D, Contador, Entra, Kicker, LOGO, Slide } from './slides.js';
 
 const ROSA = [245, 115, 160];
 export const LIMITE_STORY = 3; // refrão e Lado B nos stories e no pôster
@@ -22,12 +22,15 @@ export function Faixas({ l, cor }) {
 export const Nomes = ({ nomes, cor, tag = 'h3', classe = '' }) => html`<${tag} class=${`dueto-nomes ${classe}`}>${nomes.map((n, k) => html`${k > 0 && html`<span class="dueto-x" aria-hidden="true"> × </span>`}<span style=${{ color: cor(n) }}>${n}</span>`)}<span class="sr-only">${nomes.join(' e ')}</span></${tag}>`;
 const refraoTexto = (lista) => lista.slice(0, LIMITE_STORY).join(' · ');
 
+// V2.0: abertura no preto de respiro, com a logo em 3D e o elenco, cada nome na cor da sua pessoa.
 function Abertura({ r, cor, i }) {
-  return html`<${Slide} tipo="abertura" classe="sm" i=${i} cor=${ROSA}>
-    <${Kicker}>SyncUp · Match<//>
-    <${Entra} i=${1} tag="h2" classe="st-titulo">Os duetos do grupo<//>
-    <${Entra} i=${2} classe="sm-elenco">${r.nomes.map((n) => html`<b style=${{ color: cor(n) }}>${n}</b>`)}<//>
-    <${Entra} i=${3} tag="p">${r.nomes.length} pessoas, ${r.pares.length} ${r.pares.length === 1 ? 'grupo' : 'grupos'}. O dueto mais afinado sai no fim.<//>
+  const n = r.pares.length;
+  return html`<${Slide} tipo="abertura" classe="sm st-mundo" i=${i}>
+    <span class="mn-kicker">SyncUp · Match</span>
+    <h2 class="mn-titulo-xl mn-match-titulo">Os duetos do grupo</h2>
+    <div class="mn-match-palco"><${Barras3D} alturas=${LOGO.map(([h]) => h)} /></div>
+    <ul class="mn-elenco" data-n=${r.nomes.length}>${r.nomes.map((nome, k) => html`<li style=${{ '--k': k, color: cor(nome) }}>${nome}</li>`)}</ul>
+    <p class="mn-fio">${r.nomes.length} pessoas, ${n} ${n === 1 ? 'grupo' : 'grupos'}. O dueto mais afinado sai no fim.</p>
   <//>`;
 }
 

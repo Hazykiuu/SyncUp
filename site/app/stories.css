@@ -811,19 +811,20 @@
   .st-player .st-slot.ativo, .st-slot.ativo .st-mundo .mn-barra, .st-slot.ativo .st-mundo.s-poster .st-conteudo > * { animation: none; }
 }
 
-/* Números do Wrapped (passo 3): Anos, Descobertas, Recorde (campo vinho), Maratona e Fiel. */
-.st-player .st.su-story.st-mundo.mn-vinho { background: #4f1430; }
-.st-mundo.mn-vinho { --mn-destaque: #faafc9; }
+/* Números do Wrapped (passo 3): Anos, Descobertas, Maratona e Fiel no preto; o Recorde se revela em dois tempos no vinho (faixa boa). */
+.mn-revela .mn-recorde-bloco { top: 56cqw; bottom: 6cqw; display: flex; flex-direction: column; gap: calc(3cqw * var(--e, 1)); overflow: hidden; }
+.mn-recorde-bloco .mn-mega { font-size: calc(24cqw * var(--e, 1)); }
+.mn-recorde-bloco .mn-frase-forte { font-size: calc(6.4cqw * var(--e, 1)); }
 .st-mundo .mn-num { color: var(--verde); font-variant-numeric: tabular-nums; }
 .st-mundo .mn-texto { margin: 0; font-size: max(14px, 4cqw); line-height: 1.35; color: rgb(255 255 255 / .88); }
 .st-mundo .mn-texto strong { color: #fff; }
 .st-mundo .mn-frase-forte { margin: 0; font-size: 6.4cqw; line-height: 1.02; font-weight: 900; letter-spacing: -.03em; text-wrap: balance; color: var(--verde); }
-.mn-vinho .mn-frase-forte { color: var(--mn-destaque); }
+.mn-recorde .mn-frase-forte { color: var(--mn-destaque); }
 .mn-mega-bloco { margin: 0; display: grid; gap: .6cqw; }
 .mn-mega { font-size: 26cqw; line-height: .84; font-weight: 900; letter-spacing: -.045em; font-variant-numeric: tabular-nums; color: #fff; }
-.mn-vinho .mn-mega { color: var(--mn-destaque); }
+.mn-recorde .mn-mega { color: var(--mn-destaque); }
 .mn-mega-bloco span { font-size: max(14px, 4.2cqw); font-weight: 800; color: #fff; }
-.st-mundo:is(.s-anos, .s-descobertas, .s-recorde, .s-maratona, .s-fiel) .st-conteudo { gap: 3.4cqw; padding-bottom: 10cqw; }
+.st-mundo:is(.s-anos, .s-descobertas, .s-maratona, .s-fiel) .st-conteudo { gap: 3.4cqw; padding-bottom: 10cqw; }
 
 .mn-anos { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid rgb(255 255 255 / .2); }
 .mn-ano { display: grid; grid-template-columns: 13cqw minmax(0, 1fr) auto; align-items: center; gap: 3cqw; padding: 2.4cqw 0;
@@ -861,16 +862,16 @@
 .mn-painel ol { margin: 1.6cqw 0 2.4cqw; padding-left: 5cqw; }
 .st-slot.ativo .mn-painel { animation: mn-entra-curto .35s var(--sai) both; }
 
-.st-slot.ativo :is(.s-anos, .s-descobertas, .s-recorde, .s-maratona, .s-fiel) .st-conteudo > * { animation: mn-entra-curto .5s var(--sai) both; }
-.st-slot.ativo :is(.s-anos, .s-descobertas, .s-recorde, .s-maratona, .s-fiel) .st-conteudo > :nth-child(2) { animation-delay: 90ms; }
-.st-slot.ativo :is(.s-anos, .s-descobertas, .s-recorde, .s-maratona, .s-fiel) .st-conteudo > :nth-child(3) { animation-delay: 180ms; }
-.st-slot.ativo :is(.s-anos, .s-descobertas, .s-recorde, .s-maratona, .s-fiel) .st-conteudo > :nth-child(n+4) { animation-delay: 260ms; }
+.st-slot.ativo :is(.s-anos, .s-descobertas, .s-maratona, .s-fiel) .st-conteudo > * { animation: mn-entra-curto .5s var(--sai) both; }
+.st-slot.ativo :is(.s-anos, .s-descobertas, .s-maratona, .s-fiel) .st-conteudo > :nth-child(2) { animation-delay: 90ms; }
+.st-slot.ativo :is(.s-anos, .s-descobertas, .s-maratona, .s-fiel) .st-conteudo > :nth-child(3) { animation-delay: 180ms; }
+.st-slot.ativo :is(.s-anos, .s-descobertas, .s-maratona, .s-fiel) .st-conteudo > :nth-child(n+4) { animation-delay: 260ms; }
 .st-slot.ativo .mn-ano { animation: mn-entra-curto .44s var(--sai) both; animation-delay: calc(200ms + var(--k) * 70ms); }
 .st-slot.ativo :is(.mn-ano, .mn-constancia) .mn-rank-trilho i { animation: mn-cresce .8s var(--sai) both; animation-delay: calc(320ms + var(--k, 0) * 70ms); }
 @keyframes mn-sobe-coluna { from { transform: scaleY(0); } }
 .st-slot.ativo .mn-coluna i { animation: mn-sobe-coluna .8s var(--salta) both; animation-delay: calc(320ms + var(--k) * 70ms); }
 @media (prefers-reduced-motion: reduce) {
-  .st-slot.ativo :is(.s-anos, .s-descobertas, .s-recorde, .s-maratona, .s-fiel) :is(.st-conteudo > *, .mn-ano, .mn-rank-trilho i, .mn-coluna i, .mn-painel) { animation: none; }
+  .st-slot.ativo :is(.s-anos, .s-descobertas, .s-maratona, .s-fiel) :is(.st-conteudo > *, .mn-ano, .mn-rank-trilho i, .mn-coluna i, .mn-painel) { animation: none; }
 }
 
 /* Hábitos do Wrapped (passo 4): Relógio e Hábitos no preto; o Arquétipo se revela em dois tempos no cobre (faixa media). */

@@ -288,20 +288,24 @@ export function Descobertas({ d, ativo, i }) {
   <//>`;
 }
 
-// V2.0: o dia recorde num campo vinho, com as horas em rosa e a música repetida num fio de encarte.
+// V2.0: o dia recorde em dois tempos: "Qual foi o seu dia mais musical?" no preto e, na revelação, o vinho sobe
+// com a data, as horas em rosa e a música repetida num fio de encarte.
 export function Recorde({ d, ativo, i }) {
-  const r = d.repeticao_dia, capa = useCapa(r, 'faixa');
-  return html`<${Slide} tipo="recorde" classe="st-mundo mn-vinho" i=${i} capa=${capa?.url} link=${capa?.link}>
-    <span class="mn-kicker">O dia mais musical</span>
-    <h3 class="mn-titulo">${dataBr(d.dia_recorde)}</h3>
-    <p class="mn-mega-bloco"><b class="mn-mega">${aprox(d.aproximado)}<${Contador} valor=${d.horas_dia_recorde} casas=${1} ativo=${ativo} /></b><span>horas em um único dia</span></p>
-    <p class="mn-frase-forte">${fraseRecorde(d.horas_dia_recorde)}</p>
-    ${d.artista_dia_recorde && html`<p class="mn-texto">Quem mais tocou: <strong>${d.artista_dia_recorde}</strong>.</p>`}
-    <div class="mn-fio mn-repeticao">
-      <${Capa} item=${r} tipo="faixa" classe="mn-repeticao-capa" />
-      <p>Em ${dataBr(d.data_repeticao_dia)}, <strong>${r.nome}</strong> (${r.artista}) tocou <strong>${fmtNum(r.plays)} vezes</strong>. ${fraseRepeticao(r.plays)}</p>
-    </div>
-  <//>`;
+  const r = d.repeticao_dia, capa = useCapa(r, 'faixa'), bloco = useRef(null);
+  useCaberCaixa(bloco, [d]);
+  return html`<${Revelacao} tipo="recorde" classe="mn-recorde" faixa="boa" i=${i} ativo=${ativo} capa=${capa?.url} link=${capa?.link}
+    deps=${[]} pergunta="Qual foi o seu dia mais musical?"
+    revela=${(revelado) => html`<div ref=${bloco} class="mn-recorde-bloco">
+      <span class="mn-kicker">O dia mais musical</span>
+      <h3 class="mn-titulo">${dataBr(d.dia_recorde)}</h3>
+      <p class="mn-mega-bloco"><b class="mn-mega">${aprox(d.aproximado)}<${Contador} valor=${d.horas_dia_recorde} casas=${1} ativo=${ativo && revelado} /></b><span>horas em um único dia</span></p>
+      <p class="mn-frase-forte">${fraseRecorde(d.horas_dia_recorde)}</p>
+      ${d.artista_dia_recorde && html`<p class="mn-texto">Quem mais tocou: <strong>${d.artista_dia_recorde}</strong>.</p>`}
+      <div class="mn-fio mn-repeticao">
+        <${Capa} item=${r} tipo="faixa" classe="mn-repeticao-capa" />
+        <p>Em ${dataBr(d.data_repeticao_dia)}, <strong>${r.nome}</strong> (${r.artista}) tocou <strong>${fmtNum(r.plays)} vezes</strong>. ${fraseRepeticao(r.plays)}</p>
+      </div>
+    </div>`} />`;
 }
 
 // Relógio de 24 h: uma barra radial por hora, o pico em destaque.

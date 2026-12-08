@@ -289,13 +289,14 @@ function Relogio({ plays, pico }) {
   </svg>`;
 }
 
+// V2.0: o relógio de 24 h no preto de respiro; os períodos do dia viram fatos de encarte.
 export function RelogioSlide({ d, i }) {
-  return html`<${Slide} tipo="relogio" i=${i}>
-    <${Kicker}>Seu relógio musical<//>
-    <${Entra} i=${1} tag="h3" classe="st-titulo menor">Seu horário de pico: ${d.pico_hora}h<//>
-    <${Entra} i=${2} classe="st-relogio-caixa"><${Relogio} plays=${d.plays_por_hora} pico=${d.pico_hora} /><//>
-    <div class="st-chips">${Object.entries(d.periodos).map(([k, v], n) => html`<span class="st-vidro entra" style=${{ '--i': n + 3 }}><b>${fmtPct(v)}</b> ${k}</span>`)}</div>
-    <${Entra} i=${7} tag="p" classe="st-nota">Dia favorito: ${d.dia_semana_favorito} · fuso ${d.fuso_horario}<//>
+  return html`<${Slide} tipo="relogio" classe="st-mundo" i=${i}>
+    <span class="mn-kicker">Seu relógio musical</span>
+    <h3 class="mn-titulo">Seu horário de pico: <span class="mn-num">${d.pico_hora}h</span></h3>
+    <div class="st-relogio-caixa"><${Relogio} plays=${d.plays_por_hora} pico=${d.pico_hora} /></div>
+    <dl class="mn-periodos">${Object.entries(d.periodos).map(([k, v]) => html`<div><dt>${k}</dt><dd>${fmtPct(v)}</dd></div>`)}</dl>
+    <p class="mn-nota">Dia favorito: ${d.dia_semana_favorito} · fuso ${d.fuso_horario}</p>
   <//>`;
 }
 
@@ -362,36 +363,42 @@ const Anel = ({ valor, rotulo, destaque }) => html`<div class=${`st-anel${destaq
   <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" pathLength="1" class="fundo" /><circle cx="22" cy="22" r="18" pathLength="1" style=${{ '--valor': valor }} class="valor" /></svg>
   <b>${fmtPct(valor)}</b><span>${rotulo}</span></div>`;
 
+// V2.0: a frase do hábito mais marcante em verde e os anéis de proporção sem vidro.
 export function Habitos({ d, i }) {
   const h = d.habitos, destaque = habitoDestaque(h);
   const aneis = [['aleatorio', 'no aleatório'], ['pulos', 'faixas puladas'], ['fim_natural', 'ouvidas até o fim'], ['offline', 'offline']].filter(([k]) => h[k] != null);
   const palco = d.plataformas[0];
-  return html`<${Slide} tipo="habitos" i=${i}>
-    <${Kicker}>Seus hábitos<//>
-    <${Entra} i=${1} tag="h3" classe="st-titulo menor">Como você ouve<//>
-    <${Entra} i=${2} classe="st-cartao st-vidro"><p class="st-destaque">${destaque.frase}</p><//>
-    <div class="st-aneis">${aneis.map(([k, rotulo], n) => html`<div class="entra" style=${{ '--i': n + 3 }}><${Anel} valor=${h[k]} rotulo=${rotulo} destaque=${k === destaque.chave} /></div>`)}</div>
-    ${palco && html`<${Entra} i=${8} tag="p">Seu palco principal: <strong>${palco[0]}</strong> (${fmtPct(palco[1])}).<//>`}
+  return html`<${Slide} tipo="habitos" classe="st-mundo" i=${i}>
+    <span class="mn-kicker">Seus hábitos</span>
+    <h3 class="mn-titulo">Como você ouve</h3>
+    <p class="mn-frase-forte">${destaque.frase}</p>
+    <div class="st-aneis mn-aneis">${aneis.map(([k, rotulo], n) => html`<div style=${{ '--k': n }}><${Anel} valor=${h[k]} rotulo=${rotulo} destaque=${k === destaque.chave} /></div>`)}</div>
+    ${palco && html`<p class="mn-fio">Seu palco principal: <strong>${palco[0]}</strong> (${fmtPct(palco[1])})</p>`}
   <//>`;
 }
 
 // Mesmo texto de arquetipos.AVISO_ARQUETIPOS.
 
+// V2.0: o arquétipo num campo cobre, ícone desenhado em creme e nome gigante.
 export function Arquetipo({ d, i }) {
-  const a = d.arquetipos, p = a.principal;
+  const a = d.arquetipos, p = a.principal, nome = useRef(null);
   const quase = a.quase.filter((q) => q.chave !== 'explorador');
-  return html`<${Slide} tipo="arquetipo" i=${i}>
-    <${Kicker}>Seu arquétipo de escuta<//>
-    <${Entra} i=${1} classe="st-arquetipo-icone"><${Icone} id=${p.chave} classe="desenha grande" /><span class="sr-only">${p.icone}</span><//>
-    <${Entra} i=${3} tag="h2" classe="st-nome-xxl">${p.nome}<//>
-    <${Entra} i=${4} tag="p">${p.explicacao}<//>
-    <div class="st-chips">
-      ${a.secundarios.map((s, n) => html`<span class="st-vidro entra" style=${{ '--i': n + 5 }}><${Icone} id=${s.chave} classe="mini" /> ${s.nome}</span>`)}
-      ${quase.map((q, n) => html`<span class="st-vidro entra quase" style=${{ '--i': n + 7 }}>quase ${q.nome} · ${q.limiar < 1 ? fmtPct(q.valor) : fmtNum(q.valor)}</span>`)}
+  useCaberCaixa(nome, [d]);
+  return html`<${Slide} tipo="arquetipo" classe="st-mundo mn-cobre" i=${i}>
+    <span class="mn-kicker">Seu arquétipo de escuta</span>
+    <div class="mn-arquetipo-icone"><${Icone} id=${p.chave} classe="desenha grande" /><span class="sr-only">${p.icone}</span></div>
+    <h2 ref=${nome} class="mn-arquetipo-nome">${p.nome}</h2>
+    <p class="mn-texto">${p.explicacao}</p>
+    <div class="mn-chips-linha">
+      ${a.secundarios.map((s) => html`<span class="mn-chip on"><${Icone} id=${s.chave} classe="mini" /> ${s.nome}</span>`)}
+      ${quase.map((q) => html`<span class="mn-chip">quase ${q.nome} · ${q.limiar < 1 ? fmtPct(q.valor) : fmtNum(q.valor)}</span>`)}
     </div>
-    <${Entra} i=${9} tag="p" classe="st-nota">${AVISO_ARQUETIPOS}<//>
+    <p class="mn-nota">${AVISO_ARQUETIPOS}</p>
   <//>`;
 }
+
+const SuspenseArquetipo = ({ i }) => html`<${Suspense} tipo="suspense_arquetipo"
+  pergunta="Que tipo de ouvinte você é?" alturas=${[70, 40, 100, 58]} deps=${[]} i=${i} />`;
 
 // Tamanho da fonte (cqw) pelo comprimento do texto: até `folga` caracteres usa o máximo; depois encolhe até o mínimo.
 // O texto ainda quebra a linha se precisar (nunca é cortado).
@@ -461,5 +468,5 @@ export function Trilha({ d, i }) {
 export const NOVOS = {
   intro: Intro, primeira: Primeira, suspense_artista: SuspenseArtista, artista: Artista, top_artistas: TopArtistas, top_musicas: TopMusicas, trilha: Trilha,
   anos: Anos, descobertas: Descobertas, recorde: Recorde, relogio: RelogioSlide, maratona: Maratona,
-  fiel: Fiel, habitos: Habitos, arquetipo: Arquetipo, resumo: Resumo,
+  fiel: Fiel, habitos: Habitos, suspense_arquetipo: SuspenseArquetipo, arquetipo: Arquetipo, resumo: Resumo,
 };

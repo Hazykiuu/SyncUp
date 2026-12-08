@@ -155,7 +155,7 @@ export function tiposDoWrapped(d, { capas = false } = {}) {
     d.quantidade_artistas >= 10 && 'descobertas', // com 1 ano só, entra a versão curta
     'recorde', 'relogio', 'maratona', 'fiel',
     temHabitos && 'habitos',
-    'arquetipo', 'resumo',
+    'suspense_arquetipo', 'arquetipo', 'resumo',
   ].filter(Boolean);
 }
 

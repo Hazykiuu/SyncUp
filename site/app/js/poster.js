@@ -1,7 +1,7 @@
 // PNG do pôster (último story) desenhado em Canvas no navegador: 1080×1920, rápido mesmo no
 // celular e sem Pillow. Mesmo layout do story; capas nítidas e nada por cima (regras do Spotify).
-import { linhaDoPar } from './match.js';
-import { faixaDoNivel, LIMITE_STORY } from './stories/match.js';
+import { faixaDoNivel, linhaDoPar } from './match.js';
+import { LIMITE_STORY } from './stories/match.js';
 import { capaTeste, chaveCapa, doSpotify } from './stories/slides.js';
 import { aprox, cortar, faixaEmComum, fmtNum, fraseEmComum, hashNome, mesAno } from './stories/logica.js';
 import { MEDIR_FPS } from './stories/player.js';

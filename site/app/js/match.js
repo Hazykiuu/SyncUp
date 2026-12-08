@@ -23,6 +23,10 @@ const NIVEIS = [
   [0, 'Mundos diferentes', 'Quase nada em comum nos rankings enviados.'],
 ];
 
+// Campo dos pôsteres pelo nível (decisão do Carlos): os dois baixos = ardósia, Boa = cobre, Alta = vinho, Sintonia rara = violeta + dourado.
+const FAIXA_DO_NIVEL = { 'Sintonia rara': 'alta', 'Alta compatibilidade': 'boa', 'Boa compatibilidade': 'media' };
+export const faixaDoNivel = (nivel) => FAIXA_DO_NIVEL[nivel] || 'baixa';
+
 export const TOPO_DA_ESCALA = NIVEIS[0][0]; // a tela mostra: a partir daqui é "Sintonia rara"
 
 // Contagem decrescente, depois as chaves em ordem de ponto de código (perfil_gosto._ranking).

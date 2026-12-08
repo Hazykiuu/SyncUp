@@ -35,7 +35,12 @@ Histórico: a Pista de baile + Videokê foi prototipada e recusada ("cara de bar
   - Rankings e números em encarte `01–05` com fios de 1 px e pílulas 3D na cor de cada barra da logo; *Resumo* e pôster PNG (`desenharPoster`) no visual "Capa do disco" do pôster da Dupla (`.s-poster`, faixa `alta`).
   - Peças comuns em `slides.js`: `Barras3D`, `LOGO`, `Suspense`, `useCaberCaixa`.
 - **Movimento (08/12, pedido do Carlos: "alguns slides estão muito duros"):** fade de 0,34 s na troca de story, `--sai` mais macio no mundo novo (`cubic-bezier(.22, 1, .36, 1)`), barras nascendo do chão com quique e pôster em cascata. Com menos movimento, nada anima (conferido nos 27 stories).
-- Próximo: Match e Batalha no mesmo mundo. Ainda não medido no Redmi.
+- **Match no mundo novo (08/12, aprovado por capturas, commits `5c03d95`, `0d8e2fd`, `d74c948`):** 5 stories em `.st-mundo`.
+  - *Abertura* no preto: barras 3D da logo e o elenco, cada nome na cor da pessoa; nomes longos quebram a linha, nunca são cortados.
+  - *Duetos* no preto: % gigante, nível, uma pílula 3D por pessoa com o trecho em comum (Jaccard) mais claro na ponta, encarte com Refrão e Lado B. O trio mostra os 3 pares e só o Refrão.
+  - Suspense "Qual é o dueto mais afinado?" (escada) antes do pôster.
+  - *Pôster* e PNG (`desenharPosterMatch`) no visual "Capa do disco", no campo do nível do melhor par (`faixaDoNivel` em `site/app/js/match.js`): os dois baixos = ardósia, Boa = cobre, Alta = vinho, Sintonia rara = violeta + dourado.
+- Próximo: Batalha no mesmo mundo. Ainda não medido no Redmi.
 - Ideias do Tuiter Wrapped ainda abertas: story secreto por regra real e compartilhar cada story.
 
 ## Direction contract

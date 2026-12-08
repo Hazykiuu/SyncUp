@@ -2,7 +2,7 @@
 // Ordem: abertura, um story por dupla (ou trio) formada e o dueto mais afinado por último (pôster).
 import { html, useRef } from 'preact-htm';
 import { CORES } from '../batalha.js';
-import { duetos, linhaDoPar, melhorPar } from '../match.js';
+import { duetos, faixaDoNivel, linhaDoPar, melhorPar } from '../match.js';
 import { fmtNum } from './logica.js';
 import { Barras3D, Contador, Entra, LOGO, Slide, Suspense, useCaber } from './slides.js';
 
@@ -62,9 +62,6 @@ function Grupo({ d, n, cor, ativo, i }) {
     </dl>
   <//>`;
 }
-
-// Campo do pôster pelo nível do par (decisão do Carlos): baixo = ardósia, Boa = cobre, Alta = vinho, Sintonia rara = violeta + dourado.
-export const faixaDoNivel = (nivel) => ({ 'Sintonia rara': 'alta', 'Alta compatibilidade': 'boa', 'Boa compatibilidade': 'media' })[nivel] || 'baixa';
 
 const SuspensePoster = ({ i }) => html`<${Suspense} tipo="suspense_poster" classe="sm"
   pergunta="Qual é o dueto mais afinado?" alturas=${[40, 64, 100, 82]} deps=${[]} i=${i} />`;

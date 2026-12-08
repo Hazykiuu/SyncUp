@@ -41,14 +41,32 @@ function Linha({ l, cor, ativo, grande }) {
     <${Faixas} l=${l} cor=${cor} /></div>`;
 }
 
+// V2.0: uma pílula 3D por pessoa; o trecho claro na ponta é a parte em comum (Jaccard), igual para as duas.
+function Pilulas({ l, cor }) {
+  const n = l.refrao.length;
+  return html`<div class="mn-duo-pilulas" style=${{ '--j': larguraComum(l.jaccard) }} role="img"
+    aria-label=${n ? `${l.x} e ${l.y}: o trecho claro são os ${n === 1 ? 'artista em comum' : `${n} artistas em comum`}` : `${l.x} e ${l.y}: nenhum artista em comum`}>
+    ${[l.x, l.y].map((nome, k) => html`<div class="mn-duo-pilula" style=${{ '--c': cor(nome), '--k': k }}><span>${nome}</span><i><b></b></i></div>`)}
+  </div>`;
+}
+
+function LinhaMundo({ l, cor, ativo, grande }) {
+  return html`<div class=${`mn-duo-linha${grande ? ' grande' : ''}`}>
+    ${!grande && html`<p class="mn-duo-sub">${l.x} × ${l.y}</p>`}
+    <p class="mn-duo-nota"><b>${grande && ativo !== undefined ? html`<${Contador} valor=${l.pontuacao} casas=${1} ativo=${ativo} />` : fmtNum(l.pontuacao, 1)}%</b><span>${l.nivel}</span></p>
+    <${Pilulas} l=${l} cor=${cor} /></div>`;
+}
+
 function Grupo({ d, n, cor, ativo, i }) {
   const trio = d.nomes.length === 3;
-  return html`<${Slide} tipo=${`par-${n}`} classe="sm" i=${i} cor=${ROSA}>
-    <${Kicker}>${trio ? 'Um trio' : `Dueto nº ${n + 1}`}<//>
-    <${Entra} i=${1}><${Nomes} nomes=${d.nomes} cor=${cor} classe=${`st-titulo menor st-quebra${trio ? ' sm-trio' : ''}`} /><//>
-    <${Entra} i=${2} classe="sm-linhas">${d.linhas.map((l) => html`<${Linha} l=${l} cor=${cor} ativo=${ativo} grande=${!trio} />`)}<//>
-    <${Entra} i=${3} tag="p" classe="sm-refrao"><span>Refrão em comum</span> ${d.refrao.length ? refraoTexto(d.refrao) : 'Nenhum artista em comum nos rankings.'}<//>
-    ${!trio && html`<${Entra} i=${4} classe="sm-ladob">${d.ladoB.map((p) => html`<p><span>Lado B de ${p.para}</span> ${p.origens[0].artistas.length ? refraoTexto(p.origens[0].artistas) : 'nada de novo para indicar.'}</p>`)}<//>`}
+  return html`<${Slide} tipo=${`par-${n}`} classe=${`sm st-mundo mn-duo${trio ? ' mn-trio' : ''}`} i=${i}>
+    <span class="mn-kicker">${trio ? 'Um trio' : `Dueto nº ${n + 1}`}</span>
+    <${Nomes} nomes=${d.nomes} cor=${cor} classe="mn-duo-nomes" />
+    <div class="mn-duo-linhas">${d.linhas.map((l) => html`<${LinhaMundo} l=${l} cor=${cor} ativo=${ativo} grande=${!trio} />`)}</div>
+    <dl class="mn-duo-encarte">
+      <div><dt>Refrão em comum</dt><dd>${d.refrao.length ? refraoTexto(d.refrao) : 'Nenhum artista em comum nos rankings.'}</dd></div>
+      ${!trio && d.ladoB.map((p) => html`<div><dt>Lado B de ${p.para}</dt><dd>${p.origens[0].artistas.length ? refraoTexto(p.origens[0].artistas) : 'nada de novo para indicar.'}</dd></div>`)}
+    </dl>
   <//>`;
 }
 

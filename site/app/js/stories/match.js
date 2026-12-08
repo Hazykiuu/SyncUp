@@ -4,7 +4,7 @@ import { html, useRef } from 'preact-htm';
 import { CORES } from '../batalha.js';
 import { duetos, faixaDoNivel, linhaDoPar, melhorPar } from '../match.js';
 import { fmtNum } from './logica.js';
-import { Barras3D, Contador, Entra, LOGO, Slide, Suspense, useCaber } from './slides.js';
+import { Barras3D, Contador, LOGO, Revelacao, Slide, useCaberCaixa } from './slides.js';
 
 const ROSA = [245, 115, 160];
 export const LIMITE_STORY = 3; // refrão e Lado B nos stories e no pôster
@@ -63,32 +63,29 @@ function Grupo({ d, n, cor, ativo, i }) {
   <//>`;
 }
 
-const SuspensePoster = ({ i }) => html`<${Suspense} tipo="suspense_poster" classe="sm"
-  pergunta="Qual é o dueto mais afinado?" alturas=${[40, 64, 100, 82]} deps=${[]} i=${i} />`;
-
-// V2.0: pôster no visual "Capa do disco" da Dupla, no campo do nível do melhor par.
+// V2.0: pôster em dois tempos: "Qual é o dueto mais afinado?" no preto e, na revelação, sobe o campo do nível do melhor par
+// com o %, os nomes, o nível e o refrão em comum. As barras da revelação fazem o papel das barras do pôster.
 function Poster({ r, cor, ativo, i }) {
   const [x, y] = melhorPar(r);
-  const l = linhaDoPar(r, x, y), medida = useRef(null);
-  useCaber(medida, [r]);
+  const l = linhaDoPar(r, x, y), bloco = useRef(null);
+  useCaberCaixa(bloco, [r]);
   const refrao = l.refrao.slice(0, LIMITE_STORY);
-  return html`<${Slide} tipo="poster" classe="sm st-mundo s-poster" faixa=${faixaDoNivel(l.nivel)} i=${i}>
-    <span ref=${medida} hidden></span>
-    <${Entra} i=${0} tag="p" classe="mn-poster-topo"><b>SyncUp</b> · Match<//>
-    <${Entra} i=${1} classe="mn-poster-capa">
-      <span class="mn-poster-kicker">O dueto mais afinado</span>
-      <${Barras3D} alturas=${LOGO.map(([h]) => h)} />
-      <p class="mn-poster-pct"><${Contador} valor=${l.pontuacao} casas=${1} ativo=${ativo} /><small>%</small></p>
-      <${Nomes} nomes=${[x, y]} cor=${cor} tag="h2" classe="mn-poster-nomes" />
-      <p class="mn-poster-frase"><mark>${l.nivel}</mark> <span>${l.refrao.length} ${l.refrao.length === 1 ? 'artista' : 'artistas'} em comum</span></p>
-    <//>
-    <${Entra} i=${2} classe="mn-poster-encarte">
-      <span class="mn-poster-kicker">Refrão em comum</span>
-      ${refrao.length ? html`<ol class="mn-poster-faixas">${refrao.map((a, k) => html`<li><span class="mn-faixa-num">0${k + 1}</span><b>${a}</b></li>`)}</ol>`
-        : html`<p class="mn-poster-vazio">Nenhum artista em comum nos rankings.</p>`}
-    <//>
-    <${Entra} i=${3} tag="p" classe="mn-poster-pe">Qual é a nossa sintonia? · <b>hazykiuu.github.io/SyncUp</b><//>
-  <//>`;
+  return html`<${Revelacao} tipo="poster" classe="sm mn-match-poster" faixa=${faixaDoNivel(l.nivel)} i=${i} ativo=${ativo}
+    deps=${[]} pergunta="Qual é o dueto mais afinado?"
+    revela=${(revelado) => html`<div ref=${bloco} class="mn-match-bloco">
+      <div class="mn-poster-capa">
+        <span class="mn-poster-kicker">O dueto mais afinado</span>
+        <p class="mn-poster-pct"><${Contador} valor=${l.pontuacao} casas=${1} ativo=${ativo && revelado} /><small>%</small></p>
+        <${Nomes} nomes=${[x, y]} cor=${cor} tag="h3" classe="mn-poster-nomes" />
+        <p class="mn-poster-frase"><mark>${l.nivel}</mark> <span>${l.refrao.length} ${l.refrao.length === 1 ? 'artista' : 'artistas'} em comum</span></p>
+      </div>
+      <div class="mn-poster-encarte">
+        <span class="mn-poster-kicker">Refrão em comum</span>
+        ${refrao.length ? html`<ol class="mn-poster-faixas">${refrao.map((a, k) => html`<li><span class="mn-faixa-num">0${k + 1}</span><b>${a}</b></li>`)}</ol>`
+          : html`<p class="mn-poster-vazio">Nenhum artista em comum nos rankings.</p>`}
+      </div>
+      <p class="mn-poster-pe"><b>SyncUp</b> · Match · Qual é a nossa sintonia? · <b>hazykiuu.github.io/SyncUp</b></p>
+    </div>`} />`;
 }
 
 export function slidesDoMatch(r) {
@@ -96,7 +93,6 @@ export function slidesDoMatch(r) {
   return [
     { tipo: 'abertura', render: (p) => html`<${Abertura} r=${r} cor=${cor} ...${p} />` },
     ...duetos(r).map((d, n) => ({ tipo: `par-${n}`, titulo: d.nomes.join(' × '), render: (p) => html`<${Grupo} d=${d} n=${n} cor=${cor} ...${p} />` })),
-    { tipo: 'suspense_poster', titulo: 'O mais afinado…', render: (p) => html`<${SuspensePoster} ...${p} />` },
     { tipo: 'poster', titulo: 'O dueto mais afinado', render: (p) => html`<${Poster} r=${r} cor=${cor} ...${p} />` },
   ];
 }

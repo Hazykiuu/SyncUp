@@ -1058,3 +1058,8 @@
 }
 @media (forced-colors: active) { .sb-degraus i { forced-color-adjust: none; } }
 .st-mundo .sb-p-afinada { margin: 0; display: grid; gap: .4cqw; font-size: calc(3.6cqw * var(--e, 1)); font-weight: 800; color: #fff; overflow-wrap: anywhere; }
+
+/* Pôster do Match em dois tempos (Revelacao): o conteúdo do pôster sob as barras assentadas, encolhendo junto (--e) se precisar. */
+.mn-revela .mn-match-bloco { top: 55cqw; bottom: 5cqw; display: flex; flex-direction: column; justify-content: space-between; gap: calc(2.4cqw * var(--e, 1)); overflow: hidden; }
+.mn-match-bloco .mn-poster-pct { font-size: calc(24cqw * var(--e, 1)); }
+.mn-match-bloco .mn-poster-pct[data-digitos="3"] { font-size: calc(20cqw * var(--e, 1)); }

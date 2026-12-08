@@ -29,6 +29,13 @@ Histórico: a Pista de baile + Videokê foi prototipada e recusada ("cara de bar
   - **Campo na Sintonia (stories 6a/6b):** aprovado ameixa escuro `#24101c` (`--mn-sintonia`) para os dois stories de "Em sintonia", mantendo `#0c0b10` nos comparativos A×B (stories 2 a 5).
   - **Stories 3 a 6 (commit `28632bc`):** *Frente a frente* (capas + barras verticais 3D + horas no pé), *Apresentar* (encarte com capas + links), *Relógios* (mostrador 24 h com picos acesos + mini-pílulas 3D), *Em sintonia* (campo `#24101c`, 4 barras 3D pulsando em uníssono, `<Contador>` rosa) e *A música em sintonia* (campo `#24101c`, capa grande + `Marca` com `ABRIR NO SPOTIFY`, colunas mensais em pílulas 3D rosa).
   - **Suspenses entre stories (Opção A, aprovados em 08/12):** 3 slides curtos de `3,6 s` (`suspense_frente`, `suspense_sintonia` e `suspense_musica` em `#24101c`) com pergunta gigante e barras 3D girando; avançam sozinhos ou no toque.
+- **Wrapped no mundo novo (08/12, aprovado por capturas, commits `07ad9ae` a `ed51761`):** os 17 stories em `.st-mundo`.
+  - Preto de respiro nos dados; campos chapados só nos momentos fortes: *Artista da vida* e *Resumo* em violeta `#2a1d63` + dourado, *Recorde* em vinho `#4f1430` + rosa `#faafc9`, *Arquétipo* em cobre `#542514` + creme `#f6efe2`. Sem cor tirada da capa (cada pessoa teria uma paleta) e sem vidro.
+  - 2 suspenses de 3,6 s: "Quem mais tocou na sua vida?" (barras em escada) e "Que tipo de ouvinte você é?" (zigue-zague). Evitar a pose de uma barra alta entre três baixas: lembra um dedo do meio.
+  - Rankings e números em encarte `01–05` com fios de 1 px e pílulas 3D na cor de cada barra da logo; *Resumo* e pôster PNG (`desenharPoster`) no visual "Capa do disco" do pôster da Dupla (`.s-poster`, faixa `alta`).
+  - Peças comuns em `slides.js`: `Barras3D`, `LOGO`, `Suspense`, `useCaberCaixa`.
+- **Movimento (08/12, pedido do Carlos: "alguns slides estão muito duros"):** fade de 0,34 s na troca de story, `--sai` mais macio no mundo novo (`cubic-bezier(.22, 1, .36, 1)`), barras nascendo do chão com quique e pôster em cascata. Com menos movimento, nada anima (conferido nos 27 stories).
+- Próximo: Match e Batalha no mesmo mundo. Ainda não medido no Redmi.
 - Ideias do Tuiter Wrapped ainda abertas: story secreto por regra real e compartilhar cada story.
 
 ## Direction contract

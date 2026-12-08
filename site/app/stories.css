@@ -486,7 +486,7 @@
 .st-mundo { --mn-tinta: #0c0b10; --mn-violeta: #2a1d63; --mn-ouro: #ffd23f; --salta: cubic-bezier(.34, 1.56, .64, 1); }
 .st-player .st.su-story.st-mundo { background: var(--mn-tinta); }
 .st-mundo .st-fundo, .st-mundo .st-veu { display: none; }
-.st-mundo .st-conteudo { justify-content: flex-start; gap: 0; padding: 22cqw 6cqw 18cqw; }
+.st-mundo .st-conteudo { justify-content: flex-start; gap: 4cqw; padding: 22cqw 6cqw 18cqw; }
 
 /* Abertura: suspense e revelação em camadas fixas (cqw), abaixo dos controles do player (até ~20cqw). */
 .st-mundo.s-abertura .st-conteudo { display: block; padding: 0; }
@@ -548,6 +548,27 @@
 .st-slot.ativo .mn-par i { animation: mn-cresce .9s var(--sai) both; animation-delay: calc(300ms + var(--i, 0) * var(--passo)); }
 .st-slot.ativo .mn-par.b i { animation-delay: calc(420ms + var(--i, 0) * var(--passo)); }
 @keyframes mn-cresce { from { transform: scaleX(0); } }
+
+/* Os demais stories da Dupla: as peças de antes, sem vidro nem cartão. Títulos grandes; o rosa ("juntos") marca a sintonia. */
+.st-mundo .st-vidro { border: 0; background: none; padding: 0; border-radius: 0; }
+.st-mundo .st-titulo.menor { font-size: 9cqw; line-height: .95; letter-spacing: -.035em; text-wrap: balance; }
+.st-mundo .st-mega { font-size: 30cqw; line-height: .85; }
+.st-mundo .st-rotulo { font-size: 4cqw; color: #fff; }
+.st-mundo .st-chips { gap: 1.6cqw 6cqw; }
+.st-mundo .st-chips span { font-size: 3.8cqw; }
+.st-mundo .st-chips b { font-size: 6cqw; }
+.st-mundo .st-frente { gap: 8cqw; margin: 2cqw 0; }
+.st-mundo .st-frente b { font-size: 11cqw; line-height: .95; letter-spacing: -.035em; }
+.st-mundo .st-pontes { gap: 6cqw; }
+.st-mundo .st-pontes a { font-size: 7cqw; }
+.st-mundo .st-relogio-centro { fill: none; stroke: rgb(255 255 255 / .16); }
+.st-mundo.s-sintonia .st-mega, .st-mundo.s-sintonia_musica .st-chips b { color: var(--rosa); }
+.st-mundo .st-colunas i { background: var(--rosa); box-shadow: none; }
+.st-mundo .st-nome-xxl.st-nome-medio { font-size: 12cqw; line-height: .95; letter-spacing: -.035em; }
+.st-mundo .st-poster-horas { color: var(--mn-ouro); font-size: 14cqw; line-height: .9; }
+.st-poster-rotulo { font-size: 3.4cqw; font-weight: 800; color: var(--rosa); }
+.st-mundo .st-poster-sintonia b { font-size: 6cqw; font-weight: 900; }
+.st-mundo .st-poster-fatos { gap: 1cqw 4cqw; }
 
 @media (prefers-reduced-motion: reduce) {
   .st-slot.ativo .st-mundo .mn-grupo, .st-slot.ativo .mn-toque span, .st-slot.ativo .mn-par i { animation: none; }

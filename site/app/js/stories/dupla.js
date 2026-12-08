@@ -2,9 +2,8 @@
 // Cor com significado fixo: verde = pessoa A, violeta = pessoa B, rosa = os dois juntos (sintonia).
 import { html, useEffect, useLayoutEffect, useRef, useState } from 'preact-htm';
 import { aprox, dataBr, fmtNum, fraseEmComum, frasePosicao, fraseRelogios, mesAno, NOTA_APROX, textoCents } from './logica.js';
-import { Contador, Entra, Kicker, Slide, useCaber } from './slides.js';
+import { Contador, Entra, Slide, useCaber } from './slides.js';
 
-const ROSA = [245, 115, 160];
 const inicial = (nome) => (nome.trim()[0] || '?').toUpperCase();
 const Avatares = ({ d }) => html`<div class="st-avatares" aria-hidden="true"><span>${inicial(d.a.nome)}</span><span>${inicial(d.b.nome)}</span></div>`;
 const Nomes = ({ d }) => html`<span class="st-a">${d.a.nome}</span> + <span class="st-b">${d.b.nome}</span>`;
@@ -98,9 +97,8 @@ function Frente({ d, i }) {
   <//>`;
   const medida = useRef(null);
   useCaber(medida, [d]);
-  return html`<${Slide} tipo="frente" classe="st-duo st-cabe" i=${i}>
+  return html`<${Slide} tipo="frente" classe="st-duo st-mundo st-cabe" i=${i}>
     <span ref=${medida} hidden></span>
-    <${Kicker}>Frente a frente<//>
     <${Entra} i=${1} tag="h3" classe="st-titulo menor">O favorito de cada um<//>
     <div class="st-frente">${cartao(d.a, d.b, d.favoritos[0], 'a', 2)}${cartao(d.b, d.a, d.favoritos[1], 'b', 3)}</div>
     <${Entra} i=${4} classe="st-chips">
@@ -114,9 +112,8 @@ function Frente({ d, i }) {
 function Apresentar({ d, i }) {
   const medida = useRef(null);
   useCaber(medida, [d]);
-  return html`<${Slide} tipo="apresentar" classe="st-duo st-cabe" i=${i}>
+  return html`<${Slide} tipo="apresentar" classe="st-duo st-mundo st-cabe" i=${i}>
     <span ref=${medida} hidden></span>
-    <${Kicker}>Para apresentar<//>
     <${Entra} i=${1} tag="h3" classe="st-titulo menor">Um som de cada um para o outro<//>
     <ul class="st-pontes">${d.apresentar.map((p, k) => html`
       <li class="entra st-vidro" style=${{ '--i': k + 2 }}>
@@ -146,8 +143,7 @@ function RelogioDuplo({ a, b }) {
 }
 
 function Relogios({ d, i }) {
-  return html`<${Slide} tipo="relogios" classe="st-duo" i=${i}>
-    <${Kicker}>Os relógios de vocês<//>
+  return html`<${Slide} tipo="relogios" classe="st-duo st-mundo" i=${i}>
     <${Entra} i=${1} tag="h3" classe="st-titulo menor">${fraseRelogios(d.a.pico_hora, d.b.pico_hora)}<//>
     <${Entra} i=${2} classe="st-relogio-caixa"><${RelogioDuplo} a=${d.a} b=${d.b} /><//>
     <${Entra} i=${3} classe="st-chips">
@@ -160,8 +156,7 @@ function Relogios({ d, i }) {
 function Sintonia({ d, ativo, i }) {
   const s = d.sintonia;
   if (!s.momentos) {
-    return html`<${Slide} tipo="sintonia" cor=${ROSA} i=${i}>
-      <${Kicker}>Em sintonia<//>
+    return html`<${Slide} tipo="sintonia" classe="st-mundo" i=${i}>
       <${Entra} i=${1} tag="h3" classe="st-titulo menor">Ainda não ouviram a mesma música ao mesmo tempo neste período.<//>
       <${Entra} i=${2} classe="st-cartao st-vidro">
         <div class="st-mega"><${Contador} valor=${s.quase} ativo=${ativo} /></div>
@@ -169,8 +164,7 @@ function Sintonia({ d, ativo, i }) {
       <//>
     <//>`;
   }
-  return html`<${Slide} tipo="sintonia" cor=${ROSA} i=${i}>
-    <${Kicker}>Em sintonia<//>
+  return html`<${Slide} tipo="sintonia" classe="st-mundo" i=${i}>
     <${Entra} i=${1} tag="h3" classe="st-titulo menor">Vocês ouviram juntos<//>
     <${Entra} i=${2} classe="st-cartao st-vidro">
       <div class="st-mega">${aprox(d.aproximado)}<${Contador} valor=${s.minutos} ativo=${ativo} /></div>
@@ -189,8 +183,7 @@ function SintoniaMusica({ d, i }) {
   const s = d.sintonia, m = s.musica, p = s.primeira;
   const maior = Math.max(...s.por_mes.map(([, v]) => v)) || 1;
   const rotulo = (mes, k) => (k === 0 || mes.endsWith('-01') ? `${mes.slice(5)}/${mes.slice(2, 4)}` : '');
-  return html`<${Slide} tipo="sintonia_musica" cor=${ROSA} i=${i}>
-    <${Kicker}>A música de vocês<//>
+  return html`<${Slide} tipo="sintonia_musica" classe="st-mundo" i=${i}>
     <${Entra} i=${1} tag="h2" classe="st-nome-xxl st-nome-medio">${m.nome}<//>
     <${Entra} i=${2} tag="p" classe="st-sub">${m.artista}<//>
     <${Entra} i=${3} classe="st-chips">
@@ -209,7 +202,7 @@ function SintoniaMusica({ d, i }) {
 // Último story = o pôster para o print: termina com o convite para comparar no SyncUp.
 function Poster({ d, ativo, i }) {
   const s = d.sintonia;
-  return html`<${Slide} tipo="poster" classe="st-duo" i=${i}>
+  return html`<${Slide} tipo="poster" classe="st-duo st-mundo" i=${i}>
     <${Entra} i=${0} classe="st-poster-topo">
       <span class="marca"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>SyncUp</span>
       <small>${mesAno(d.inicio)} → ${mesAno(d.fim)}</small>
@@ -218,7 +211,7 @@ function Poster({ d, ativo, i }) {
     <${Entra} i=${2} tag="h2" classe="st-titulo menor st-quebra"><${Nomes} d=${d} /><//>
     <${Entra} i=${3} tag="p"><b class="st-poster-horas"><${Contador} valor=${d.match * 100} ativo=${ativo} />%</b> de escuta em comum · ${plural(d.total_comuns, 'artista', 'artistas')} em comum<//>
     ${s?.momentos > 0 && html`<${Entra} i=${4} classe="st-cartao st-vidro st-poster-sintonia">
-      <span class="st-kicker">Em sintonia</span>
+      <span class="st-poster-rotulo">Em sintonia</span>
       <b>${aprox(d.aproximado)}${fmtNum(s.minutos)} min ouvindo juntos</b>
       ${s.musica && html`<small>A música de vocês: ${s.musica.nome}</small>`}
     <//>`}

@@ -1006,3 +1006,9 @@
 @media (prefers-reduced-motion: reduce) {
   .st-slot.ativo .mn-duo .st-conteudo > *, .st-slot.ativo .mn-duo-pilula i { animation: none; }
 }
+
+/* Match no mundo novo (passo 3): pôster no campo do nível; a nota tem casa decimal, então o número é menor. */
+.st-mundo.sm.s-poster .mn-poster-pct { font-size: calc(27cqw * var(--e, 1)); }
+.st-mundo.sm.s-poster .mn-poster-nomes .dueto-x { color: rgb(255 255 255 / .55); }
+.st-mundo.sm.s-poster .mn-poster-faixas li { grid-template-columns: auto minmax(0, 1fr); }
+.mn-poster-vazio { margin: 0; font-size: calc(3.5cqw * var(--e, 1)); color: rgb(255 255 255 / .8); }

@@ -1,7 +1,7 @@
 // PNG do pôster (último story) desenhado em Canvas no navegador: 1080×1920, rápido mesmo no
 // celular e sem Pillow. Mesmo layout do story; capas nítidas e nada por cima (regras do Spotify).
 import { linhaDoPar } from './match.js';
-import { larguraComum, LIMITE_STORY } from './stories/match.js';
+import { faixaDoNivel, LIMITE_STORY } from './stories/match.js';
 import { capaTeste, chaveCapa, doSpotify } from './stories/slides.js';
 import { aprox, cortar, faixaEmComum, fmtNum, fraseEmComum, hashNome, mesAno } from './stories/logica.js';
 import { MEDIR_FPS } from './stories/player.js';
@@ -522,44 +522,85 @@ export async function desenharPosterBatalha(b) {
 }
 
 // Pôster do Match: o dueto mais afinado (os mesmos dados da tela e dos stories, de linhaDoPar), na capa rosa.
+// Pôster do Match (V2.0): o story final no visual "Capa do disco", no campo do nível do melhor par.
+// Nomes longos encolhem e, no mínimo, vão para duas linhas; artistas longos são cortados com "…".
 export async function desenharPosterMatch(r, x, y, _c, cores) {
-  await Promise.all([FONTE(900, 64), FONTE(800, 36), FONTE(400, 36)].map((f) => document.fonts.load(f).catch(() => null)));
+  await Promise.all([FONTE(900, 64), FONTE(800, 36), FONTE(700, 32), FONTE(400, 36)].map((f) => document.fonts.load(f).catch(() => null)));
   const canvas = Object.assign(document.createElement('canvas'), { width: L, height: A });
   const ctx = canvas.getContext('2d');
-  const l = linhaDoPar(r, x, y);
-  fundoPlaylist(ctx, [245, 115, 160], [1, 3, 5].map((k) => parseInt(cores[x].slice(k, k + 2), 16)));
-  topo(ctx, null, 'Match');
-  kickerEm(ctx, 'O dueto mais afinado', M, 380);
+  const l = linhaDoPar(r, x, y), tema = FAIXAS_MUNDO[faixaDoNivel(l.nivel)];
+  const mEnc = 84, utilEnc = L - 2 * mEnc, refrao = l.refrao.slice(0, LIMITE_STORY);
 
-  // Os dois nomes, cada um na sua cor, em duas linhas ligadas por "×"; a fonte encolhe até 72 px e depois corta.
-  let px = 150;
-  const cabe = () => [x, y].every((n) => ctx.measureText(n).width <= UTIL - 90);
-  ctx.font = FONTE(900, px);
-  while (px > 72 && !cabe()) ctx.font = FONTE(900, (px -= 6));
-  ctx.fillStyle = cores[x]; ctx.fillText(cortar(ctx, x, UTIL - 90), M, 380 + px * 1.15);
-  ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.font = FONTE(400, px); ctx.fillText('×', M, 380 + px * 2.2);
-  const lx = M + ctx.measureText('× ').width;
-  ctx.font = FONTE(900, px); ctx.fillStyle = cores[y]; ctx.fillText(cortar(ctx, y, L - M - lx), lx, 380 + px * 2.2);
+  ctx.fillStyle = tema.campo;
+  ctx.fillRect(0, 0, L, A);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '2px';
+  textoCentralizado(ctx, [{ txt: 'SYNCUP', fonte: FONTE(900, 32), cor: '#fff' }, { txt: ' · MATCH', fonte: FONTE(700, 32), cor: 'rgba(255,255,255,.76)' }], 132);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+  kickerEm(ctx, 'O dueto mais afinado', L / 2, 300, ROSA_CLARO, 'center');
 
-  // A nota (comparação dos rankings) e o nível em texto.
-  const yNota = 1010;
-  ctx.fillStyle = '#fff'; ctx.font = FONTE(900, 230); ctx.fillText(`${fmtNum(l.pontuacao, 1)}%`, M - 8, yNota);
-  ctx.font = FONTE(800, 44); ctx.fillText(l.nivel, M, yNota + 75);
-  ctx.font = FONTE(400, 30); ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillText('comparação dos rankings de artistas e músicas', M, yNota + 125);
+  barrasLogo3D(ctx, L / 2, 580, 1);
 
-  // As duas faixas (mesma geometria de .faixas): o trecho do meio são os artistas em comum.
-  const j = larguraComum(l.jaccard), fy = 1210, fh = 16, w = UTIL * (1 + j) / 2;
-  ctx.fillStyle = cores[x]; retangulo(ctx, M, fy, w, fh, fh / 2); ctx.fill();
-  ctx.fillStyle = cores[y]; retangulo(ctx, L - M - w, fy + 30, w, fh, fh / 2); ctx.fill();
-  if (j) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; retangulo(ctx, M + UTIL * (1 - j) / 2, fy - 10, UTIL * j, 30 + fh + 20, 10); ctx.stroke(); }
-  ctx.font = FONTE(400, 28); ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillText('Artistas em comum', M, fy + 100);
+  // A nota com uma casa decimal, centralizada; encolhe se não couber.
+  const num = fmtNum(l.pontuacao, 1);
+  let pxPct = 300;
+  const largPct = () => { ctx.font = FONTE(900, pxPct); const w = ctx.measureText(num).width; ctx.font = FONTE(900, pxPct * 0.45); return w + ctx.measureText('%').width; };
+  while (pxPct > 160 && largPct() > utilEnc) pxPct -= 10;
+  let yy = 610 + pxPct * 0.82;
+  textoCentralizado(ctx, [{ txt: num, fonte: FONTE(900, pxPct), cor: tema.destaque }, { txt: '%', fonte: FONTE(900, Math.round(pxPct * 0.45)), cor: tema.destaque }], yy);
 
-  kickerEm(ctx, 'Refrão em comum', M, 1400);
-  ctx.fillStyle = '#fff'; ctx.font = FONTE(800, 44);
-  const refrao = l.refrao.slice(0, LIMITE_STORY);
-  if (!refrao.length) ctx.fillText('Nenhum artista em comum nos rankings.', M, 1470);
-  refrao.forEach((a, k) => ctx.fillText(cortar(ctx, a, UTIL), M, 1470 + k * 60));
-  pe(ctx);
+  // Nomes, cada um na sua cor, ligados por "×".
+  let pxN = 94;
+  const fN = (t) => { ctx.font = FONTE(900, pxN); return ctx.measureText(t).width; };
+  while (pxN > 58 && fN(`${x} × ${y}`) > utilEnc) pxN -= 4;
+  yy += 40 + pxN * 0.88;
+  const fNome = FONTE(900, pxN), X = { txt: ' × ', fonte: FONTE(400, pxN), cor: 'rgba(255,255,255,.55)' };
+  if (fN(`${x} × ${y}`) <= utilEnc) {
+    textoCentralizado(ctx, [{ txt: x, fonte: fNome, cor: cores[x] }, X, { txt: y, fonte: fNome, cor: cores[y] }], yy);
+  } else {
+    ctx.font = fNome;
+    textoCentralizado(ctx, [{ txt: cortar(ctx, x, utilEnc - 60), fonte: fNome, cor: cores[x] }, { ...X, txt: ' ×' }], yy);
+    yy += pxN * 1.02;
+    ctx.font = fNome;
+    textoCentralizado(ctx, [{ txt: cortar(ctx, y, utilEnc), fonte: fNome, cor: cores[y] }], yy);
+  }
+  yy += 34;
+
+  // Carimbo do nível e a contagem de artistas em comum.
+  const comunsTxt = `${fmtNum(l.refrao.length)} ${l.refrao.length === 1 ? 'artista' : 'artistas'} em comum`;
+  const fMark = FONTE(800, 35), fCom = FONTE(700, 35), markH = 50;
+  ctx.font = fMark; const wMark = ctx.measureText(l.nivel).width + 26;
+  ctx.font = fCom; const wCom = ctx.measureText(comunsTxt).width;
+  const x0 = (L - (wMark + 18 + wCom)) / 2;
+  ctx.fillStyle = tema.destaque; ctx.fillRect(x0, yy, wMark, markH);
+  ctx.font = fMark; ctx.fillStyle = TINTA; ctx.fillText(l.nivel, x0 + 13, yy + markH * 0.72);
+  ctx.font = fCom; ctx.fillStyle = '#fff'; ctx.fillText(comunsTxt, x0 + wMark + 18, yy + markH * 0.72);
+  yy += markH;
+
+  // Encarte: Refrão em comum, 01–03 com fios de 1 px.
+  yy = Math.max(yy + 110, 1290);
+  ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(mEnc, yy, utilEnc, 2);
+  kickerEm(ctx, 'Refrão em comum', mEnc, yy + 62, ROSA_CLARO);
+  yy += 92;
+  if (!refrao.length) {
+    ctx.font = FONTE(400, 36); ctx.fillStyle = 'rgba(255,255,255,.8)';
+    ctx.fillText('Nenhum artista em comum nos rankings.', mEnc, yy + 56);
+  } else {
+    ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(mEnc, yy, utilEnc, 2);
+    refrao.forEach((a, k) => {
+      const yBase = yy + 64;
+      ctx.font = FONTE(800, 30); ctx.fillStyle = tema.destaque; ctx.fillText(`0${k + 1}`, mEnc, yBase);
+      const wNum = ctx.measureText('00').width + 26;
+      ctx.font = FONTE(800, 38); ctx.fillStyle = '#fff'; ctx.fillText(cortar(ctx, a, utilEnc - wNum), mEnc + wNum, yBase);
+      yy += 104;
+      ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(mEnc, yy, utilEnc, 2);
+    });
+  }
+
+  ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(mEnc, A - 154, utilEnc, 2);
+  textoCentralizado(ctx, [
+    { txt: 'Qual é a nossa sintonia? · ', fonte: FONTE(400, 32), cor: 'rgba(255,255,255,.76)' },
+    { txt: 'hazykiuu.github.io/SyncUp', fonte: FONTE(800, 32), cor: '#fff' },
+  ], A - 94);
 
   return new Promise((ok, falha) => canvas.toBlob((blob) => (blob ? ok(blob) : falha(new Error('Não deu para gerar a imagem.'))), 'image/png'));
 }

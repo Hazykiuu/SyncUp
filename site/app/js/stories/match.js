@@ -1,10 +1,10 @@
 // Stories do Match como duetos, desenhados a partir de duetos() (match.js), na moldura dos stories.
 // Ordem: abertura, um story por dupla (ou trio) formada e o dueto mais afinado por último (pôster).
-import { html } from 'preact-htm';
+import { html, useRef } from 'preact-htm';
 import { CORES } from '../batalha.js';
 import { duetos, linhaDoPar, melhorPar } from '../match.js';
 import { fmtNum } from './logica.js';
-import { Barras3D, Contador, Entra, Kicker, LOGO, Slide } from './slides.js';
+import { Barras3D, Contador, Entra, LOGO, Slide, Suspense, useCaber } from './slides.js';
 
 const ROSA = [245, 115, 160];
 export const LIMITE_STORY = 3; // refrão e Lado B nos stories e no pôster
@@ -32,13 +32,6 @@ function Abertura({ r, cor, i }) {
     <ul class="mn-elenco" data-n=${r.nomes.length}>${r.nomes.map((nome, k) => html`<li style=${{ '--k': k, color: cor(nome) }}>${nome}</li>`)}</ul>
     <p class="mn-fio">${r.nomes.length} pessoas, ${n} ${n === 1 ? 'grupo' : 'grupos'}. O dueto mais afinado sai no fim.</p>
   <//>`;
-}
-
-function Linha({ l, cor, ativo, grande }) {
-  return html`<div class="sm-linha">
-    ${!grande && html`<p class="sm-subpar">${l.x} × ${l.y}</p>`}
-    <p class="sm-nota"><span class=${grande ? 'st-mega' : 'sm-pct'}>${grande && ativo !== undefined ? html`<${Contador} valor=${l.pontuacao} casas=${1} ativo=${ativo} />` : fmtNum(l.pontuacao, 1)}%</span><span class="sm-nivel">${l.nivel}</span></p>
-    <${Faixas} l=${l} cor=${cor} /></div>`;
 }
 
 // V2.0: uma pílula 3D por pessoa; o trecho claro na ponta é a parte em comum (Jaccard), igual para as duas.
@@ -70,16 +63,34 @@ function Grupo({ d, n, cor, ativo, i }) {
   <//>`;
 }
 
-function Poster({ r, cor, i }) {
+// Campo do pôster pelo nível do par (decisão do Carlos): baixo = ardósia, Boa = cobre, Alta = vinho, Sintonia rara = violeta + dourado.
+export const faixaDoNivel = (nivel) => ({ 'Sintonia rara': 'alta', 'Alta compatibilidade': 'boa', 'Boa compatibilidade': 'media' })[nivel] || 'baixa';
+
+const SuspensePoster = ({ i }) => html`<${Suspense} tipo="suspense_poster" classe="sm"
+  pergunta="Qual é o dueto mais afinado?" alturas=${[40, 64, 100, 82]} deps=${[]} i=${i} />`;
+
+// V2.0: pôster no visual "Capa do disco" da Dupla, no campo do nível do melhor par.
+function Poster({ r, cor, ativo, i }) {
   const [x, y] = melhorPar(r);
-  const l = linhaDoPar(r, x, y);
-  return html`<${Slide} tipo="poster" classe="sm s-poster" i=${i} cor=${ROSA}>
-    <${Entra} i=${0} classe="st-poster-topo"><span class="marca"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>SyncUp</span><small>Match</small><//>
-    <${Kicker} i=${1}>O dueto mais afinado<//>
-    <${Entra} i=${2}><${Nomes} nomes=${[x, y]} cor=${cor} tag="h2" classe="st-titulo st-quebra" /><//>
-    <${Entra} i=${3} classe="sm-linhas"><${Linha} l=${l} cor=${cor} grande=${true} /><//>
-    ${l.refrao.length > 0 && html`<${Entra} i=${4} tag="p" classe="sm-refrao"><span>Refrão em comum</span> ${refraoTexto(l.refrao)}<//>`}
-    <${Entra} i=${5} tag="p" classe="st-poster-pe">Qual é a nossa sintonia? · <b>hazykiuu.github.io/SyncUp</b><//>
+  const l = linhaDoPar(r, x, y), medida = useRef(null);
+  useCaber(medida, [r]);
+  const refrao = l.refrao.slice(0, LIMITE_STORY);
+  return html`<${Slide} tipo="poster" classe="sm st-mundo s-poster" faixa=${faixaDoNivel(l.nivel)} i=${i}>
+    <span ref=${medida} hidden></span>
+    <${Entra} i=${0} tag="p" classe="mn-poster-topo"><b>SyncUp</b> · Match<//>
+    <${Entra} i=${1} classe="mn-poster-capa">
+      <span class="mn-poster-kicker">O dueto mais afinado</span>
+      <${Barras3D} alturas=${LOGO.map(([h]) => h)} />
+      <p class="mn-poster-pct"><${Contador} valor=${l.pontuacao} casas=${1} ativo=${ativo} /><small>%</small></p>
+      <${Nomes} nomes=${[x, y]} cor=${cor} tag="h2" classe="mn-poster-nomes" />
+      <p class="mn-poster-frase"><mark>${l.nivel}</mark> <span>${l.refrao.length} ${l.refrao.length === 1 ? 'artista' : 'artistas'} em comum</span></p>
+    <//>
+    <${Entra} i=${2} classe="mn-poster-encarte">
+      <span class="mn-poster-kicker">Refrão em comum</span>
+      ${refrao.length ? html`<ol class="mn-poster-faixas">${refrao.map((a, k) => html`<li><span class="mn-faixa-num">0${k + 1}</span><b>${a}</b></li>`)}</ol>`
+        : html`<p class="mn-poster-vazio">Nenhum artista em comum nos rankings.</p>`}
+    <//>
+    <${Entra} i=${3} tag="p" classe="mn-poster-pe">Qual é a nossa sintonia? · <b>hazykiuu.github.io/SyncUp</b><//>
   <//>`;
 }
 
@@ -88,6 +99,7 @@ export function slidesDoMatch(r) {
   return [
     { tipo: 'abertura', render: (p) => html`<${Abertura} r=${r} cor=${cor} ...${p} />` },
     ...duetos(r).map((d, n) => ({ tipo: `par-${n}`, titulo: d.nomes.join(' × '), render: (p) => html`<${Grupo} d=${d} n=${n} cor=${cor} ...${p} />` })),
+    { tipo: 'suspense_poster', titulo: 'O mais afinado…', render: (p) => html`<${SuspensePoster} ...${p} />` },
     { tipo: 'poster', titulo: 'O dueto mais afinado', render: (p) => html`<${Poster} r=${r} cor=${cor} ...${p} />` },
   ];
 }

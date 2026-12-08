@@ -475,8 +475,8 @@
 .st-mundo .st-fundo, .st-mundo .st-veu { display: none; }
 .st-mundo .st-conteudo { justify-content: flex-start; gap: 4cqw; padding: 22cqw 6cqw 18cqw; }
 
-/* Abertura: suspense e revelação em camadas fixas (cqw), abaixo dos controles do player (até ~20cqw). */
-.st-mundo.s-abertura .st-conteudo { display: block; padding: 0; }
+/* Revelação em dois tempos (Revelacao, slides.js): suspense e revelação em camadas fixas (cqw), abaixo dos controles do player (até ~20cqw). */
+.st-mundo.mn-dois-tempos .st-conteudo { display: block; padding: 0; }
 .mn-campo { position: absolute; inset: 0; background: var(--mn-campo); clip-path: inset(100% 0 0 0); }
 .mn-revelado .mn-campo { clip-path: inset(0); transition: clip-path .55s var(--sai); }
 .st-mundo .mn-pergunta { position: absolute; top: 22cqw; left: 6cqw; right: 6cqw; height: 50cqw; margin: 0; overflow: hidden; overflow-wrap: anywhere;
@@ -494,7 +494,7 @@
 .mn-palco { position: absolute; left: 0; right: 0; top: 76cqw; height: 58cqw; perspective: 140cqw; perspective-origin: 50% 20%;
   transition: top .7s var(--sai), height .7s var(--sai); }
 .mn-grupo { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(-10deg) rotateY(-24deg); }
-.st-slot.ativo .s-abertura:not(.mn-revelado) .mn-grupo { animation: mn-gira 5s ease-in-out infinite alternate; }
+.st-slot.ativo .mn-dois-tempos:not(.mn-revelado) .mn-grupo { animation: mn-gira 5s ease-in-out infinite alternate; }
 @keyframes mn-gira { from { transform: rotateX(-10deg) rotateY(-38deg); } to { transform: rotateX(-10deg) rotateY(38deg); } }
 .mn-barra { position: absolute; bottom: 0; left: calc(50% + var(--x) * 1cqw - 7cqw); width: 14cqw; height: calc(var(--h) * 1%);
   transform-style: preserve-3d; transition: height .9s var(--salta); }

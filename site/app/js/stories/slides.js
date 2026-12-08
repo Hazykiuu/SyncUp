@@ -126,6 +126,39 @@ export function useCaberCaixa(ref, deps) {
   }, deps);
 }
 
+// V2.0: revelação em dois tempos, num story só (nasceu na abertura da Dupla).
+// Suspense: preto, a pergunta gigante e as barras 3D girando. Revela sozinho depois de SUSPENSE_MS ou antes, com um toque
+// (sem pausar o player, que segue o relógio dele). Revelação: o campo de cor sobe de baixo para cima, a pergunta sai por
+// cima, as barras saltam como equalizador e assentam no desenho da logo; `revela(revelado)` desenha o que aparece depois.
+export const SUSPENSE_MS = 2400;
+export function Revelacao({ tipo, classe = '', faixa, i, ativo, capa, link, pergunta, deps, revela }) {
+  const [revelado, setRevelado] = useState(false);
+  const [alturas, setAlturas] = useState(LOGO.map(([h]) => h));
+  useEffect(() => {
+    if (!ativo || revelado) return undefined;
+    const t = setTimeout(() => setRevelado(true), SUSPENSE_MS);
+    return () => clearTimeout(t);
+  }, [ativo, revelado]);
+  useEffect(() => {
+    if (!revelado || matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let n = 0;
+    const eq = setInterval(() => {
+      if (++n > 4) { clearInterval(eq); setAlturas(LOGO.map(([h]) => h)); return; }
+      setAlturas(LOGO.map(() => 20 + Math.random() * 80));
+    }, 140);
+    return () => clearInterval(eq);
+  }, [revelado]);
+  const titulo = useRef(null);
+  useCaberCaixa(titulo, deps);
+  return html`<${Slide} tipo=${tipo} classe=${`st-mundo mn-dois-tempos ${classe}${revelado ? ' mn-revelado' : ''}`} faixa=${faixa} i=${i} capa=${capa} link=${link}>
+    <div class="mn-campo" aria-hidden="true"></div>
+    <h2 ref=${titulo} class="mn-pergunta">${pergunta}</h2>
+    <${Barras3D} alturas=${alturas} />
+    <button type="button" class="mn-toque" onClick=${() => setRevelado(true)}><span>Toque para revelar</span></button>
+    <div class="mn-revela" aria-live="polite">${revela(revelado)}</div>
+  <//>`;
+}
+
 // Suspense curto entre stories (~3,6 s): pergunta gigante, barras 3D girando e toque para avançar.
 export function Suspense({ tipo, pergunta, alturas, classe = '', i, deps }) {
   const titulo = useRef(null);

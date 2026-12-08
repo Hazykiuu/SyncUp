@@ -2,49 +2,24 @@
 // Cor com significado fixo: verde = pessoa A, violeta = pessoa B, rosa = os dois juntos (sintonia).
 import { html, useEffect, useRef, useState } from 'preact-htm';
 import { aprox, dataBr, faixaEmComum, fmtNum, fraseEmComum, frasePosicao, fraseRelogios, mesAno, NOTA_APROX, textoCents } from './logica.js';
-import { Barras3D, Capa, Contador, doSpotify, Entra, LOGO, Slide, Suspense, useCaber, useCaberCaixa, useCapa } from './slides.js';
+import { Barras3D, Capa, Contador, doSpotify, Entra, LOGO, Revelacao, Slide, Suspense, useCaber, useCaberCaixa, useCapa } from './slides.js';
 
 const Nomes = ({ d }) => html`<span class="st-a">${d.a.nome}</span> + <span class="st-b">${d.b.nome}</span>`;
 const plural = (n, um, varios) => `${fmtNum(n)} ${n === 1 ? um : varios}`;
 
-// Abertura em dois tempos: suspense (pergunta e barras girando) e revelação (campo violeta, número dourado).
-// O suspense se revela sozinho depois de SUSPENSE_MS ou antes, com um toque: sem pausar o player, que segue o relógio dele.
-const SUSPENSE_MS = 2400;
+// Abertura em dois tempos (peça comum Revelacao): campo da faixa, número no destaque.
 function Abertura({ d, ativo, i }) {
-  const [revelado, setRevelado] = useState(false);
-  const [alturas, setAlturas] = useState(LOGO.map(([h]) => h));
-  useEffect(() => {
-    if (!ativo || revelado) return undefined;
-    const t = setTimeout(() => setRevelado(true), SUSPENSE_MS);
-    return () => clearTimeout(t);
-  }, [ativo, revelado]);
-  // Na revelação, as barras saltam como equalizador e assentam no desenho da logo.
-  useEffect(() => {
-    if (!revelado || matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    let n = 0;
-    const eq = setInterval(() => {
-      if (++n > 4) { clearInterval(eq); setAlturas(LOGO.map(([h]) => h)); return; }
-      setAlturas(LOGO.map(() => 20 + Math.random() * 80));
-    }, 140);
-    return () => clearInterval(eq);
-  }, [revelado]);
-  const pergunta = useRef(null), nomes = useRef(null);
-  useCaberCaixa(pergunta, [d]);
+  const nomes = useRef(null);
   useCaberCaixa(nomes, [d]);
   const pct = Math.round(d.match * 100);
-  return html`<${Slide} tipo="abertura" classe=${`st-duo st-mundo${revelado ? ' mn-revelado' : ''}`} faixa=${faixaEmComum(d.match)} i=${i}>
-    <div class="mn-campo" aria-hidden="true"></div>
-    <h2 ref=${pergunta} class="mn-pergunta">Quanto <span class="st-a">${d.a.nome}</span> e <span class="st-b">${d.b.nome}</span> combinam?</h2>
-    <${Barras3D} alturas=${alturas} />
-    <button type="button" class="mn-toque" onClick=${() => setRevelado(true)}><span>Toque para revelar</span></button>
-    <div class="mn-revela" aria-live="polite">
+  return html`<${Revelacao} tipo="abertura" classe="st-duo" faixa=${faixaEmComum(d.match)} i=${i} ativo=${ativo} deps=${[d]}
+    pergunta=${html`Quanto <span class="st-a">${d.a.nome}</span> e <span class="st-b">${d.b.nome}</span> combinam?`}
+    revela=${(revelado) => html`
       <p class="mn-numero" data-digitos=${String(pct).length}>${revelado ? html`<${Contador} valor=${pct} ativo=${ativo} />` : pct}<small>%</small></p>
       <p class="mn-rotulo">de escuta em comum · ${textoCents(d.match)}</p>
       <h3 ref=${nomes} class="mn-nomes"><${Nomes} d=${d} /></h3>
       <p class="mn-frase"><mark>${fraseEmComum(d.match)}</mark> ${plural(d.total_comuns, 'artista', 'artistas')} em comum · ${mesAno(d.inicio)} → ${mesAno(d.fim)}</p>
-      <p class="mn-nota">Conta só o que vocês ouviram neste período.</p>
-    </div>
-  <//>`;
+      <p class="mn-nota">Conta só o que vocês ouviram neste período.</p>`} />`;
 }
 
 // Barras-pílula 3D lado a lado na mesma escala, com capa nítida e fios de encarte.

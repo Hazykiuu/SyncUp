@@ -132,12 +132,15 @@ test('stories da dupla: quais entram e as frases', async () => {
   const { faixaEmComum, fraseEmComum, frasePosicao, fraseRelogios, tiposDaDupla } = await import('../../site/app/js/stories/logica.js');
   const musica = { nome: 'Hit', artista: 'Ana', vezes: 2, minutos: 5 };
   const cheia = { em_comum: [{}], favoritos: [{}, {}], apresentar: [{}], sintonia: { momentos: 3, musica } };
-  assert.deepEqual(tiposDaDupla(cheia), ['abertura', 'em_comum', 'frente', 'apresentar', 'relogios', 'sintonia', 'sintonia_musica', 'poster']);
+  assert.deepEqual(tiposDaDupla(cheia), [
+    'abertura', 'em_comum', 'suspense_frente', 'frente', 'apresentar', 'relogios',
+    'suspense_sintonia', 'sintonia', 'suspense_musica', 'sintonia_musica', 'poster',
+  ]);
   // Sem nada em comum, sem ponte e sem sintonia calculada: fica o esqueleto.
   assert.deepEqual(tiposDaDupla({ em_comum: [], favoritos: [{}, null], apresentar: [], sintonia: null }), ['abertura', 'relogios', 'poster']);
-  // Sintonia calculada, mas nenhuma música ao mesmo tempo: só a tela dos "quase juntos".
+  // Sintonia calculada, mas nenhuma música ao mesmo tempo: só o suspense e a tela dos "quase juntos".
   const quase = tiposDaDupla({ ...cheia, sintonia: { momentos: 0, musica: null } });
-  assert.ok(quase.includes('sintonia') && !quase.includes('sintonia_musica'));
+  assert.ok(quase.includes('suspense_sintonia') && quase.includes('sintonia') && !quase.includes('suspense_musica') && !quase.includes('sintonia_musica'));
 
   assert.deepEqual([0, 0.199, 0.2, 0.299, 0.3, 0.399, 0.4, 0.93].map(faixaEmComum), ['baixa', 'baixa', 'media', 'media', 'boa', 'boa', 'alta', 'alta']);
   assert.deepEqual([0.15, 0.25, 0.35, 0.45].map(fraseEmComum), ['Cada um no seu som.', 'Alguns pontos em comum.', 'Bastante coisa em comum.', 'Na mesma trilha.']);

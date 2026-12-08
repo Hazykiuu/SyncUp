@@ -88,7 +88,10 @@ export function Player({ slides, rotulo, aoMudar }) {
   // A barra (WAAPI) recebe o mesmo tempo restante a cada mudança; sem animação com "menos movimento".
   useEffect(() => {
     const agora = performance.now(), chave = `${estado.i}-${estado.volta}`;
-    if (tempo.current?.chave !== chave) tempo.current = { chave, r: relogio(duracaoMs(getComputedStyle(raiz.current).getPropertyValue('--dur-story'))) };
+    if (tempo.current?.chave !== chave) {
+      const alvo = raiz.current.querySelector('.st-slot.ativo .su-story') || raiz.current;
+      tempo.current = { chave, r: relogio(duracaoMs(getComputedStyle(alvo).getPropertyValue('--dur-story'))) };
+    }
     const t = tempo.current;
     t.r = parado ? parar(t.r, agora) : correr(t.r, agora);
     const el = barra.current;

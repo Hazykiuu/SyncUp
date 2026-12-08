@@ -489,7 +489,7 @@
 .st-mundo[data-faixa="boa"] { --mn-campo: #4f1430; --mn-destaque: #faafc9; }
 .st-mundo[data-faixa="alta"] { --mn-campo: #2a1d63; --mn-destaque: #ffd23f; }
 .st-player .st.su-story.st-mundo { background: var(--mn-tinta); }
-.st-player .st.su-story.st-mundo:is(.s-sintonia, .s-sintonia_musica) { background: var(--mn-sintonia); }
+.st-player .st.su-story.st-mundo:is(.s-sintonia, .s-sintonia_musica, .mn-suspense-ameixa) { background: var(--mn-sintonia); }
 .st-player .st.su-story.st-mundo.s-poster[data-faixa] { background: var(--mn-campo); }
 .st-mundo .st-fundo, .st-mundo .st-veu { display: none; }
 .st-mundo .st-conteudo { justify-content: flex-start; gap: 4cqw; padding: 22cqw 6cqw 18cqw; }
@@ -569,6 +569,17 @@
 .st-slot.ativo .mn-par i { animation: mn-cresce .72s var(--sai) both; animation-delay: calc(230ms + var(--k, 0) * 75ms); }
 .st-slot.ativo .mn-par.b i { animation-delay: calc(300ms + var(--k, 0) * 75ms); }
 .st-slot.ativo .s-em_comum :is(.mn-fade, .st-marca) { animation: st-aparece .4s ease 340ms both; }
+
+/* Suspenses entre stories (3,6 s; avançam sozinhos ou no toque). */
+.st-player .st.su-story.st-mundo.mn-suspense { --dur-story: 3.6s; }
+.st-mundo.mn-suspense .st-conteudo { display: block; padding: 0; }
+.st-mundo .mn-suspense-pergunta { position: absolute; top: 24cqw; left: 6cqw; right: 6cqw; height: 48cqw; margin: 0; overflow: hidden;
+  overflow-wrap: anywhere; font-size: calc(13cqw * var(--e, 1)); line-height: .92; font-weight: 900; letter-spacing: -.035em; text-wrap: balance; color: #fff; }
+.st-slot.ativo .mn-suspense .mn-suspense-pergunta { animation: mn-entra-curto .45s var(--sai) both; }
+.st-slot.ativo .mn-suspense .mn-grupo { animation: mn-gira 4.2s ease-in-out infinite alternate; }
+.st-mundo .mn-suspense-dica { position: absolute; left: 6cqw; right: 6cqw; bottom: 14cqw; margin: 0; text-align: center;
+  font-size: max(13px, 3.6cqw); font-weight: 800; color: rgb(255 255 255 / .78); }
+.st-slot.ativo .mn-suspense .mn-suspense-dica { animation: mn-chama 1.6s ease-in-out infinite; }
 
 /* Stories 3 a 6 da Dupla: linguagem de encarte com fios de 1 px, capas nítidas, pílulas 3D e ameixa na sintonia. */
 .st-mundo .mn-s-titulo { margin: 0; font-size: calc(8.4cqw * var(--e, 1)); line-height: .96; font-weight: 900; letter-spacing: -.035em; text-wrap: balance; color: #fff; }
@@ -725,6 +736,7 @@
 @media (prefers-reduced-motion: reduce) {
   .st-slot.ativo .st-mundo .mn-grupo, .st-slot.ativo .mn-toque span, .st-slot.ativo .mn-comum-titulo,
   .st-slot.ativo .mn-comum-item, .st-slot.ativo .mn-par i, .st-slot.ativo .s-em_comum :is(.mn-fade, .st-marca),
+  .st-slot.ativo .mn-suspense-pergunta, .st-slot.ativo .mn-suspense-dica,
   .st-slot.ativo .mn-s-titulo, .st-slot.ativo .mn-frente-lado, .st-slot.ativo .mn-ponte-item,
   .st-slot.ativo .mn-relogio-palco, .st-slot.ativo .mn-sintonia-num, .st-slot.ativo .mn-sintonia-desc,
   .st-slot.ativo .mn-sintonia-fatos, .st-slot.ativo .mn-musica-topo, .st-slot.ativo .mn-musica-fatos,

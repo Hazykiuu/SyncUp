@@ -211,14 +211,19 @@ export function descobertasCurta(medida) {
 // Quais stories entram, na ordem. A sintonia tem 2 telas quando houve música ao mesmo tempo.
 export function tiposDaDupla(d) {
   const s = d.sintonia;
+  const temFavoritos = d.favoritos.every(Boolean);
+  const temMusica = Boolean(s && s.momentos > 0 && s.musica);
   return [
     'abertura',
     d.em_comum.length > 0 && 'em_comum',
-    d.favoritos.every(Boolean) && 'frente',
+    temFavoritos && 'suspense_frente',
+    temFavoritos && 'frente',
     d.apresentar.length > 0 && 'apresentar',
     'relogios',
+    s && 'suspense_sintonia',
     s && 'sintonia',
-    s && s.momentos > 0 && s.musica && 'sintonia_musica',
+    temMusica && 'suspense_musica',
+    temMusica && 'sintonia_musica',
     'poster',
   ].filter(Boolean);
 }

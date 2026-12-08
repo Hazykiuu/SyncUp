@@ -105,6 +105,26 @@ function EmComum({ d, ativo, i }) {
   <//>`;
 }
 
+// Suspense curto entre stories (~3,6 s): pergunta gigante, barras 3D girando e toque para avançar.
+function Suspense({ tipo, pergunta, alturas, classe = '', i, deps }) {
+  const titulo = useRef(null);
+  useCaberCaixa(titulo, deps);
+  return html`<${Slide} tipo=${tipo} classe=${`st-duo st-mundo mn-suspense ${classe}`} i=${i}>
+    <h2 ref=${titulo} class="mn-suspense-pergunta">${pergunta}</h2>
+    <${Barras3D} alturas=${alturas} />
+    <p class="mn-suspense-dica" aria-hidden="true">Toque para ver</p>
+  <//>`;
+}
+const SuspenseFrente = ({ d, i }) => html`<${Suspense} tipo="suspense_frente"
+  pergunta=${html`Quem não sai do fone de <span class="st-a">${d.a.nome}</span> e <span class="st-b">${d.b.nome}</span>?`}
+  alturas=${[92, 34, 34, 92]} deps=${[d]} i=${i} />`;
+const SuspenseSintonia = ({ i }) => html`<${Suspense} tipo="suspense_sintonia"
+  pergunta="Vocês já ouviram a mesma música ao mesmo tempo?"
+  alturas=${LOGO.map(([h]) => h)} deps=${[]} i=${i} />`;
+const SuspenseMusica = ({ i }) => html`<${Suspense} tipo="suspense_musica"
+  pergunta="Qual música mais tocou para os dois juntos?"
+  alturas=${[48, 76, 96, 62]} classe="mn-suspense-ameixa" deps=${[]} i=${i} />`;
+
 // Frente a frente: capas nítidas dos dois favoritos chegando de lados opostos, com barra vertical 3D.
 function Frente({ d, i }) {
   const capaSpotify = d.favoritos.map((f) => useCapa(f, 'artista')?.url).find(doSpotify);
@@ -294,6 +314,6 @@ function Poster({ d, ativo, i }) {
 }
 
 export const SLIDES_DUPLA = {
-  abertura: Abertura, em_comum: EmComum, frente: Frente, apresentar: Apresentar, relogios: Relogios,
-  sintonia: Sintonia, sintonia_musica: SintoniaMusica, poster: Poster,
+  abertura: Abertura, em_comum: EmComum, suspense_frente: SuspenseFrente, frente: Frente, apresentar: Apresentar, relogios: Relogios,
+  suspense_sintonia: SuspenseSintonia, sintonia: Sintonia, suspense_musica: SuspenseMusica, sintonia_musica: SintoniaMusica, poster: Poster,
 };

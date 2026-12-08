@@ -115,9 +115,8 @@ test('pôster: texto longo corta com reticências', async () => {
 test('slides condicionais', async () => {
   const { tiposDoWrapped } = await import('../../site/app/js/stories/logica.js');
   const base = { anos: [{}, {}], quantidade_artistas: 300, habitos: { pulos: 0.2 } };
-  assert.equal(tiposDoWrapped(base).length, 15);
-  assert.equal(tiposDoWrapped(base).indexOf('suspense_arquetipo') + 1, tiposDoWrapped(base).indexOf('arquetipo'));
-  assert.ok(!tiposDoWrapped(base).includes('suspense_artista')); // o artista se revela no próprio story
+  assert.equal(tiposDoWrapped(base).length, 14);
+  assert.ok(!tiposDoWrapped(base).some((t) => t.startsWith('suspense_'))); // artista e arquétipo se revelam no próprio story
   const umAno = tiposDoWrapped({ ...base, anos: [{}] });
   assert.ok(!umAno.includes('anos') && umAno.includes('descobertas'));
   assert.ok(!tiposDoWrapped({ ...base, quantidade_artistas: 5 }).includes('descobertas'));

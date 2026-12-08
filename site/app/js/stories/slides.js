@@ -409,26 +409,28 @@ export function Habitos({ d, i }) {
 
 // Mesmo texto de arquetipos.AVISO_ARQUETIPOS.
 
-// V2.0: o arquétipo num campo cobre, ícone desenhado em creme e nome gigante.
-export function Arquetipo({ d, i }) {
-  const a = d.arquetipos, p = a.principal, nome = useRef(null);
+// V2.0: o arquétipo em dois tempos: "Que tipo de ouvinte você é?" no preto e, na revelação, o cobre sobe com o ícone
+// desenhado em creme, o nome gigante, a explicação e os chips. (Substitui o suspense separado de antes.)
+export function Arquetipo({ d, ativo, i }) {
+  const a = d.arquetipos, p = a.principal, bloco = useRef(null);
   const quase = a.quase.filter((q) => q.chave !== 'explorador');
-  useCaberCaixa(nome, [d]);
-  return html`<${Slide} tipo="arquetipo" classe="st-mundo mn-cobre" i=${i}>
-    <span class="mn-kicker">Seu arquétipo de escuta</span>
-    <div class="mn-arquetipo-icone"><${Icone} id=${p.chave} classe="desenha grande" /><span class="sr-only">${p.icone}</span></div>
-    <h2 ref=${nome} class="mn-arquetipo-nome">${p.nome}</h2>
-    <p class="mn-texto">${p.explicacao}</p>
-    <div class="mn-chips-linha">
-      ${a.secundarios.map((s) => html`<span class="mn-chip on"><${Icone} id=${s.chave} classe="mini" /> ${s.nome}</span>`)}
-      ${quase.map((q) => html`<span class="mn-chip">quase ${q.nome} · ${q.limiar < 1 ? fmtPct(q.valor) : fmtNum(q.valor)}</span>`)}
-    </div>
-    <p class="mn-nota">${AVISO_ARQUETIPOS}</p>
-  <//>`;
+  useCaberCaixa(bloco, [d]);
+  return html`<${Revelacao} tipo="arquetipo" classe="mn-arquetipo" faixa="media" i=${i} ativo=${ativo}
+    deps=${[]} pergunta="Que tipo de ouvinte você é?"
+    revela=${() => html`<div ref=${bloco} class="mn-arquetipo-bloco">
+      <span class="mn-kicker">Seu arquétipo de escuta</span>
+      <div class="mn-arquetipo-linha">
+        <div class="mn-arquetipo-icone"><${Icone} id=${p.chave} classe="desenha grande" /><span class="sr-only">${p.icone}</span></div>
+        <h3 class="mn-arquetipo-nome">${p.nome}</h3>
+      </div>
+      <p class="mn-texto">${p.explicacao}</p>
+      <div class="mn-chips-linha">
+        ${a.secundarios.map((s) => html`<span class="mn-chip on"><${Icone} id=${s.chave} classe="mini" /> ${s.nome}</span>`)}
+        ${quase.map((q) => html`<span class="mn-chip">quase ${q.nome} · ${q.limiar < 1 ? fmtPct(q.valor) : fmtNum(q.valor)}</span>`)}
+      </div>
+      <p class="mn-nota">${AVISO_ARQUETIPOS}</p>
+    </div>`} />`;
 }
-
-const SuspenseArquetipo = ({ i }) => html`<${Suspense} tipo="suspense_arquetipo"
-  pergunta="Que tipo de ouvinte você é?" alturas=${[70, 40, 100, 58]} deps=${[]} i=${i} />`;
 
 // Tamanho da fonte (cqw) pelo comprimento do texto: até `folga` caracteres usa o máximo; depois encolhe até o mínimo.
 // O texto ainda quebra a linha se precisar (nunca é cortado).
@@ -494,5 +496,5 @@ export function Trilha({ d, i }) {
 export const NOVOS = {
   intro: Intro, primeira: Primeira, artista: Artista, top_artistas: TopArtistas, top_musicas: TopMusicas, trilha: Trilha,
   anos: Anos, descobertas: Descobertas, recorde: Recorde, relogio: RelogioSlide, maratona: Maratona,
-  fiel: Fiel, habitos: Habitos, suspense_arquetipo: SuspenseArquetipo, arquetipo: Arquetipo, resumo: Resumo,
+  fiel: Fiel, habitos: Habitos, arquetipo: Arquetipo, resumo: Resumo,
 };

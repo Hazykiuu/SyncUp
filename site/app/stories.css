@@ -873,10 +873,8 @@
   .st-slot.ativo :is(.s-anos, .s-descobertas, .s-recorde, .s-maratona, .s-fiel) :is(.st-conteudo > *, .mn-ano, .mn-rank-trilho i, .mn-coluna i, .mn-painel) { animation: none; }
 }
 
-/* Hábitos do Wrapped (passo 4): Relógio, Hábitos e Arquétipo (campo cobre, depois de um suspense). */
-.st-player .st.su-story.st-mundo.mn-cobre { background: #542514; }
-.st-mundo.mn-cobre { --mn-destaque: #f6efe2; }
-.st-mundo:is(.s-relogio, .s-habitos, .s-arquetipo) .st-conteudo { gap: 3.4cqw; padding-bottom: 10cqw; }
+/* Hábitos do Wrapped (passo 4): Relógio e Hábitos no preto; o Arquétipo se revela em dois tempos no cobre (faixa media). */
+.st-mundo:is(.s-relogio, .s-habitos) .st-conteudo { gap: 3.4cqw; padding-bottom: 10cqw; }
 .st-mundo .st-relogio line { stroke: rgb(255 255 255 / .34); stroke-width: 4.4; }
 .st-mundo .st-relogio line.pico { stroke: var(--verde); stroke-width: 6; }
 .st-mundo .st-relogio .st-relogio-pico { fill: var(--verde); }
@@ -890,21 +888,23 @@
 .mn-aneis .st-anel.destaque .valor { stroke: var(--verde); }
 .mn-aneis .st-anel b { font-size: 4.2cqw; font-weight: 900; }
 
-.mn-arquetipo-icone { width: 38cqw; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: rgb(0 0 0 / .18); }
-.mn-cobre .st-icone.grande { width: 26cqw; height: 26cqw; color: var(--mn-destaque); filter: none; }
-.mn-arquetipo-nome { margin: 0; overflow: hidden; overflow-wrap: anywhere; font-size: calc(13cqw * var(--e, 1)); line-height: .9;
+.mn-revela .mn-arquetipo-bloco { top: 56cqw; bottom: 6cqw; display: flex; flex-direction: column; gap: calc(3cqw * var(--e, 1)); overflow: hidden; }
+.mn-arquetipo-linha { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4cqw; }
+.mn-arquetipo-icone { width: calc(26cqw * var(--e, 1)); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: rgb(0 0 0 / .18); }
+.mn-arquetipo .st-icone.grande { width: 62%; height: 62%; color: var(--mn-destaque); filter: none; }
+.mn-arquetipo-nome { margin: 0; overflow-wrap: anywhere; font-size: calc(11cqw * var(--e, 1)); line-height: .9;
   font-weight: 900; letter-spacing: -.04em; text-transform: uppercase; text-wrap: balance; color: var(--mn-destaque); }
+.mn-arquetipo-bloco .mn-texto { font-size: max(13px, calc(4cqw * var(--e, 1))); }
 .mn-chips-linha { display: flex; flex-wrap: wrap; gap: 2cqw; }
 .mn-chips-linha .mn-chip { display: inline-flex; align-items: center; gap: 1.4cqw; min-height: 9cqw; cursor: default; }
-.mn-cobre .mn-chip.on { background: var(--mn-destaque); border-color: var(--mn-destaque); color: #542514; }
+.mn-arquetipo .mn-chip.on { background: var(--mn-destaque); border-color: var(--mn-destaque); color: var(--mn-campo); }
 
-.st-slot.ativo :is(.s-relogio, .s-habitos, .s-arquetipo) .st-conteudo > * { animation: mn-entra-curto .5s var(--sai) both; }
-.st-slot.ativo :is(.s-relogio, .s-habitos, .s-arquetipo) .st-conteudo > :nth-child(2) { animation-delay: 90ms; }
-.st-slot.ativo :is(.s-relogio, .s-habitos, .s-arquetipo) .st-conteudo > :nth-child(3) { animation-delay: 180ms; }
-.st-slot.ativo :is(.s-relogio, .s-habitos, .s-arquetipo) .st-conteudo > :nth-child(n+4) { animation-delay: 260ms; }
-.st-slot.ativo .s-arquetipo .mn-arquetipo-icone { animation: st-pop .6s var(--salta) 80ms both; }
+.st-slot.ativo :is(.s-relogio, .s-habitos) .st-conteudo > * { animation: mn-entra-curto .5s var(--sai) both; }
+.st-slot.ativo :is(.s-relogio, .s-habitos) .st-conteudo > :nth-child(2) { animation-delay: 90ms; }
+.st-slot.ativo :is(.s-relogio, .s-habitos) .st-conteudo > :nth-child(3) { animation-delay: 180ms; }
+.st-slot.ativo :is(.s-relogio, .s-habitos) .st-conteudo > :nth-child(n+4) { animation-delay: 260ms; }
 @media (prefers-reduced-motion: reduce) {
-  .st-slot.ativo :is(.s-relogio, .s-habitos, .s-arquetipo) :is(.st-conteudo > *, .mn-arquetipo-icone) { animation: none; }
+  .st-slot.ativo :is(.s-relogio, .s-habitos) .st-conteudo > * { animation: none; }
 }
 
 /* Resumo do Wrapped (passo 5): reaproveita o pôster "Capa do disco" da Dupla (.s-poster, faixa alta). */

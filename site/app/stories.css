@@ -483,14 +483,19 @@
 /* 7. Mundo da V2.0 (por enquanto só na Dupla: .st-mundo). Campo de cor chapada, sem vidro nem cor de capa;
    as 4 barras da logo são o personagem. Preto de respiro nos stories de dados; violeta com dourado só na revelação.
    Contrato: .impeccable/surfaces/site-app-js-stories.md. */
-.st-mundo { --mn-tinta: #0c0b10; --mn-violeta: #2a1d63; --mn-ouro: #ffd23f; --salta: cubic-bezier(.34, 1.56, .64, 1); }
+.st-mundo { --mn-tinta: #0c0b10; --mn-campo: #2a1d63; --mn-destaque: #ffd23f; --salta: cubic-bezier(.34, 1.56, .64, 1); }
+.st-mundo[data-faixa="baixa"] { --mn-campo: #1f2430; --mn-destaque: #ffffff; }
+.st-mundo[data-faixa="media"] { --mn-campo: #542514; --mn-destaque: #f6efe2; }
+.st-mundo[data-faixa="boa"] { --mn-campo: #4f1430; --mn-destaque: #faafc9; }
+.st-mundo[data-faixa="alta"] { --mn-campo: #2a1d63; --mn-destaque: #ffd23f; }
 .st-player .st.su-story.st-mundo { background: var(--mn-tinta); }
+.st-player .st.su-story.st-mundo.s-poster[data-faixa] { background: var(--mn-campo); }
 .st-mundo .st-fundo, .st-mundo .st-veu { display: none; }
 .st-mundo .st-conteudo { justify-content: flex-start; gap: 4cqw; padding: 22cqw 6cqw 18cqw; }
 
 /* Abertura: suspense e revelação em camadas fixas (cqw), abaixo dos controles do player (até ~20cqw). */
 .st-mundo.s-abertura .st-conteudo { display: block; padding: 0; }
-.mn-campo { position: absolute; inset: 0; background: var(--mn-violeta); clip-path: inset(100% 0 0 0); }
+.mn-campo { position: absolute; inset: 0; background: var(--mn-campo); clip-path: inset(100% 0 0 0); }
 .mn-revelado .mn-campo { clip-path: inset(0); transition: clip-path .55s var(--sai); }
 .st-mundo .mn-pergunta { position: absolute; top: 22cqw; left: 6cqw; right: 6cqw; height: 50cqw; margin: 0; overflow: hidden; overflow-wrap: anywhere;
   font-size: calc(14.5cqw * var(--e, 1)); line-height: .9; font-weight: 900; letter-spacing: -.035em; text-wrap: balance; }
@@ -507,7 +512,7 @@
 .mn-palco { position: absolute; left: 0; right: 0; top: 76cqw; height: 58cqw; perspective: 140cqw; perspective-origin: 50% 20%;
   transition: top .7s var(--sai), height .7s var(--sai); }
 .mn-grupo { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(-10deg) rotateY(-24deg); }
-.st-slot.ativo .st-mundo:not(.mn-revelado) .mn-grupo { animation: mn-gira 5s ease-in-out infinite alternate; }
+.st-slot.ativo .s-abertura:not(.mn-revelado) .mn-grupo { animation: mn-gira 5s ease-in-out infinite alternate; }
 @keyframes mn-gira { from { transform: rotateX(-10deg) rotateY(-38deg); } to { transform: rotateX(-10deg) rotateY(38deg); } }
 .mn-barra { position: absolute; bottom: 0; left: calc(50% + var(--x) * 1cqw - 7cqw); width: 14cqw; height: calc(var(--h) * 1%);
   transform-style: preserve-3d; transition: height .9s var(--salta); }
@@ -519,14 +524,14 @@
 .mn-revela { position: absolute; inset: 0; pointer-events: none; }
 .st-mundo:not(.mn-revelado) .mn-revela { visibility: hidden; } /* sem spoiler para o leitor de tela */
 .mn-revela > * { position: absolute; left: 6cqw; right: 6cqw; margin: 0; opacity: 0; }
-.st-mundo .mn-numero { top: 55cqw; left: 3cqw; right: 3cqw; color: var(--mn-ouro); font-size: 46cqw; line-height: .8; font-weight: 900; letter-spacing: -.04em;
+.st-mundo .mn-numero { top: 55cqw; left: 3cqw; right: 3cqw; color: var(--mn-destaque); font-size: 46cqw; line-height: .8; font-weight: 900; letter-spacing: -.04em;
   font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; transform: scale(1.35); }
 .st-mundo .mn-numero[data-digitos="3"] { font-size: 36cqw; }
 .mn-numero small { font-size: .45em; letter-spacing: -.02em; }
 .st-mundo .mn-rotulo { top: 95cqw; text-align: center; font-size: max(13px, 3.6cqw); font-weight: 700; color: #fff; }
 .st-mundo .mn-nomes { top: 104cqw; height: 22cqw; overflow: hidden; overflow-wrap: anywhere; font-size: calc(10cqw * var(--e, 1)); line-height: .95; font-weight: 900; letter-spacing: -.03em; }
 .st-mundo .mn-frase { top: 128cqw; font-size: max(15px, 4.6cqw); line-height: 1.3; font-weight: 700; color: #fff; }
-.mn-frase mark { background: var(--mn-ouro); color: var(--mn-tinta); padding: 0 .2em; font-weight: 800; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.mn-frase mark { background: var(--mn-destaque); color: var(--mn-tinta); padding: 0 .2em; font-weight: 800; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .st-mundo .mn-nota { font-size: max(12px, 3cqw); color: rgb(255 255 255 / .72); }
 .mn-revela .mn-nota { top: 148cqw; }
 .mn-revelado .mn-revela > * { opacity: 1; transform: none; transition: opacity .3s 1.1s, transform .6s 1.1s var(--sai); }
@@ -565,10 +570,37 @@
 .st-mundo.s-sintonia .st-mega, .st-mundo.s-sintonia_musica .st-chips b { color: var(--rosa); }
 .st-mundo .st-colunas i { background: var(--rosa); box-shadow: none; }
 .st-mundo .st-nome-xxl.st-nome-medio { font-size: 12cqw; line-height: .95; letter-spacing: -.035em; }
-.st-mundo .st-poster-horas { color: var(--mn-ouro); font-size: 14cqw; line-height: .9; }
-.st-poster-rotulo { font-size: 3.4cqw; font-weight: 800; color: var(--rosa); }
-.st-mundo .st-poster-sintonia b { font-size: 6cqw; font-weight: 900; }
-.st-mundo .st-poster-fatos { gap: 1cqw 4cqw; }
+/* Pôster da Dupla ("capa do disco"): barras 3D na pose da logo, % da faixa e encarte com fios de 1 px. */
+.st-mundo.s-poster .st-conteudo { justify-content: space-between; gap: calc(2.8cqw * var(--e, 1)); padding: 14cqw 6cqw 6.5cqw; }
+.st-mundo .mn-poster-topo { margin: 0; text-align: center; font-size: calc(2.9cqw * var(--e, 1)); font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase; color: rgb(255 255 255 / .76); }
+.mn-poster-topo b { color: #fff; font-weight: 900; }
+.mn-poster-capa { display: grid; justify-items: center; gap: calc(1.8cqw * var(--e, 1)); text-align: center; }
+.st-mundo.s-poster .mn-palco { position: relative; top: auto; width: 100%; height: calc(22cqw * var(--e, 1)); transition: none; }
+.st-mundo.s-poster .mn-grupo { top: auto; bottom: 0; height: 30cqw; transform: scale(calc(.73 * var(--e, 1))); transform-origin: 50% 100%; }
+.st-mundo .mn-poster-pct { margin: .6cqw 0 0; color: var(--mn-destaque); font-size: calc(35cqw * var(--e, 1)); line-height: .82;
+  font-weight: 900; letter-spacing: -.045em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.st-mundo .mn-poster-pct[data-digitos="3"] { font-size: calc(28cqw * var(--e, 1)); }
+.mn-poster-pct small { font-size: .45em; letter-spacing: -.02em; }
+.st-mundo .mn-poster-nomes { margin: 0; font-size: calc(9.2cqw * var(--e, 1)); line-height: .95; font-weight: 900;
+  letter-spacing: -.035em; overflow-wrap: anywhere; text-wrap: balance; }
+.st-mundo .mn-poster-frase { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1cqw 1.8cqw;
+  margin: .4cqw 0 0; font-size: calc(3.5cqw * var(--e, 1)); line-height: 1.25; font-weight: 700; color: #fff; }
+.mn-poster-frase mark { background: var(--mn-destaque); color: var(--mn-tinta); padding: .06em .32em; font-weight: 800; }
+.mn-poster-encarte { display: grid; gap: calc(2.2cqw * var(--e, 1)); border-top: 1px solid rgb(255 255 255 / .22); padding-top: calc(2.4cqw * var(--e, 1)); }
+.mn-poster-sintonia { display: grid; gap: .4cqw; }
+.mn-poster-kicker { font-size: calc(2.7cqw * var(--e, 1)); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--rosa-claro); }
+.mn-poster-sintonia b { font-size: calc(4.8cqw * var(--e, 1)); line-height: 1.08; font-weight: 900; letter-spacing: -.02em; }
+.mn-poster-sintonia small { font-size: calc(3.1cqw * var(--e, 1)); color: rgb(255 255 255 / .78); overflow-wrap: anywhere; }
+.mn-poster-faixas { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid rgb(255 255 255 / .14); }
+.mn-poster-faixas li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 2.2cqw;
+  padding: calc(1.5cqw * var(--e, 1)) 0; border-bottom: 1px solid rgb(255 255 255 / .14); font-size: calc(3.5cqw * var(--e, 1)); }
+.mn-faixa-num { color: var(--mn-destaque); font-size: calc(2.9cqw * var(--e, 1)); font-weight: 800; font-variant-numeric: tabular-nums; }
+.mn-poster-faixas b { font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.mn-poster-faixas em { font-style: normal; font-size: calc(3.1cqw * var(--e, 1)); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; color: rgb(255 255 255 / .72); }
+.st-mundo .mn-poster-pe { margin: 0; padding-top: calc(2cqw * var(--e, 1)); border-top: 1px solid rgb(255 255 255 / .16);
+  font-size: calc(3cqw * var(--e, 1)); color: rgb(255 255 255 / .76); text-align: center; }
+.mn-poster-pe b { color: #fff; font-weight: 800; }
 
 @media (prefers-reduced-motion: reduce) {
   .st-slot.ativo .st-mundo .mn-grupo, .st-slot.ativo .mn-toque span, .st-slot.ativo .mn-par i { animation: none; }

@@ -228,12 +228,20 @@ export function tiposDaDupla(d) {
 export const centsDe = (match) => -Math.round((1 - match) * 50) || 0; // arredonda o desvio (13,5 → 14); || 0 evita "−0"
 export const textoCents = (match) => { const c = centsDe(match); return c === 0 ? 'afinados' : `${String(c).replace('-', '−')} cents`; };
 
-export function fraseEmComum(match) {
-  if (match >= 0.6) return 'Quase a mesma trilha.';
-  if (match >= 0.3) return 'Bastante coisa em comum.';
-  if (match >= 0.1) return 'Alguns pontos em comum.';
-  return 'Cada um no seu som.';
+// Cortes 20/30/40%: calibrados na distribuição real de log1p (mediana ~30%, P90 ~41%), para usar todas as faixas.
+const FRASES_COMUM = {
+  alta: 'Na mesma trilha.',
+  boa: 'Bastante coisa em comum.',
+  media: 'Alguns pontos em comum.',
+  baixa: 'Cada um no seu som.',
+};
+export function faixaEmComum(match) {
+  if (match >= 0.4) return 'alta';
+  if (match >= 0.3) return 'boa';
+  if (match >= 0.2) return 'media';
+  return 'baixa';
 }
+export const fraseEmComum = (match) => FRASES_COMUM[faixaEmComum(match)];
 export function frasePosicao(posicao, nome) {
   if (posicao == null) return `Não aparece no ranking de ${nome}.`;
   if (posicao === 1) return `Também é o nº 1 de ${nome}.`;

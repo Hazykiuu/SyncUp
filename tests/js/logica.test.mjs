@@ -129,7 +129,7 @@ test('slides condicionais', async () => {
 });
 
 test('stories da dupla: quais entram e as frases', async () => {
-  const { fraseEmComum, frasePosicao, fraseRelogios, tiposDaDupla } = await import('../../site/app/js/stories/logica.js');
+  const { faixaEmComum, fraseEmComum, frasePosicao, fraseRelogios, tiposDaDupla } = await import('../../site/app/js/stories/logica.js');
   const musica = { nome: 'Hit', artista: 'Ana', vezes: 2, minutos: 5 };
   const cheia = { em_comum: [{}], favoritos: [{}, {}], apresentar: [{}], sintonia: { momentos: 3, musica } };
   assert.deepEqual(tiposDaDupla(cheia), ['abertura', 'em_comum', 'frente', 'apresentar', 'relogios', 'sintonia', 'sintonia_musica', 'poster']);
@@ -139,7 +139,8 @@ test('stories da dupla: quais entram e as frases', async () => {
   const quase = tiposDaDupla({ ...cheia, sintonia: { momentos: 0, musica: null } });
   assert.ok(quase.includes('sintonia') && !quase.includes('sintonia_musica'));
 
-  assert.deepEqual([0.05, 0.1, 0.3, 0.6].map(fraseEmComum), ['Cada um no seu som.', 'Alguns pontos em comum.', 'Bastante coisa em comum.', 'Quase a mesma trilha.']);
+  assert.deepEqual([0, 0.199, 0.2, 0.299, 0.3, 0.399, 0.4, 0.93].map(faixaEmComum), ['baixa', 'baixa', 'media', 'media', 'boa', 'boa', 'alta', 'alta']);
+  assert.deepEqual([0.15, 0.25, 0.35, 0.45].map(fraseEmComum), ['Cada um no seu som.', 'Alguns pontos em comum.', 'Bastante coisa em comum.', 'Na mesma trilha.']);
   assert.equal(frasePosicao(14, 'Bruno'), 'No ranking de Bruno, é o 14º.');
   assert.equal(frasePosicao(1, 'Bruno'), 'Também é o nº 1 de Bruno.');
   assert.equal(frasePosicao(null, 'Bruno'), 'Não aparece no ranking de Bruno.');

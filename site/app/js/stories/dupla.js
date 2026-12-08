@@ -1,11 +1,9 @@
 // Stories da Dupla, desenhados a partir de `dupla` (JSON da ponte), na moldura do Wrapped.
 // Cor com significado fixo: verde = pessoa A, violeta = pessoa B, rosa = os dois juntos (sintonia).
 import { html, useEffect, useLayoutEffect, useRef, useState } from 'preact-htm';
-import { aprox, dataBr, fmtNum, fraseEmComum, frasePosicao, fraseRelogios, mesAno, NOTA_APROX, textoCents } from './logica.js';
+import { aprox, dataBr, faixaEmComum, fmtNum, fraseEmComum, frasePosicao, fraseRelogios, mesAno, NOTA_APROX, textoCents } from './logica.js';
 import { Contador, Entra, Slide, useCaber } from './slides.js';
 
-const inicial = (nome) => (nome.trim()[0] || '?').toUpperCase();
-const Avatares = ({ d }) => html`<div class="st-avatares" aria-hidden="true"><span>${inicial(d.a.nome)}</span><span>${inicial(d.b.nome)}</span></div>`;
 const Nomes = ({ d }) => html`<span class="st-a">${d.a.nome}</span> + <span class="st-b">${d.b.nome}</span>`;
 const plural = (n, um, varios) => `${fmtNum(n)} ${n === 1 ? um : varios}`;
 
@@ -60,7 +58,7 @@ function Abertura({ d, ativo, i }) {
   useCaberCaixa(pergunta, [d]);
   useCaberCaixa(nomes, [d]);
   const pct = Math.round(d.match * 100);
-  return html`<${Slide} tipo="abertura" classe=${`st-duo st-mundo${revelado ? ' mn-revelado' : ''}`} i=${i}>
+  return html`<${Slide} tipo="abertura" classe=${`st-duo st-mundo${revelado ? ' mn-revelado' : ''}`} faixa=${faixaEmComum(d.match)} i=${i}>
     <div class="mn-campo" aria-hidden="true"></div>
     <h2 ref=${pergunta} class="mn-pergunta">Quanto <span class="st-a">${d.a.nome}</span> e <span class="st-b">${d.b.nome}</span> combinam?</h2>
     <${Barras3D} alturas=${alturas} />
@@ -199,24 +197,34 @@ function SintoniaMusica({ d, i }) {
   <//>`;
 }
 
-// Último story = o pôster para o print: termina com o convite para comparar no SyncUp.
+// Último story = o pôster "capa do disco" para o print: barras 3D, % da faixa, encarte e convite.
 function Poster({ d, ativo, i }) {
-  const s = d.sintonia;
-  return html`<${Slide} tipo="poster" classe="st-duo st-mundo" i=${i}>
-    <${Entra} i=${0} classe="st-poster-topo">
-      <span class="marca"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>SyncUp</span>
-      <small>${mesAno(d.inicio)} → ${mesAno(d.fim)}</small>
+  const s = d.sintonia, pct = Math.round(d.match * 100);
+  const temSintonia = s?.momentos > 0, temComuns = d.em_comum.length > 0;
+  const medida = useRef(null);
+  useCaber(medida, [d]);
+  return html`<${Slide} tipo="poster" classe="st-duo st-mundo" faixa=${faixaEmComum(d.match)} i=${i}>
+    <span ref=${medida} hidden></span>
+    <${Entra} i=${0} tag="p" classe="mn-poster-topo"><b>SyncUp</b> · ${mesAno(d.inicio)} → ${mesAno(d.fim)}<//>
+    <${Entra} i=${1} classe="mn-poster-capa">
+      <${Barras3D} alturas=${LOGO.map(([h]) => h)} />
+      <p class="mn-poster-pct" data-digitos=${String(pct).length}><${Contador} valor=${pct} ativo=${ativo} /><small>%</small></p>
+      <h2 class="mn-poster-nomes"><${Nomes} d=${d} /></h2>
+      <p class="mn-poster-frase"><mark>${fraseEmComum(d.match)}</mark> <span>${plural(d.total_comuns, 'artista', 'artistas')} em comum</span></p>
     <//>
-    <${Entra} i=${1}><${Avatares} d=${d} /><//>
-    <${Entra} i=${2} tag="h2" classe="st-titulo menor st-quebra"><${Nomes} d=${d} /><//>
-    <${Entra} i=${3} tag="p"><b class="st-poster-horas"><${Contador} valor=${d.match * 100} ativo=${ativo} />%</b> de escuta em comum · ${plural(d.total_comuns, 'artista', 'artistas')} em comum<//>
-    ${s?.momentos > 0 && html`<${Entra} i=${4} classe="st-cartao st-vidro st-poster-sintonia">
-      <span class="st-poster-rotulo">Em sintonia</span>
-      <b>${aprox(d.aproximado)}${fmtNum(s.minutos)} min ouvindo juntos</b>
-      ${s.musica && html`<small>A música de vocês: ${s.musica.nome}</small>`}
+    ${(temSintonia || temComuns) && html`<${Entra} i=${2} classe="mn-poster-encarte">
+      ${temSintonia && html`<div class="mn-poster-sintonia">
+        <span class="mn-poster-kicker">Em sintonia</span>
+        <b>${aprox(d.aproximado)}${fmtNum(s.minutos)} min ouvindo juntos</b>
+        ${s.musica && html`<small>${s.musica.nome}</small>`}
+      </div>`}
+      ${temComuns && html`<ol class="mn-poster-faixas">${d.em_comum.map((c, k) => html`<li>
+        <span class="mn-faixa-num">0${k + 1}</span>
+        <b>${c.nome}</b>
+        <em aria-label=${`${fmtNum(c.plays_a)} plays de ${d.a.nome}, ${fmtNum(c.plays_b)} de ${d.b.nome}`}><span class="st-a">${fmtNum(c.plays_a)}</span> · <span class="st-b">${fmtNum(c.plays_b)}</span></em>
+      </li>`)}</ol>`}
     <//>`}
-    ${d.em_comum.length > 0 && html`<${Entra} i=${5} classe="st-poster-fatos">${d.em_comum.map((c) => html`<span class="st-vidro">${c.nome}</span>`)}<//>`}
-    <${Entra} i=${6} tag="p" classe="st-poster-pe">Compare a sua sintonia comigo · <b>hazykiuu.github.io/SyncUp</b><//>
+    <${Entra} i=${3} tag="p" classe="mn-poster-pe">Compare a sua sintonia comigo · <b>hazykiuu.github.io/SyncUp</b><//>
   <//>`;
 }
 

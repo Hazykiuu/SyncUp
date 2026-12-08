@@ -75,7 +75,7 @@ export function Contador({ valor, casas = 0, ativo }) {
 
 // Moldura comum: fundo em gradiente com a cor média da capa (--capa), lida de uma cópia escondida.
 // `cor` fixa a cor de partida (a Dupla usa rosa na sintonia) e `classe` acrescenta um tema (st-duo).
-export function Slide({ tipo, i, capa, link, cor: corInicial, classe = '', children }) {
+export function Slide({ tipo, i, capa, link, cor: corInicial, classe = '', faixa, children }) {
   const raiz = useRef(null);
   const [cor, setCor] = useState(corInicial || corReserva(i));
   const lerCor = (e) => {
@@ -83,7 +83,7 @@ export function Slide({ tipo, i, capa, link, cor: corInicial, classe = '', child
     if (raiz.current?.closest('.st-slot.ativo')) luzAmbiente(e.target); // a capa do story na tela acende o fundo
   };
   return html`
-    <section ref=${raiz} class=${`su-story ativo st s-${tipo} ${classe}`} style=${{ '--capa': cor.join(' ') }}>
+    <section ref=${raiz} class=${`su-story ativo st s-${tipo} ${classe}`} data-faixa=${faixa || undefined} style=${{ '--capa': cor.join(' ') }}>
       <div class="st-fundo" aria-hidden="true">${capa && html`<img src=${capa} alt="" crossorigin="anonymous" onLoad=${lerCor} />`}</div>
       <div class="st-veu" aria-hidden="true"></div>
       <div class="st-conteudo">${children}${doSpotify(capa) && html`<${Marca} link=${link} />`}</div>

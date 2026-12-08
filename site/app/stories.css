@@ -483,7 +483,7 @@
 /* 7. Mundo da V2.0 (por enquanto só na Dupla: .st-mundo). Campo de cor chapada, sem vidro nem cor de capa;
    as 4 barras da logo são o personagem. Preto de respiro nos stories de dados; violeta com dourado só na revelação.
    Contrato: .impeccable/surfaces/site-app-js-stories.md. */
-.st-mundo { --mn-tinta: #0c0b10; --mn-sintonia: #24101c; --mn-campo: #2a1d63; --mn-destaque: #ffd23f; --salta: cubic-bezier(.34, 1.56, .64, 1); }
+.st-mundo { --sai: cubic-bezier(.22, 1, .36, 1); --mn-tinta: #0c0b10; --mn-sintonia: #24101c; --mn-campo: #2a1d63; --mn-destaque: #ffd23f; --salta: cubic-bezier(.34, 1.56, .64, 1); }
 .st-mundo[data-faixa="baixa"] { --mn-campo: #1f2430; --mn-destaque: #ffffff; }
 .st-mundo[data-faixa="media"] { --mn-campo: #542514; --mn-destaque: #f6efe2; }
 .st-mundo[data-faixa="boa"] { --mn-campo: #4f1430; --mn-destaque: #faafc9; }
@@ -560,7 +560,7 @@
 .mn-par small { display: inline-block; max-width: 14cqw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; vertical-align: bottom; font-weight: 700; }
 .mn-par em { font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; }
 .mn-par.a small { color: var(--verde); } .mn-par.b small { color: var(--roxo); }
-@keyframes mn-entra-curto { from { opacity: 0; transform: translateY(10px); } }
+@keyframes mn-entra-curto { from { opacity: 0; transform: translateY(5cqw); } }
 @keyframes mn-cresce { from { opacity: .35; transform: scaleX(0); } }
 .st-slot.ativo .mn-comum-titulo { animation: mn-entra-curto .48s var(--sai) both; }
 .st-slot.ativo .mn-comum-item { animation: mn-entra-curto .46s var(--sai) both; animation-delay: 120ms; }
@@ -770,4 +770,74 @@
 .st-slot.ativo .s-artista .mn-artista-fatos { animation-delay: .4s; }
 @media (prefers-reduced-motion: reduce) {
   .st-slot.ativo .s-artista :is(.mn-artista-palco, .mn-artista-nome, .mn-artista-horas, .mn-artista-fatos, .mn-grupo) { animation: none; }
+}
+
+/* Rankings do Wrapped (passo 2): preto de respiro, kicker discreto, título gigante e encarte 01–05. */
+.st-mundo .mn-kicker { font-size: max(12px, 3.2cqw); font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: rgb(255 255 255 / .7); }
+.st-mundo .mn-titulo { margin: 0; font-size: 8.4cqw; line-height: .98; font-weight: 900; letter-spacing: -.035em; text-wrap: balance; color: #fff; }
+.st-mundo .mn-titulo-xl { margin: 0; font-size: 19cqw; line-height: .84; font-weight: 900; letter-spacing: -.045em; color: #fff; }
+.st-mundo .mn-fio { margin: 0; padding: 2.6cqw 0; border-top: 1px solid rgb(255 255 255 / .24); border-bottom: 1px solid rgb(255 255 255 / .16);
+  font-size: max(13px, 3.6cqw); color: rgb(255 255 255 / .88); }
+.st-mundo .mn-fio strong { color: #fff; }
+
+.st-mundo.s-intro .st-conteudo { gap: 3cqw; }
+.mn-intro-titulo { margin: 0; overflow: hidden; overflow-wrap: anywhere; font-size: calc(12cqw * var(--e, 1)); line-height: .92;
+  font-weight: 900; letter-spacing: -.04em; text-wrap: balance; color: #fff; }
+.mn-intro-periodo { margin: 0; font-size: max(13px, 3.8cqw); font-weight: 800; color: rgb(255 255 255 / .7); }
+.mn-intro-palco { position: relative; height: 34cqw; margin: 2cqw 0 4cqw; }
+.mn-intro-palco .mn-palco { top: 0; height: 100%; transition: none; }
+.mn-intro-palco .mn-grupo { transform: rotateX(-10deg) rotateY(-24deg) scale(.6); transform-origin: 50% 100%; }
+.st-slot.ativo .s-intro .mn-intro-palco .mn-grupo { animation: mn-gira-pequeno 6s ease-in-out infinite alternate; }
+.mn-intro-horas { margin: 0; display: grid; gap: .6cqw; }
+.mn-intro-horas b { font-size: 24cqw; line-height: .84; font-weight: 900; letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: #fff; }
+.mn-intro-horas span { font-size: max(14px, 4.2cqw); font-weight: 800; color: var(--verde); }
+.st-mundo .mn-intro-desc { margin: 0; font-size: max(14px, 4cqw); line-height: 1.35; color: rgb(255 255 255 / .88); }
+.mn-intro-desc strong { color: #fff; }
+
+.mn-primeira-capa { width: 58cqw; height: 58cqw; font-size: 22cqw; border-radius: 2.4cqw; object-fit: cover; box-shadow: 0 3cqw 8cqw rgb(0 0 0 / .5); }
+.mn-primeira-nome { margin: 0; overflow: hidden; overflow-wrap: anywhere; font-size: calc(11cqw * var(--e, 1)); line-height: .92;
+  font-weight: 900; letter-spacing: -.04em; text-wrap: balance; color: #fff; display: flex; align-items: flex-end; }
+.st-mundo .mn-primeira-artista { margin: -2cqw 0 0; font-size: max(14px, 4.4cqw); font-weight: 800; color: var(--verde); }
+
+.st-mundo:is(.s-top_artistas, .s-top_musicas) .st-conteudo { gap: 3cqw; padding-bottom: 8cqw; }
+.mn-ranking { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid rgb(255 255 255 / .2); }
+.mn-rank-item { display: grid; grid-template-columns: 6cqw 13cqw minmax(0, 1fr) auto; align-items: center; gap: 3cqw; padding: 2.8cqw 0;
+  border-bottom: 1px solid rgb(255 255 255 / .14); }
+.mn-rank-num { font-size: 3cqw; font-weight: 800; font-variant-numeric: tabular-nums; color: rgb(255 255 255 / .6); }
+.mn-rank-capa { width: 13cqw; height: 13cqw; font-size: 5.6cqw; border-radius: 1.4cqw; object-fit: cover; box-shadow: 0 2cqw 5cqw rgb(0 0 0 / .45); }
+.mn-rank-meta { display: grid; gap: .5cqw; min-width: 0; }
+.mn-rank-meta b { font-size: 4.6cqw; line-height: 1.06; font-weight: 900; letter-spacing: -.02em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #fff; }
+.mn-rank-meta small { font-size: 3.1cqw; font-weight: 700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: rgb(255 255 255 / .7); }
+.mn-rank-trilho { display: flex; height: 2.8cqw; margin-top: .6cqw; }
+.mn-rank-trilho i { display: block; width: max(2.8cqw, calc(var(--valor) * 100%)); height: 100%; border-radius: 99px; background: var(--c);
+  box-shadow: inset 0 -.7cqw 0 rgb(0 0 0 / .34), inset 0 1px 0 rgb(255 255 255 / .32); transform-origin: left; }
+.mn-rank-item em { font-style: normal; font-size: 3.6cqw; font-weight: 900; font-variant-numeric: tabular-nums; color: #fff; }
+.mn-rank-item:first-child .mn-rank-meta b { font-size: 5.4cqw; }
+
+.st-mundo.s-trilha .st-conteudo { gap: 3cqw; padding-bottom: 8cqw; }
+.mn-mosaico .st-capa { border-radius: 1.2cqw; }
+
+.st-slot.ativo :is(.s-intro, .s-primeira, .s-top_artistas, .s-top_musicas, .s-trilha) .st-conteudo > * { animation: mn-entra-curto .46s var(--sai) both; }
+.st-slot.ativo :is(.s-intro, .s-primeira, .s-top_artistas, .s-top_musicas, .s-trilha) .st-conteudo > :nth-child(2) { animation-delay: 90ms; }
+.st-slot.ativo :is(.s-intro, .s-primeira, .s-top_artistas, .s-top_musicas, .s-trilha) .st-conteudo > :nth-child(3) { animation-delay: 180ms; }
+.st-slot.ativo :is(.s-intro, .s-primeira, .s-top_artistas, .s-top_musicas, .s-trilha) .st-conteudo > :nth-child(n+4) { animation-delay: 260ms; }
+.st-slot.ativo .mn-rank-item { animation: mn-entra-curto .44s var(--sai) both; animation-delay: calc(200ms + var(--k) * 70ms); }
+.st-slot.ativo .mn-rank-trilho i { animation: mn-cresce .7s var(--sai) both; animation-delay: calc(300ms + var(--k) * 70ms); }
+@media (prefers-reduced-motion: reduce) {
+  .st-slot.ativo :is(.s-intro, .s-primeira, .s-top_artistas, .s-top_musicas, .s-trilha) :is(.st-conteudo > *, .mn-rank-item, .mn-rank-trilho i, .mn-grupo) { animation: none; }
+}
+
+/* Movimento menos duro (08/12): troca de story com fade curto, barras da logo nascendo do chão e pôster em cascata.
+   No mundo novo a curva de saída é mais macia (--sai acima): a expo-out antiga fazia quase todo o movimento em 100 ms. */
+@keyframes st-troca { from { opacity: 0; transform: scale(.985); } }
+.st-player .st-slot.ativo { animation: st-troca .34s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes mn-nasce { from { transform: scaleY(0); } }
+.st-slot.ativo .st-mundo .mn-barra { transform-origin: 50% 100%; animation: mn-nasce .8s var(--salta) both;
+  animation-delay: calc(120ms + (var(--x) + 25.5) * 4ms); }
+.st-slot.ativo .st-mundo.s-poster .st-conteudo > * { animation: mn-entra-curto .55s var(--sai) both; }
+.st-slot.ativo .st-mundo.s-poster .st-conteudo > :nth-child(2) { animation-delay: 80ms; }
+.st-slot.ativo .st-mundo.s-poster .st-conteudo > :nth-child(3) { animation-delay: 160ms; }
+.st-slot.ativo .st-mundo.s-poster .st-conteudo > :nth-child(n+4) { animation-delay: 240ms; }
+@media (prefers-reduced-motion: reduce) {
+  .st-player .st-slot.ativo, .st-slot.ativo .st-mundo .mn-barra, .st-slot.ativo .st-mundo.s-poster .st-conteudo > * { animation: none; }
 }

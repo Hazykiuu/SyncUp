@@ -137,22 +137,21 @@ export function Suspense({ tipo, pergunta, alturas, classe = '', i, deps }) {
   <//>`;
 }
 
+// V2.0: abertura do Wrapped no preto de respiro, com a logo em 3D e as horas da vida inteira.
 export function Intro({ d, ativo, i }) {
-  const dias = d.horas / 24;
-  return html`<${Slide} tipo="intro" i=${i} capa=${useCapa(d.top_musicas[0], 'faixa')?.url}>
-    <${Entra} i=${0} tag="span" classe="st-kicker">SyncUp Wrapped · vida toda<//>
-    <${Entra} i=${1} tag="h2" classe="st-titulo">${d.nome},<br />sua vida no ${d.aproximado ? 'Last.fm' : 'Spotify'}<//>
-    <${Entra} i=${2} tag="p" classe="st-sub">${mesAno(d.inicio)} → ${mesAno(d.fim)}<//>
-    <${Entra} i=${3} classe="st-cartao st-vidro">
-      <div class="st-mega">${aprox(d.aproximado)}<${Contador} valor=${d.horas} ativo=${ativo} /></div>
-      <span class="st-rotulo">horas de música</span>
-    <//>
-    <${Entra} i=${4} tag="p">Isso dá <strong>${fmtNum(dias, 1)} dias inteiros</strong> sem parar, em ${fmtNum(d.dias_com_musica)} ${d.dias_com_musica === 1 ? 'dia' : 'dias'} com música.<//>
-    ${d.aproximado && html`<${Entra} i=${5} tag="p" classe="st-nota">${NOTA_APROX}<//>`}
+  const dias = d.horas / 24, titulo = useRef(null);
+  useCaberCaixa(titulo, [d]);
+  return html`<${Slide} tipo="intro" classe="st-mundo" i=${i}>
+    <span class="mn-kicker">SyncUp Wrapped · vida toda</span>
+    <h2 ref=${titulo} class="mn-intro-titulo">${d.nome},<br />sua vida no ${d.aproximado ? 'Last.fm' : 'Spotify'}</h2>
+    <p class="mn-intro-periodo">${mesAno(d.inicio)} → ${mesAno(d.fim)}</p>
+    <div class="mn-intro-palco"><${Barras3D} alturas=${LOGO.map(([h]) => h)} /></div>
+    <p class="mn-intro-horas"><b>${aprox(d.aproximado)}<${Contador} valor=${d.horas} ativo=${ativo} /></b><span>horas de música</span></p>
+    <p class="mn-intro-desc">Isso dá <strong>${fmtNum(dias, 1)} dias inteiros</strong> sem parar, em ${fmtNum(d.dias_com_musica)} ${d.dias_com_musica === 1 ? 'dia' : 'dias'} com música.</p>
+    ${d.aproximado && html`<p class="mn-nota">${NOTA_APROX}</p>`}
   <//>`;
 }
 
-// V2.0: o artista da vida num campo violeta, com a capa nítida em cima das 4 barras da logo e as horas em dourado.
 export function Artista({ d, ativo, i }) {
   const a = d.artista_vida, capa = useCapa(a, 'artista'), nome = useRef(null);
   useCaberCaixa(nome, [d]);
@@ -178,46 +177,48 @@ const SuspenseArtista = ({ i }) => html`<${Suspense} tipo="suspense_artista"
 export const Kicker = ({ i = 0, children }) => html`<${Entra} i=${i} tag="span" classe="st-kicker">${children}<//>`;
 const hora = (iso) => iso.slice(11, 16);
 
+// V2.0: a primeira música do histórico, capa grande nítida e a data num fio de encarte.
 export function Primeira({ d, i }) {
-  const m = d.primeira_musica, capa = useCapa(m, 'faixa');
-  return html`<${Slide} tipo="primeira" i=${i} capa=${capa?.url} link=${capa?.link}>
-    <${Kicker}>Lá no começo<//>
-    <${Entra} i=${1} tag="h3" classe="st-titulo menor">Tudo começou com<//>
-    <${Entra} i=${2} classe="st-capa-palco"><${Capa} item=${m} tipo="faixa" classe="grande" /><//>
-    <${Entra} i=${3} tag="h2" classe="st-nome-xxl">${m.nome}<//>
-    <${Entra} i=${4} tag="p" classe="st-sub">${m.artista}<//>
-    <${Entra} i=${5} tag="p">em ${dataBr(d.primeira_data)}, às ${hora(d.primeira_data)}.<//>
+  const m = d.primeira_musica, capa = useCapa(m, 'faixa'), nome = useRef(null);
+  useCaberCaixa(nome, [d]);
+  return html`<${Slide} tipo="primeira" classe="st-mundo" i=${i} capa=${capa?.url} link=${capa?.link}>
+    <span class="mn-kicker">Lá no começo</span>
+    <h3 class="mn-titulo">Tudo começou com</h3>
+    <${Capa} item=${m} tipo="faixa" classe="mn-primeira-capa" />
+    <h2 ref=${nome} class="mn-primeira-nome">${m.nome}</h2>
+    <p class="mn-primeira-artista">${m.artista}</p>
+    <p class="mn-fio">em ${dataBr(d.primeira_data)}, às ${hora(d.primeira_data)}</p>
   <//>`;
 }
 
-// Lista do top 5 (artistas ou músicas): capas em escada nas 3 primeiras, barra com a proporção.
-function Top5({ itens, tipo, nome, sub, valor }) {
+// V2.0: top 5 como encarte (01–05, fios de 1 px), capa nítida e pílula 3D na cor de uma barra da logo.
+function Ranking({ itens, tipo, nome, sub, valor }) {
   const maximo = itens[0]?.plays || 1;
-  return html`<ol class="st-lista">
-    ${itens.map((m, k) => html`
-      <li class="entra" style=${{ '--i': k + 2 }}>
-        <span class="st-pos">${k + 1}</span>
-        <${Capa} item=${m} tipo=${tipo} classe=${`n${k + 1}`} />
-        <span class="st-meta"><b>${nome(m)}</b><small>${sub(m)}</small>
-          <i class="st-barra-valor" style=${{ '--valor': m.plays / maximo }}></i></span>
-        <em>${valor(m)}</em>
-      </li>`)}
-  </ol>`;
+  return html`<ol class="mn-ranking">${itens.map((m, k) => html`
+    <li class="mn-rank-item" style=${{ '--k': k, '--c': `var(--logo-${(k % 4) + 1})` }}>
+      <span class="mn-rank-num">0${k + 1}</span>
+      <${Capa} item=${m} tipo=${tipo} classe="mn-rank-capa" />
+      <span class="mn-rank-meta"><b>${nome(m)}</b><small>${sub(m)}</small>
+        <span class="mn-rank-trilho"><i style=${{ '--valor': (m.plays / maximo).toFixed(4) }}></i></span></span>
+      <em>${valor(m)}</em>
+    </li>`)}</ol>`;
 }
 
 export function TopArtistas({ d, i }) {
-  return html`<${Slide} tipo="top_artistas" i=${i} capa=${useCapa(d.top_artistas[0], 'artista')?.url}>
-    <${Kicker}>Seu top 5 de todos os tempos<//>
-    <${Entra} i=${1} tag="h3" classe="st-titulo">Artistas<//>
-    <${Top5} itens=${d.top_artistas} tipo="artista" nome=${(a) => a.nome} sub=${(a) => `${fmtNum(a.plays)} plays`} valor=${(a) => `${aprox(d.aproximado)}${fmtNum(a.horas)} h`} />
+  const capa = d.top_artistas.map((a) => useCapa(a, 'artista')?.url).find(doSpotify);
+  return html`<${Slide} tipo="top_artistas" classe="st-mundo" i=${i} capa=${capa}>
+    <span class="mn-kicker">Seu top 5 de todos os tempos</span>
+    <h3 class="mn-titulo-xl">Artistas</h3>
+    <${Ranking} itens=${d.top_artistas} tipo="artista" nome=${(a) => a.nome} sub=${(a) => `${fmtNum(a.plays)} plays`} valor=${(a) => `${aprox(d.aproximado)}${fmtNum(a.horas)} h`} />
   <//>`;
 }
 
 export function TopMusicas({ d, i }) {
-  return html`<${Slide} tipo="top_musicas" i=${i} capa=${useCapa(d.top_musicas[0], 'faixa')?.url}>
-    <${Kicker}>As que mais tocaram<//>
-    <${Entra} i=${1} tag="h3" classe="st-titulo">Músicas<//>
-    <${Top5} itens=${d.top_musicas.slice(0, 5)} tipo="faixa" nome=${(m) => m.nome} sub=${(m) => m.artista} valor=${(m) => fmtNum(m.plays)} />
+  const top = d.top_musicas.slice(0, 5), capa = top.map((m) => useCapa(m, 'faixa')?.url).find(doSpotify);
+  return html`<${Slide} tipo="top_musicas" classe="st-mundo" i=${i} capa=${capa}>
+    <span class="mn-kicker">As que mais tocaram</span>
+    <h3 class="mn-titulo-xl">Músicas</h3>
+    <${Ranking} itens=${top} tipo="faixa" nome=${(m) => m.nome} sub=${(m) => m.artista} valor=${(m) => `${fmtNum(m.plays)}×`} />
   <//>`;
 }
 
@@ -440,14 +441,15 @@ export function Resumo({ d, ativo, i }) {
 }
 
 // Só com as capas ligadas: as 9 mais tocadas como uma capa de playlist.
+// V2.0: mosaico das 9 mais tocadas, capas nítidas sem moldura de vidro.
 export function Trilha({ d, i }) {
-  const musicas = d.top_musicas.slice(0, 9);
-  return html`<${Slide} tipo="trilha" i=${i} capa=${useCapa(musicas[0], 'faixa')?.url}>
-    <${Kicker}>Sua trilha<//>
-    <${Entra} i=${1} tag="h3" classe="st-titulo menor">As 9 que mais tocaram na sua vida<//>
-    <${Entra} i=${2} classe="st-mosaico">${musicas.map((m, k) => html`<${Capa} item=${m} tipo="faixa" classe=${k ? '' : 'n1'} />`)}<//>
-    <${Entra} i=${3} tag="p" classe="st-mais-ouvida">A mais ouvida: <strong>${musicas[0].nome}</strong> · ${musicas[0].artista} · ${fmtNum(musicas[0].plays)} plays<//>
-    <${Entra} i=${4} tag="ol" classe="st-trilha-lista">${musicas.slice(1).map((m, k) => html`<li><span>${k + 2}</span><b>${m.nome}</b><small>${m.artista}</small></li>`)}<//>
+  const musicas = d.top_musicas.slice(0, 9), capa = musicas.map((m) => useCapa(m, 'faixa')?.url).find(doSpotify);
+  return html`<${Slide} tipo="trilha" classe="st-mundo" i=${i} capa=${capa}>
+    <span class="mn-kicker">Sua trilha</span>
+    <h3 class="mn-titulo">As 9 que mais tocaram na sua vida</h3>
+    <div class="st-mosaico mn-mosaico">${musicas.map((m, k) => html`<${Capa} item=${m} tipo="faixa" classe=${k ? '' : 'n1'} />`)}</div>
+    <p class="mn-fio">A mais ouvida: <strong>${musicas[0].nome}</strong> · ${musicas[0].artista} · ${fmtNum(musicas[0].plays)} plays</p>
+    <ol class="st-trilha-lista">${musicas.slice(1).map((m, k) => html`<li><span>${k + 2}</span><b>${m.nome}</b><small>${m.artista}</small></li>`)}</ol>
   <//>`;
 }
 

@@ -635,3 +635,68 @@ body.sintonizado .vivo .logo i { animation-delay: -1.4s; }
 /* Sem transparência (preferência do sistema ou navegador sem backdrop-filter): o dock fica sólido. */
 @media (prefers-reduced-transparency: reduce) { .dock { background: #242424; -webkit-backdrop-filter: none; backdrop-filter: none; } }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .dock { background: #181818; } }
+
+/* Aurômetro (aurometro.js): easter egg do Wrapped, tela cheia de phonk. Cor chapada: preto, violeta, dourado.
+   O pulso segue um phonk a ~130 bpm (--bpm: .46 s). */
+.aurometro { --bpm: .46s; position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: #0c0b10; color: #fff; text-align: center; }
+.aurometro::backdrop { background: #0c0b10; }
+.aurometro-letreiro { position: absolute; left: -5%; width: 110%; padding: .5rem 0; overflow: hidden; white-space: nowrap; background: #ffd23f; color: #0c0b10; font-size: clamp(1.1rem, 3vw, 1.7rem); font-weight: 900; font-style: italic; rotate: -3deg; top: 1.2rem; }
+.aurometro-letreiro.volta { top: auto; bottom: 1.2rem; rotate: 3deg; background: #2a1d63; color: #ffd23f; }
+.aurometro-letreiro span { display: inline-block; }
+.aurometro-caveira { height: auto; fill: #ffd23f; }
+.aurometro-caveira .furo { fill: #0c0b10; }
+.aurometro-caveira.canto { position: absolute; width: clamp(5rem, 14vw, 11rem); fill: #2a1d63; }
+.aurometro-caveira.canto .furo { fill: #ffd23f; }
+.aurometro .c1 { left: 4%; top: 18%; rotate: -16deg; } .aurometro .c2 { right: 4%; top: 18%; rotate: 16deg; }
+.aurometro .c3 { left: 7%; bottom: 16%; rotate: 12deg; } .aurometro .c4 { right: 7%; bottom: 16%; rotate: -12deg; }
+.aurometro-centro { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .55rem; min-height: 100%; padding: 5.5rem 1rem; }
+.aurometro h2 { display: flex; align-items: flex-end; gap: .7rem; margin: 0; font-size: clamp(2.4rem, 8vw, 4.6rem); font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: -.03em; line-height: .9; color: #ffd23f; text-shadow: .2rem .2rem 0 #2a1d63; }
+.aurometro .logo { display: inline-flex; align-items: flex-end; gap: .2rem; height: .9em; }
+.aurometro .logo i { width: .22em; border-radius: .3rem; background: #ffd23f; box-shadow: .12em .12em 0 #2a1d63; }
+.aurometro .logo i:nth-child(1) { height: 55%; } .aurometro .logo i:nth-child(2) { height: 100%; } .aurometro .logo i:nth-child(3) { height: 40%; } .aurometro .logo i:nth-child(4) { height: 75%; }
+.aurometro-caveira.grande { width: clamp(7rem, 24vh, 14rem); }
+.aurometro-pontos { margin: 0; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+.aurometro-pontos b { display: block; font-size: clamp(3rem, 13vw, 6.5rem); font-weight: 900; font-style: italic; line-height: .95; letter-spacing: -.03em; color: #ffd23f; font-variant-numeric: tabular-nums; text-shadow: .25rem .25rem 0 #2a1d63; }
+.aurometro-barra { display: flex; gap: .3rem; }
+.aurometro-barra i { width: clamp(1rem, 4vw, 1.6rem); height: .9rem; transform: skewX(-20deg); background: rgb(255 255 255 / .18); }
+.aurometro-barra i.on { background: #ffd23f; }
+.aurometro-veredito { margin: .3rem 0 0; font-size: clamp(1.1rem, 3vw, 1.5rem); font-weight: 900; }
+.aurometro-aviso { margin: 0; font-size: .9rem; color: #c9c2e8; }
+.aurometro-acoes { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; margin-top: .4rem; }
+.aurometro-acoes .btn:first-child { background: #ffd23f; color: #0c0b10; }
+.aurometro-faixa { margin: 0; font-size: .9rem; font-weight: 700; }
+.aurometro-faixa small { font-weight: 400; color: #c9c2e8; }
+/* Pisca-pisca psicodélico: --pisca (aurometro.js, RAMPA) é o tempo de uma piscada completa (ida e volta) e cai
+   até .56 s (1,8 por segundo, abaixo de 2; a WCAG 2.3.1 pede menos de 3). Enquanto o aviso está na tela, não pisca.
+   O giro de cores (hue-rotate) é contínuo, sem salto: não conta como piscada. */
+@media (prefers-reduced-motion: no-preference) {
+  .aurometro { animation: aura-fundo var(--pisca) steps(1) infinite, aura-arco-iris calc(var(--bpm) * 8) linear infinite; }
+  .aurometro-letreiro span { animation: aura-letreiro 6s linear infinite; }
+  .aurometro-letreiro.volta span { animation-direction: reverse; }
+  .aurometro-letreiro { animation: aura-letreiro-cor var(--pisca) steps(1) infinite; }
+  .aurometro-centro { animation: aura-tremor calc(var(--bpm) / 2) linear infinite; }
+  .aurometro h2 { animation: aura-ginga calc(var(--bpm) * 2) ease-in-out infinite; }
+  .aurometro-caveira.grande { animation: aura-pulso var(--bpm) cubic-bezier(.2, .8, .2, 1) infinite; }
+  .aurometro-caveira.canto { animation: aura-giro calc(var(--bpm) * 4) linear infinite, aura-balanco var(--bpm) ease-out infinite alternate, aura-caveira-cor var(--pisca) steps(1) infinite; }
+  .aurometro .c2, .aurometro .c4 { animation-direction: reverse, alternate, normal; }
+  .aurometro-pontos b { animation: aura-batida var(--bpm) cubic-bezier(.2, .8, .2, 1) infinite; }
+  .aurometro-barra i.on { animation: aura-pulso var(--bpm) ease-out infinite; }
+}
+@keyframes aura-fundo { 0% { background: #0c0b10; } 50% { background: #2a1d63; } }
+@keyframes aura-letreiro { to { translate: -50% 0; } }
+@keyframes aura-letreiro-cor { 0% { background: #ffd23f; color: #0c0b10; } 50% { background: #0c0b10; color: #ffd23f; } }
+@keyframes aura-pulso { 0% { scale: 1.18; } 100% { scale: 1; } }
+@keyframes aura-batida { 0% { scale: 1.12; } 100% { scale: 1; } }
+@keyframes aura-giro { to { rotate: 360deg; } }
+@keyframes aura-balanco { from { translate: 0 0; } to { translate: 0 -1.2rem; } }
+@keyframes aura-ginga { 0%, 100% { transform: skewX(-8deg) rotate(-2deg); } 50% { transform: skewX(8deg) rotate(2deg); } }
+@keyframes aura-tremor { 0% { translate: 0 0; } 10% { translate: -7px 4px; } 20% { translate: 6px -5px; } 30% { translate: -4px 2px; } 40%, 100% { translate: 0 0; } }
+@keyframes aura-caveira-cor { 0% { fill: #2a1d63; } 50% { fill: #0c0b10; } }
+@keyframes aura-arco-iris { to { filter: hue-rotate(360deg); } }
+.aurometro.avisando, .aurometro.avisando .aurometro-letreiro, .aurometro.avisando .aurometro-caveira.canto { animation-name: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .aurometro.avisando { animation: aura-arco-iris calc(var(--bpm) * 8) linear infinite; }
+  .aurometro.avisando .aurometro-letreiro span { animation: aura-letreiro 6s linear infinite; }
+  .aurometro.avisando .aurometro-caveira.canto { animation: aura-giro calc(var(--bpm) * 4) linear infinite, aura-balanco var(--bpm) ease-out infinite alternate; }
+}
+.aurometro-alerta { position: absolute; z-index: 2; inset: 50% 1rem auto; translate: 0 -50%; max-width: 34rem; margin: 0 auto; padding: 1.2rem 1.4rem; border-radius: 1rem; background: #0c0b10; color: #ffd23f; font-size: clamp(1.1rem, 3.4vw, 1.5rem); font-weight: 900; box-shadow: .4rem .4rem 0 #ffd23f; }

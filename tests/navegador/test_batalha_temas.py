@@ -98,5 +98,5 @@ def test_56_temas_cabem_na_moldura(nova_pagina, site_url, largura, altura, modo)
     player.press('Home')
     player.press('ArrowRight')
     expect(contador).to_have_text(f'2/{total}')
-    pagina.add_style_tag(content='.st-slot.ativo .sb-valor { margin-left: 120vw; }')
+    pagina.add_style_tag(content='.st-slot.ativo .sb-r-valor { margin-left: 120vw; }')
     assert pagina.evaluate(MEDIR)['problemas']

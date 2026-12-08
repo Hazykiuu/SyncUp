@@ -20,7 +20,7 @@
     else if (r.top < topo - 1) problemas.push(`sob o contador: ${nome(el)}`);
   }
   if (conteudo.scrollHeight > conteudo.clientHeight + 1) problemas.push(`transborda ${conteudo.scrollHeight - conteudo.clientHeight}px`);
-  for (const el of conteudo.querySelectorAll('em, .sb-valor, .sb-med, .sb-bloco span, .st-mega')) {
+  for (const el of conteudo.querySelectorAll('em, .sb-r-valor, .sb-med, .sb-bloco span, .st-mega')) {
     if (el.clientWidth && el.scrollWidth > el.clientWidth + 1) problemas.push(`número cortado: ${nome(el)}`);
   }
   return { tipo, problemas };

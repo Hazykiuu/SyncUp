@@ -1,10 +1,10 @@
 // Stories da Batalha, desenhados a partir do JSON de montarBatalha (batalha.js), na moldura dos stories.
 // Ordem: abertura, uma rodada por story, dupla mais afinada, quadro de medalhas e o pódio por último (regra do Carlos).
 // Selos e títulos na tipografia do Kicker; pódio sem mola nem quique (trava anti-slop do plano).
-import { html } from 'preact-htm';
+import { html, useRef } from 'preact-htm';
 import { TEMA } from '../batalha-temas.js';
 import { acesas, fmtNum, NOTA_APROX, piso } from './logica.js';
-import { Barras3D, Contador, Entra, Kicker, LOGO, Slide } from './slides.js';
+import { Barras3D, Contador, Entra, Kicker, LOGO, Slide, useCaber } from './slides.js';
 
 const rgb = (hex) => [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));
 const inicial = (nome) => ([...nome.trim()][0] || '?').toUpperCase();
@@ -48,7 +48,7 @@ const GLIFOS = {
     ${[13, 9.5].map((r) => html`<circle cx="20" cy="20" r=${r} class="sb-sulco" />`)}${arco(piso(v, f, 0.04))}<circle cx="20" cy="20" r="3.4" class="sb-selo-disco" /></svg>`,
   anel: (f, v) => html`<svg viewBox="0 0 40 40" class="sb-glifo">${arco(piso(v, f, 0.04), 'grosso')}</svg>`,
   horas24: (f, v) => html`<svg viewBox="0 0 40 40" class="sb-glifo">${HORAS.map((h) => traco(h, h < acesas(v, f, 24) ? 'sb-hora acesa' : 'sb-hora'))}</svg>`,
-  lua: (f, v, k, t) => html`<svg viewBox="0 0 40 40" class="sb-glifo"><defs><clipPath id=${`sb-lua-${t.chave}-${k}`}><rect x="2" y="2" width=${(36 * piso(v, f, 0.06)).toFixed(1)} height="36" class="sb-lua-luz" /></clipPath></defs>
+  lua: (f, v, k, t) => html`<svg viewBox="0 0 40 40" class="sb-glifo"><defs><clipPath id=${`sb-lua-${t.chave}-${k}`}><rect x="4" y="2" width=${(32 * piso(v, f, 0.06)).toFixed(1)} height="36" class="sb-lua-luz" /></clipPath></defs>
     <circle cx="20" cy="20" r="16" class="sb-lua" /><circle cx="20" cy="20" r="16" class="sb-lua acesa" clip-path=${`url(#sb-lua-${t.chave}-${k})`} /></svg>`,
   // Relógio: as horas do tema marcadas no mostrador e, dentro, o anel da fatia de cada um.
   janela: (f, v, k, t) => html`<svg viewBox="0 0 40 40" class="sb-glifo">${HORAS.map((h) => traco(h, h >= t.janela[0] && h < t.janela[1] ? 'sb-hora na-janela' : 'sb-hora'))}
@@ -63,7 +63,8 @@ const GLIFOS = {
 };
 // Lineares: uma linha por pessoa. (f, v, maior)
 const LINHAS = {
-  pista: (f, v) => html`<span class="sb-pista">${v > 0 && html`<i class="sb-corredor" style=${{ '--f': f }}></i>`}</span>`,
+  // V2.0: a pista vira uma pílula 3D na cor da pessoa, sobre um trilho apagado.
+  pista: (f, v) => html`<span class="sb-pilula">${v > 0 && html`<i style=${{ '--f': f }}></i>`}</span>`,
   pontos: (f, v) => html`<span class="sb-pontos">${Array.from({ length: 20 }, (_, n) => html`<i class=${n < acesas(v, f, 20) ? 'aceso' : ''} style=${{ '--n': n }}></i>`)}</span>`,
   corrente: (f, v) => html`<span class="sb-corrente">${Array.from({ length: 14 }, (_, n) => html`<i class=${n < acesas(v, f, 14) ? 'aceso' : ''} style=${{ '--n': n }}></i>`)}</span>`,
   tally: (f, v, maior) => {
@@ -85,6 +86,8 @@ function Rodada({ b, r, i }) {
   const fracao = (v) => Math.min(1, v / escala);
   const pessoa = (k) => b.lutadores[k];
   const d = tema.desenho;
+  const medida = useRef(null);
+  useCaber(medida, [r]); // 6 pessoas de nome longo: tudo encolhe junto (--e) em vez de vazar
   let corpo;
   if (GLIFOS[d]) {
     corpo = html`<ol class=${`sb-grade sb-${r.chave} sb-d-${d}`}>${ordem.map((k, n) => html`
@@ -100,13 +103,17 @@ function Rodada({ b, r, i }) {
         <span class="sb-pos">${r.posicoes[k]}º</span><span class="sb-nome">${pessoa(k).nome}</span>
         ${LINHAS[d](fracao(r.valores[k]), r.valores[k], maior)}<em>${fmtNum(r.valores[k], r.casas)}</em></li>`)}</ol>`;
   }
-  return html`<${Slide} tipo=${`rodada-${r.chave}`} classe=${`sb sb-r-${r.chave}`} i=${i} cor=${rgb(pessoa(venc[0]).cor)}>
-    <${Entra} i=${0} classe="sb-cabeca"><span class="st-kicker">${r.titulo}</span>${r.destaque && html`<span class="sb-selo">${SELOS[r.destaque]}</span>`}<//>
-    <${Entra} i=${1} tag="h3" classe="st-titulo menor sb-vence">${venc.map((k) => pessoa(k).nome).join(' e ')}<//>
-    <${Entra} i=${2} tag="p" classe="sb-valor"><b>${fmtNum(r.valores[venc[0]], r.casas)}</b> ${r.unidade}<//>
+  // V2.0: preto de respiro, tema pequeno, vencedor gigante na cor dele, número grande, carimbo e rodapé com fio.
+  return html`<${Slide} tipo=${`rodada-${r.chave}`} classe=${`sb st-mundo sb-rodada sb-r-${r.chave}`} i=${i}>
+    <span ref=${medida} hidden></span>
+    <div class="sb-r-topo"><span class="mn-kicker">${r.titulo}</span>${r.destaque && html`<span class="sb-carimbo">${SELOS[r.destaque]}</span>`}</div>
+    <h3 class="sb-r-vence" data-n=${venc.length}>${venc.map((k, n) => html`${n > 0 && html`<span class="sb-r-e"> e </span>`}<span style=${{ color: pessoa(k).cor }}>${pessoa(k).nome}</span>`)}</h3>
+    <p class="sb-r-valor"><b>${fmtNum(r.valores[venc[0]], r.casas)}</b> <span>${r.unidade}</span></p>
     ${corpo}
-    <${Entra} i=${6} tag="p" classe="st-nota">${tema.frase}${b.aproximado && tema.aprox ? ` ${NOTA_APROX}` : ''}<//>
-    ${r.alerta && html`<${Entra} i=${7} tag="p" classe="sb-rodape"><span class="sb-selo">Dedinho nervoso</span> ${r.alerta.nome} pulou ${fmtNum(r.alerta.valor, 1)}%<//>`}
+    <div class="mn-fio sb-r-pe">
+      <p>${tema.frase}${b.aproximado && tema.aprox ? ` ${NOTA_APROX}` : ''}</p>
+      ${r.alerta && html`<p><span class="sb-carimbo mini">Dedinho nervoso</span> ${r.alerta.nome} pulou ${fmtNum(r.alerta.valor, 1)}%</p>`}
+    </div>
   <//>`;
 }
 

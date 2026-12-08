@@ -305,13 +305,9 @@
 /* 7. Batalha (stories/batalha.js): cada lutador tem a sua cor (--lut); texto sobre a cor é preto.
    Selos na tipografia do Kicker, sem brilho; pódio sobe com desaceleração firme, sem mola nem quique. */
 .sb-cabeca { display: flex; align-items: center; gap: 2cqw; min-width: 0; }
-.sb-selo { flex: none; padding: .5cqw 2cqw; border: 1px solid rgba(255, 255, 255, .4); border-radius: 99px; font-size: 2.5cqw; font-weight: 800;
-  letter-spacing: .14em; text-transform: uppercase; color: #fff; white-space: nowrap; }
 .sb-vence { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
-.sb-valor { color: rgba(255, 255, 255, .8) !important; } .sb-valor b { font-size: 9cqw; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; }
 .sb-pos { color: rgba(255, 255, 255, .7); font-weight: 800; font-variant-numeric: tabular-nums; }
 .sb-nome { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.sb-rodape { font-size: 3.1cqw; color: rgba(255, 255, 255, .78) !important; } .sb-rodape .sb-selo { margin-right: 1.4cqw; }
 .sb-avatar { display: grid; place-items: center; flex: none; width: 14cqw; aspect-ratio: 1; border-radius: 50%; background: var(--lut); color: #000;
   font-size: 6cqw; font-weight: 900; box-shadow: 0 2cqw 6cqw rgba(0, 0, 0, .35); }
 .sb-avatar.mini { width: 8cqw; font-size: 3.6cqw; box-shadow: none; }
@@ -348,11 +344,6 @@
 .sb-linhas em, .sb-grade em, .sb-estante em { font-style: normal; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, .85); }
 .sb-linhas em { text-align: right; padding-left: 1cqw; }
 .sb-linhas .lider .sb-nome, .sb-linhas .lider em, .sb-grade .lider .sb-nome, .sb-grade .lider em, .sb-estante .lider em { color: #fff; font-weight: 800; }
-.sb-pista { position: relative; height: 5cqw; overflow: hidden; }
-.sb-pista::before { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 2px; background: repeating-linear-gradient(#fff 0 .8cqw, transparent .8cqw 1.6cqw); opacity: .6; }
-.sb-corredor { position: absolute; inset: 0 auto 0 0; width: calc(var(--f) * (100% - 3.2cqw) + 3.2cqw);
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--lut) 60%, transparent)) left center / 100% 2px no-repeat; }
-.sb-corredor::after { content: ''; position: absolute; right: 0; top: 50%; width: 3.2cqw; aspect-ratio: 1; border-radius: 50%; background: var(--lut); transform: translateY(-50%); }
 .sb-pontos, .sb-corrente, .sb-casas, .sb-tally { display: flex; align-items: center; min-width: 0; }
 /* Os pontos encolhem no espaço que sobra: com números longos não invadem a coluna do valor. */
 .sb-pontos { gap: .5cqw; overflow: hidden; } .sb-pontos i { flex: 1 1 0; min-width: 0; max-width: 1.9cqw; aspect-ratio: 1; border-radius: 50%; background: rgba(255, 255, 255, .14); }
@@ -387,13 +378,10 @@
   background: linear-gradient(180deg, var(--lut), color-mix(in srgb, var(--lut) 55%, #000)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5); }
 @keyframes sb-traco { from { stroke-dashoffset: var(--f); } }
 @keyframes sb-pop { from { opacity: 0; transform: scale(.6); } }
-@keyframes sb-corre { from { transform: translateX(-100%); } }
 @keyframes sb-acende { from { opacity: .2; } }
 @media (prefers-reduced-motion: no-preference) {
   .st-slot.ativo .sb-arco { animation: sb-traco .9s var(--sai) both; animation-delay: calc(400ms + var(--i, 0) * var(--passo)); }
   .st-slot.ativo .lider .sb-arco { animation-duration: 1.05s; }
-  .st-slot.ativo .sb-corredor { animation: sb-corre .9s var(--sai) both; animation-delay: calc(400ms + var(--i, 0) * var(--passo)); }
-  .st-slot.ativo .lider .sb-corredor { animation-duration: 1.05s; }
   .st-slot.ativo .sb-pontos .aceso, .st-slot.ativo .sb-corrente .aceso, .st-slot.ativo .sb-casas .pulou, .st-slot.ativo .sb-tally i {
     animation: sb-pop .3s var(--sai) both; animation-delay: calc(400ms + var(--i, 0) * var(--passo) + var(--n, 0) * 25ms); }
   .st-slot.ativo .sb-dia.acesa { animation: sb-acende .3s var(--sai) both; animation-delay: calc(400ms + var(--i, 0) * var(--passo) + var(--n, 0) * 12ms); }
@@ -402,7 +390,7 @@
   .st-slot.ativo .lider .sb-lombada { animation-duration: .95s; }
 }
 @media (prefers-reduced-motion: reduce) { .st-slot.ativo .sb-podio .sb-bloco, .st-slot.ativo .sb-podio li > * { animation: none; } }
-@media (forced-colors: active) { .sb-pontos i, .sb-corrente i, .sb-casas i, .sb-tally b, .sb-lombada, .sb-corredor::after, .sb-arco, .sb-hora, .sb-lua, .sb-dia { forced-color-adjust: none; } }
+@media (forced-colors: active) { .sb-pontos i, .sb-corrente i, .sb-casas i, .sb-tally b, .sb-lombada, .sb-arco, .sb-hora, .sb-lua, .sb-dia { forced-color-adjust: none; } }
 /* Alto contraste: progresso dos stories e colunas com as cores do sistema (sem forced-color-adjust: none). */
 @media (forced-colors: active) {
   .st-seg { border: 1px solid CanvasText; }
@@ -452,7 +440,7 @@
   --rosa-claro: color-mix(in srgb, var(--rosa) 45%, #fff); --rosa-papel: color-mix(in srgb, var(--rosa) 30%, #fff);
   --rosa-noite: color-mix(in srgb, var(--rosa) 12%, #000);
 }
-.sb-selo, .sb-titulo { letter-spacing: .06em; }
+.sb-titulo { letter-spacing: .06em; }
 /* Os controles (.vidro-ctrl) flutuam sobre o story e ficam com o blur do começo do arquivo. */
 .vidro-ctrl { border: 1px solid rgb(255 255 255 / .16); }
 /* Bloco do pódio: a cor do lutador, chapada. */
@@ -1012,3 +1000,41 @@
 .st-mundo.sm.s-poster .mn-poster-nomes .dueto-x { color: rgb(255 255 255 / .55); }
 .st-mundo.sm.s-poster .mn-poster-faixas li { grid-template-columns: auto minmax(0, 1fr); }
 .mn-poster-vazio { margin: 0; font-size: calc(3.5cqw * var(--e, 1)); color: rgb(255 255 255 / .8); }
+
+/* Batalha no mundo novo (passo 2): rodadas no preto, vencedor gigante na cor dele, carimbo e pílulas 3D. */
+.st-mundo.sb-rodada .st-conteudo { display: flex; flex-direction: column; gap: calc(3cqw * var(--e, 1)); padding: 22cqw 6cqw 0; }
+/* a folga de baixo é um item, não padding: o scrollHeight não conta o padding de baixo e o useCaber não veria o rodapé vazando */
+.st-mundo.sb-rodada .st-conteudo::after { content: ''; flex: none; height: 6cqw; }
+.sb-r-topo { display: flex; align-items: center; justify-content: space-between; gap: 3cqw; min-width: 0; padding-top: 2cqw; } /* o carimbo inclinado não sobe para o contador */
+.sb-carimbo { flex: none; padding: .7cqw 2.2cqw; border: .55cqw solid currentColor; border-radius: 1cqw; color: var(--rosa-claro, #faafc9);
+  font-size: 3cqw; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; line-height: 1.1; transform: rotate(-5deg); }
+.sb-carimbo.mini { display: inline-block; margin-right: 1.4cqw; padding: .3cqw 1.4cqw; border-width: .4cqw; font-size: max(10px, 2.5cqw); transform: rotate(-3deg); }
+.st-mundo .sb-r-vence { margin: 1cqw 0 0; font-size: calc(16cqw * var(--e, 1)); line-height: .86; font-weight: 900; letter-spacing: -.045em; overflow-wrap: break-word; text-wrap: balance; } /* só quebra palavra que não cabe */
+.st-mundo .sb-r-vence[data-n="2"] { font-size: calc(11cqw * var(--e, 1)); } .st-mundo .sb-r-vence:not([data-n="1"], [data-n="2"]) { font-size: calc(8.4cqw * var(--e, 1)); }
+.sb-r-e { color: rgb(255 255 255 / .5); }
+.st-mundo .sb-r-valor { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 2.4cqw; }
+.sb-r-valor b { font-size: calc(20cqw * var(--e, 1)); line-height: .84; font-weight: 900; letter-spacing: -.045em; font-variant-numeric: tabular-nums; color: #fff; }
+.sb-r-valor span { font-size: 4.4cqw; font-weight: 800; color: rgb(255 255 255 / .72); }
+.st-mundo .sb-r-pe { margin-top: auto; display: grid; gap: 1.6cqw; font-size: max(13px, 3.4cqw); line-height: 1.35; }
+.st-mundo .sb-r-pe p { margin: 0; color: rgb(255 255 255 / .76); }
+/* Desenhos recoloridos: nomes na cor da pessoa, trilhos apagados no preto. */
+.sb-rodada :is(.sb-linhas, .sb-grade, .sb-estante) { margin-block: auto; } /* o desenho fica no meio do espaço livre */
+.sb-rodada :is(.sb-linhas, .sb-grade, .sb-estante) .sb-nome { color: var(--lut); font-weight: 800; }
+.sb-rodada .sb-linhas { gap: calc(3cqw * var(--e, 1)); }
+.sb-rodada .sb-linhas li { grid-template-columns: 6cqw 18cqw minmax(0, 1fr) auto; min-height: calc(9cqw * var(--e, 1)); }
+.sb-rodada .sb-glifo { width: min(calc(23cqw * var(--e, 1)), 100%); }
+.sb-rodada .sb-estante { height: calc(62cqw * var(--e, 1)); } .sb-rodada .sb-lombada { height: calc(var(--f) * 48cqw * var(--e, 1)); }
+.sb-rodada .sb-linhas .lider em, .sb-rodada .sb-grade .lider em { color: #fff; }
+.sb-pilula { position: relative; height: 5cqw; border-radius: 99px; background: rgb(255 255 255 / .08); }
+.sb-pilula i { position: absolute; inset: 0 auto 0 0; width: calc(var(--f) * (100% - 5cqw) + 5cqw); border-radius: 99px; background: var(--lut);
+  box-shadow: inset 0 -1.1cqw 0 rgb(0 0 0 / .34), inset 0 1px 0 rgb(255 255 255 / .32); transform-origin: left; }
+.st-slot.ativo .sb-rodada .st-conteudo > * { animation: mn-entra-curto .5s var(--sai) both; }
+.st-slot.ativo .sb-rodada .st-conteudo > :nth-child(2) { animation-delay: 80ms; }
+.st-slot.ativo .sb-rodada .st-conteudo > :nth-child(3) { animation-delay: 150ms; }
+.st-slot.ativo .sb-rodada .st-conteudo > :nth-child(n+4) { animation-delay: 300ms; }
+@media (prefers-reduced-motion: no-preference) {
+  .st-slot.ativo .sb-pilula i { animation: mn-cresce .8s var(--sai) both; animation-delay: calc(400ms + var(--i, 0) * var(--passo, 60ms)); }
+}
+@media (prefers-reduced-motion: reduce) { .st-slot.ativo .sb-rodada .st-conteudo > * { animation: none; } }
+@media (forced-colors: active) { .sb-pilula i { forced-color-adjust: none; } }
+.sb-rodada .sb-grade { grid-template-columns: repeat(auto-fit, minmax(19cqw, 1fr)); gap: calc(5cqw * var(--e, 1)) 2cqw; } /* 4 pessoas numa linha só */

@@ -4,7 +4,7 @@
 import { html } from 'preact-htm';
 import { TEMA } from '../batalha-temas.js';
 import { acesas, fmtNum, NOTA_APROX, piso } from './logica.js';
-import { Contador, Entra, Kicker, Slide } from './slides.js';
+import { Barras3D, Contador, Entra, Kicker, LOGO, Slide } from './slides.js';
 
 const rgb = (hex) => [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));
 const inicial = (nome) => ([...nome.trim()][0] || '?').toUpperCase();
@@ -19,12 +19,14 @@ const ordemMedalhas = (b) => b.lutadores.map((_, i) => i).sort((i, j) => {
   return y.ouro - x.ouro || y.prata - x.prata || y.bronze - x.bronze || i - j;
 });
 
+// V2.0: abertura no preto, com a logo em 3D e o elenco, cada nome na cor da sua pessoa (mesmo desenho da do Match).
 function Abertura({ b, i }) {
-  return html`<${Slide} tipo="abertura" classe="sb" i=${i} cor=${rgb(b.lutadores[0].cor)}>
-    <${Kicker}>SyncUp · Batalha<//>
-    <${Entra} i=${1} tag="h2" classe="st-titulo">${b.lutadores.length} na arena<//>
-    <${Entra} i=${2} classe="sb-elenco">${b.lutadores.map((l) => html`<span><${Avatar} l=${l} /><b>${l.nome}</b></span>`)}<//>
-    <${Entra} i=${3} tag="p">${b.rodadas.length} rodadas. Quem vence leva ouro; o pódio sai no fim.<//>
+  return html`<${Slide} tipo="abertura" classe="sb st-mundo" i=${i}>
+    <span class="mn-kicker">SyncUp · Batalha</span>
+    <h2 class="mn-titulo-xl mn-match-titulo">${b.lutadores.length} na arena</h2>
+    <div class="mn-match-palco"><${Barras3D} alturas=${LOGO.map(([h]) => h)} /></div>
+    <ul class="mn-elenco" data-n=${b.lutadores.length}>${b.lutadores.map((l, k) => html`<li style=${{ '--k': k, color: l.cor }}>${l.nome}</li>`)}</ul>
+    <p class="mn-fio">${b.rodadas.length} rodadas. Quem vence leva ouro; o pódio sai no fim.</p>
   <//>`;
 }
 

@@ -1017,8 +1017,8 @@
 .sb-rodada .sb-grade { grid-template-columns: repeat(auto-fit, minmax(19cqw, 1fr)); gap: calc(5cqw * var(--e, 1)) 2cqw; } /* 4 pessoas numa linha só */
 
 /* Batalha no mundo novo (passo 3): dupla afinada no ameixa e quadro de medalhas em encarte. */
-.st-mundo.sb:is(.s-afinada, .s-medalhas) .st-conteudo { display: flex; flex-direction: column; gap: calc(3.4cqw * var(--e, 1)); padding: 22cqw 6cqw 0; }
-.st-mundo.sb:is(.s-afinada, .s-medalhas) .st-conteudo::after { content: ''; flex: none; height: 6cqw; } /* folga como item: o useCaber enxerga */
+.st-mundo.sb.s-afinada .st-conteudo { display: flex; flex-direction: column; gap: calc(3.4cqw * var(--e, 1)); padding: 22cqw 6cqw 0; }
+.st-mundo.sb.s-afinada .st-conteudo::after { content: ''; flex: none; height: 6cqw; } /* folga como item: o useCaber enxerga */
 .st-mundo .sb-af-nomes { margin: 0; font-size: calc(10cqw * var(--e, 1)); line-height: .92; font-weight: 900; letter-spacing: -.035em; overflow-wrap: break-word; text-wrap: balance; }
 .st-mundo .sb-q-titulo { margin: 0; font-size: calc(13cqw * var(--e, 1)); line-height: .88; font-weight: 900; letter-spacing: -.045em; color: #fff; text-wrap: balance; }
 .sb-encarte { list-style: none; margin: auto 0; padding: 0; display: grid; border-top: 1px solid rgb(255 255 255 / .2); }
@@ -1030,12 +1030,12 @@
 .sb-bolinhas i, .sb-leg { display: inline-block; flex: none; width: calc(3.4cqw * var(--e, 1)); aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 -.5cqw 0 rgb(0 0 0 / .28), inset 0 1px 0 rgb(255 255 255 / .4); }
 .sb-leg { width: 2.6cqw; margin: 0 .8cqw 0 2cqw; vertical-align: -.2cqw; } .sb-leg:first-child { margin-left: 0; }
 :is(.sb-bolinhas i, .sb-leg).ouro { background: var(--ouro); } :is(.sb-bolinhas i, .sb-leg).prata { background: var(--prata); } :is(.sb-bolinhas i, .sb-leg).bronze { background: var(--bronze); }
-.st-slot.ativo .sb:is(.s-afinada, .s-medalhas) .st-conteudo > * { animation: mn-entra-curto .5s var(--sai) both; }
-.st-slot.ativo .sb:is(.s-afinada, .s-medalhas) .st-conteudo > :nth-child(3) { animation-delay: 90ms; }
-.st-slot.ativo .sb:is(.s-afinada, .s-medalhas) .st-conteudo > :nth-child(4) { animation-delay: 160ms; }
-.st-slot.ativo .sb:is(.s-afinada, .s-medalhas) .st-conteudo > :nth-child(n+5) { animation-delay: 260ms; }
-.st-slot.ativo .sb-encarte li { animation: mn-entra-curto .44s var(--sai) both; animation-delay: calc(240ms + var(--k) * 80ms); }
-@media (prefers-reduced-motion: reduce) { .st-slot.ativo .sb:is(.s-afinada, .s-medalhas) .st-conteudo > *, .st-slot.ativo .sb-encarte li { animation: none; } }
+.st-slot.ativo .sb.s-afinada .st-conteudo > * { animation: mn-entra-curto .5s var(--sai) both; }
+.st-slot.ativo .sb.s-afinada .st-conteudo > :nth-child(3) { animation-delay: 90ms; }
+.st-slot.ativo .sb.s-afinada .st-conteudo > :nth-child(4) { animation-delay: 160ms; }
+.st-slot.ativo .sb.s-afinada .st-conteudo > :nth-child(n+5) { animation-delay: 260ms; }
+.st-slot.ativo .mn-revelado .sb-encarte li { animation: mn-entra-curto .44s var(--sai) both; animation-delay: calc(240ms + var(--k) * 80ms); }
+@media (prefers-reduced-motion: reduce) { .st-slot.ativo .sb.s-afinada .st-conteudo > *, .st-slot.ativo .mn-revelado .sb-encarte li { animation: none; } }
 @media (forced-colors: active) { .sb-bolinhas i, .sb-leg { forced-color-adjust: none; } }
 .st-mundo.sb.s-afinada .mn-sintonia-logo { margin-top: auto; } /* o bloco fica no meio, o rodapé embaixo */
 
@@ -1063,3 +1063,8 @@
 .mn-revela .mn-match-bloco { top: 55cqw; bottom: 5cqw; display: flex; flex-direction: column; justify-content: space-between; gap: calc(2.4cqw * var(--e, 1)); overflow: hidden; }
 .mn-match-bloco .mn-poster-pct { font-size: calc(24cqw * var(--e, 1)); }
 .mn-match-bloco .mn-poster-pct[data-digitos="3"] { font-size: calc(20cqw * var(--e, 1)); }
+
+/* Quadro de medalhas da Batalha em dois tempos (Revelacao, campo ardósia): o quadro sob as barras assentadas, encolhendo junto (--e). */
+.mn-revela .sb-q-bloco { top: 55cqw; bottom: 5cqw; display: flex; flex-direction: column; gap: calc(3cqw * var(--e, 1)); overflow: hidden; }
+.sb-q-bloco .sb-q-titulo { font-size: calc(10cqw * var(--e, 1)); }
+.sb-q-bloco .sb-encarte { margin: 0; }

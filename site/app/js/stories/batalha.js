@@ -4,7 +4,7 @@
 import { html, useRef } from 'preact-htm';
 import { TEMA } from '../batalha-temas.js';
 import { acesas, fmtNum, NOTA_APROX, piso } from './logica.js';
-import { Barras3D, Contador, Entra, LOGO, Slide, Suspense, useCaber } from './slides.js';
+import { Barras3D, Contador, Entra, LOGO, Revelacao, Slide, useCaber, useCaberCaixa } from './slides.js';
 
 const SELOS = { 'por-um-triz': 'Por um triz', massacre: 'Massacre' };
 const MEDALHAS = [['ouro', 'ouro', 'ouros'], ['prata', 'prata', 'pratas'], ['bronze', 'bronze', 'bronzes']];
@@ -134,25 +134,24 @@ function Afinada({ b, ativo, i }) {
 // V2.0: encarte numerado (01, 02…) com fios de 1 px; cada medalha é uma bolinha na cor do metal.
 const Bolinhas = ({ m }) => html`<span class="sb-bolinhas"><span class="sr-only">${textoMedalhas(m)}</span>
   ${MEDALHAS.flatMap(([t]) => Array.from({ length: m[t] }, () => html`<i class=${t} aria-hidden="true"></i>`))}</span>`;
-function Quadro({ b, i }) {
-  const medida = useRef(null);
-  useCaber(medida, [b]);
-  return html`<${Slide} tipo="medalhas" classe="sb st-mundo st-cabe" i=${i}>
-    <span ref=${medida} hidden></span>
-    <span class="mn-kicker">Quadro de medalhas</span>
-    <h3 class="sb-q-titulo">${b.detalhe ? 'Decidido no detalhe' : 'Contagem final'}</h3>
-    <ol class="sb-encarte">${ordemMedalhas(b).map((k, n) => {
-      const l = b.lutadores[k];
-      return html`<li style=${{ '--k': n }}><span class="sb-enc-num">${String(n + 1).padStart(2, '0')}</span>
-        <b style=${{ color: l.cor }}>${l.nome}</b><${Bolinhas} m=${l.medalhas} /></li>`;
-    })}</ol>
-    <p class="mn-fio sb-r-pe"><span><i class="sb-leg ouro"></i>ouro <i class="sb-leg prata"></i>prata <i class="sb-leg bronze"></i>bronze</span></p>
-  <//>`;
+// V2.0: quadro de medalhas em dois tempos: "Quem levou a Batalha?" no preto e, na revelação, sobe o campo ardósia
+// (o violeta fica para o pódio logo depois) com o encarte 01… e uma bolinha por medalha. (Substitui o suspense separado.)
+function Quadro({ b, ativo, i }) {
+  const bloco = useRef(null);
+  useCaberCaixa(bloco, [b]);
+  return html`<${Revelacao} tipo="medalhas" classe="sb" faixa="baixa" i=${i} ativo=${ativo}
+    deps=${[]} pergunta="Quem levou a Batalha?"
+    revela=${() => html`<div ref=${bloco} class="sb-q-bloco">
+      <span class="mn-kicker">Quadro de medalhas</span>
+      <h3 class="sb-q-titulo">${b.detalhe ? 'Decidido no detalhe' : 'Contagem final'}</h3>
+      <ol class="sb-encarte">${ordemMedalhas(b).map((k, n) => {
+        const l = b.lutadores[k];
+        return html`<li style=${{ '--k': n }}><span class="sb-enc-num">${String(n + 1).padStart(2, '0')}</span>
+          <b style=${{ color: l.cor }}>${l.nome}</b><${Bolinhas} m=${l.medalhas} /></li>`;
+      })}</ol>
+      <p class="mn-fio sb-r-pe"><span><i class="sb-leg ouro"></i>ouro <i class="sb-leg prata"></i>prata <i class="sb-leg bronze"></i>bronze</span></p>
+    </div>`} />`;
 }
-
-// V2.0: suspense antes do quadro (que já entrega o placar), barras em pódio: nada de uma alta entre três baixas.
-const SuspensePodio = ({ i }) => html`<${Suspense} tipo="suspense_podio" classe="sb"
-  pergunta="Quem levou a Batalha?" alturas=${[72, 100, 56, 34]} deps=${[]} i=${i} />`;
 
 // Último story: o pódio no visual "Capa do disco" (violeta + dourado): degraus em pílula 3D na cor de cada um (2º, 1º, 3º),
 // o campeão gigante, o título de classe no carimbo e o placar no encarte. Empates: "Empate no topo" ou "Empate geral".
@@ -197,7 +196,6 @@ export function slidesDaBatalha(b) {
     { tipo: 'abertura', render: (p) => html`<${Abertura} b=${b} ...${p} />` },
     ...b.rodadas.map((r) => ({ tipo: `rodada-${r.chave}`, titulo: r.titulo, render: (p) => html`<${Rodada} b=${b} r=${r} ...${p} />` })),
     { tipo: 'afinada', render: (p) => html`<${Afinada} b=${b} ...${p} />` },
-    { tipo: 'suspense_podio', titulo: 'Quem levou…', render: (p) => html`<${SuspensePodio} ...${p} />` },
     { tipo: 'medalhas', render: (p) => html`<${Quadro} b=${b} ...${p} />` },
     { tipo: 'podio', render: (p) => html`<${Podio} b=${b} ...${p} />` },
   ];

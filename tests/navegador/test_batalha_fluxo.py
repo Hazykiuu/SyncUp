@@ -130,7 +130,7 @@ def _ate_o_fim(pagina):
 
 def _confere_rodadas(pagina, vistos):
     rodadas = [t.removeprefix('rodada-') for t in vistos if t.startswith('rodada-')]
-    assert vistos[0] == 'abertura' and vistos[-4:] == ['afinada', 'suspense_podio', 'medalhas', 'podio'], vistos
+    assert vistos[0] == 'abertura' and vistos[-3:] == ['afinada', 'medalhas', 'podio'], vistos
     titulos = pagina.evaluate(
         "ks => import('/app/js/batalha-temas.js').then(m => ks.map(k => m.TEMA[k].titulo))", rodadas
     )

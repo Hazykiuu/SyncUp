@@ -2,7 +2,7 @@
 // Cor com significado fixo: verde = pessoa A, violeta = pessoa B, rosa = os dois juntos (sintonia).
 import { html, useEffect, useLayoutEffect, useRef, useState } from 'preact-htm';
 import { aprox, dataBr, faixaEmComum, fmtNum, fraseEmComum, frasePosicao, fraseRelogios, mesAno, NOTA_APROX, textoCents } from './logica.js';
-import { Contador, Entra, Slide, useCaber } from './slides.js';
+import { Capa, Contador, doSpotify, Entra, Slide, useCaber, useCapa } from './slides.js';
 
 const Nomes = ({ d }) => html`<span class="st-a">${d.a.nome}</span> + <span class="st-b">${d.b.nome}</span>`;
 const plural = (n, um, varios) => `${fmtNum(n)} ${n === 1 ? um : varios}`;
@@ -73,17 +73,35 @@ function Abertura({ d, ativo, i }) {
   <//>`;
 }
 
-// Barras lado a lado na mesma escala: dá para comparar entre artistas e entre pessoas.
-function EmComum({ d, i }) {
+// Barras-pílula 3D lado a lado na mesma escala, com capa nítida e fios de encarte.
+function EmComum({ d, ativo, i }) {
   const maximo = Math.max(1, ...d.em_comum.flatMap((c) => [c.plays_a, c.plays_b]));
+  const capaSpotify = d.em_comum.map((c) => useCapa(c, 'artista')?.url).find(doSpotify);
+  const medida = useRef(null);
+  useCaber(medida, [d, capaSpotify]);
   const linha = (nome, plays, lado, k) => html`<div class=${`mn-par ${lado}`}>
-    <i style=${{ '--valor': plays ? Math.max(plays / maximo, 0.04) : 0, '--i': k }}></i><span><small>${nome}</small> <em>${fmtNum(plays)}</em></span></div>`;
-  return html`<${Slide} tipo="em_comum" classe="st-duo st-mundo" i=${i}>
-    <${Entra} i=${1} tag="h3" classe="mn-titulo"><b>${fmtNum(d.total_comuns)}</b> ${d.total_comuns === 1 ? 'artista' : 'artistas'} em comum<//>
+    <span class="mn-trilho">${plays > 0 && html`<i style=${{ '--valor': (plays / maximo).toFixed(4), '--k': k }}></i>`}</span>
+    <span class="mn-par-meta"><small>${nome}</small> <em>${fmtNum(plays)}</em></span></div>`;
+  return html`<${Slide} tipo="em_comum" classe="st-duo st-mundo st-cabe" capa=${capaSpotify} i=${i}>
+    <span ref=${medida} hidden></span>
+    <h3 class="mn-comum-titulo">
+      <b><${Contador} valor=${d.total_comuns} ativo=${ativo} /></b>
+      <span>${d.total_comuns === 1 ? 'artista em comum' : 'artistas em comum'}</span>
+    </h3>
     <ol class="mn-comuns">${d.em_comum.map((c, k) => html`
-      <li class="entra" style=${{ '--i': k + 2 }}><b>${c.nome}</b>
-        ${linha(d.a.nome, c.plays_a, 'a', k + 2)}${linha(d.b.nome, c.plays_b, 'b', k + 2)}</li>`)}</ol>
-    <${Entra} i=${6} tag="p" classe="mn-nota">Plays de cada um, no período comparado.<//>
+      <li class="mn-comum-item" style=${{ '--k': k }}>
+        <div class="mn-comum-cabeca">
+          <${Capa} item=${c} tipo="artista" classe="mn-comum-capa" />
+          <div class="mn-comum-nome">
+            <span class="mn-faixa-num">0${k + 1}</span>
+            <b>${c.nome}</b>
+          </div>
+        </div>
+        <div class="mn-comum-barras">
+          ${linha(d.a.nome, c.plays_a, 'a', k)}${linha(d.b.nome, c.plays_b, 'b', k)}
+        </div>
+      </li>`)}</ol>
+    <p class="mn-nota mn-fade">Plays de cada um, no período comparado.</p>
   <//>`;
 }
 

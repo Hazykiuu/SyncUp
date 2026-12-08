@@ -1,8 +1,10 @@
 // Resultado da Dupla: os stories no topo (dados de `r.dupla`) e os detalhes em abas embaixo.
 // Nas abas, o HTML ainda vem pronto do núcleo (textos externos já escapados lá).
 import { html, useEffect, useMemo, useRef, useState } from 'preact-htm';
+import { criarBuscador } from './capas.js';
 import { chegar, chegarPouco } from './chegada.js';
 import { ligarCorrida } from './corrida.js';
+import { pedidosCapasDupla } from './dupla.js';
 import { GraficosDupla } from './graficos.js';
 import { avisoPoster, compartilhar, desenharPosterDupla } from './poster.js';
 import { ICONE, SomStories } from './som.js';
@@ -11,9 +13,12 @@ import { tiposDaDupla } from './stories/logica.js';
 import { Player } from './stories/player.js';
 import { Dock } from './stories/dock.js';
 import { Palco } from './stories/palco.js';
+import { capaLocal, CapasCtx, chaveCapa } from './stories/slides.js';
 
-// O som da Dupla só busca trechos: nada de capas nem fotos (não vai nada ao Spotify nem ao MusicBrainz).
-const NOTA_DUPLA = 'Para o som, o SyncUp envia à Apple (iTunes) os nomes das músicas e dos artistas em comum de vocês dois, além do seu endereço IP. Os históricos e os nomes de vocês não saem do aparelho. Trechos: iTunes.';
+// Capas e som da Dupla respeitam o checkbox "Capas e som"; o "Ver um exemplo" usa capas locais sem rede.
+const NOTA_DUPLA = 'Para as capas e o som, o SyncUp envia códigos das músicas para o Spotify, nomes dos artistas dos stories para o MusicBrainz e para a Apple (iTunes) e nomes das músicas para a Apple, além do seu endereço IP. Os históricos e os nomes de vocês não saem do aparelho. Capas e fotos: Spotify · Trechos: iTunes.';
+const LASTFM = 'lastfm:';
+let buscador = null;
 
 // `liga(el)` roda depois de montar e devolve a limpeza (a corrida para ao sair da aba ou trocar de resultado).
 function Html({ conteudo, classe = '', liga }) {
@@ -102,8 +107,32 @@ function Acoes({ d, csv, aoRepetir, alvo }) {
 
 const ABAS = ['Rankings', 'Gráficos', 'Detalhes técnicos'];
 
-export function Resultado({ r }) {
+export function Resultado({ r, exemplo = false }) {
   const [aba, setAba] = useState(0);
+  const [estadoCapas, setEstadoCapas] = useState(null);
+  const capas = estadoCapas?.r === r ? estadoCapas.mapa : null;
+  const atual = useRef(r);
+  atual.current = r;
+  const ligarCapas = (d, ehExemplo) => {
+    if (estadoCapas?.r === r) return;
+    if (ehExemplo) {
+      setEstadoCapas({ r, mapa: new Map(pedidosCapasDupla(d).map(({ item, tipo }) => [chaveCapa(item, tipo), { url: capaLocal(item) }])) });
+      return;
+    }
+    const meu = r;
+    buscador ??= criarBuscador();
+    setEstadoCapas({ r: meu, mapa: new Map() });
+    for (const { item, tipo } of pedidosCapasDupla(d)) {
+      (async () => {
+        const daFaixa = (uri) => (uri.startsWith(LASTFM) ? { url: d.capasLastfm?.get(uri.slice(LASTFM.length)) } : buscador.faixa(uri));
+        let capa = await (tipo === 'faixa' ? daFaixa(item.uri) : buscador.artista(item.nome));
+        if (tipo === 'artista' && !capa && item.uri) capa = await daFaixa(item.uri);
+        if (capa && meu === atual.current) {
+          setEstadoCapas((s) => ({ r: meu, mapa: new Map(s?.r === meu ? s.mapa : undefined).set(chaveCapa(item, tipo), capa) }));
+        }
+      })();
+    }
+  };
   const botoes = useRef([]);
   // A barra não mostra rolagem: a aba escolhida vem para a vista sozinha (sem mexer na página).
   const primeira = useRef(true);
@@ -155,9 +184,11 @@ export function Resultado({ r }) {
       <h2 id="titulo-resultado" class="sr-only">Resultado de ${a} e ${b}</h2>
       <p class="periodo">${r.periodo}</p>
       <${Palco} alvo=${stories} slides=${slides} comSom=${!!r.dupla.trilha} lado=${html`
-        ${r.dupla.trilha && html`<${SomStories} key=${r} trilha=${r.dupla.trilha} alvo=${stories} nota=${NOTA_DUPLA} />`}
+        ${r.dupla.trilha && html`<${SomStories} key=${r} trilha=${r.dupla.trilha} alvo=${stories} aoLigar=${() => ligarCapas(r.dupla, exemplo)} nota=${NOTA_DUPLA} />`}
         <${Acoes} d=${r.dupla} csv=${r.csv} alvo=${stories} aoRepetir=${() => stories.current?.querySelector('.st-player')?.dispatchEvent(new Event('st-replay'))} />`}>
-        <${Player} key=${r} slides=${slides} rotulo=${`Dupla de ${a} e ${b}`} />
+        <${CapasCtx.Provider} value=${capas}>
+          <${Player} key=${r} slides=${slides} rotulo=${`Dupla de ${a} e ${b}`} />
+        <//>
       <//>
       <div ref=${lista} class="sub-abas" role="tablist" aria-label="Partes do resultado" onKeyDown=${teclar}>
         ${ABAS.map((rotulo, i) => html`<button ref=${(el) => (botoes.current[i] = el)} role="tab" id=${`aba-${i}`} aria-selected=${aba === i} tabindex=${aba === i ? 0 : -1} onClick=${() => setAba(i)}>${rotulo}</button>`)}

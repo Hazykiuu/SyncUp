@@ -483,7 +483,7 @@
 /* 7. Mundo da V2.0 (por enquanto só na Dupla: .st-mundo). Campo de cor chapada, sem vidro nem cor de capa;
    as 4 barras da logo são o personagem. Preto de respiro nos stories de dados; violeta com dourado só na revelação.
    Contrato: .impeccable/surfaces/site-app-js-stories.md. */
-.st-mundo { --mn-tinta: #0c0b10; --mn-campo: #2a1d63; --mn-destaque: #ffd23f; --salta: cubic-bezier(.34, 1.56, .64, 1); }
+.st-mundo { --mn-tinta: #0c0b10; --mn-sintonia: #24101c; --mn-campo: #2a1d63; --mn-destaque: #ffd23f; --salta: cubic-bezier(.34, 1.56, .64, 1); }
 .st-mundo[data-faixa="baixa"] { --mn-campo: #1f2430; --mn-destaque: #ffffff; }
 .st-mundo[data-faixa="media"] { --mn-campo: #542514; --mn-destaque: #f6efe2; }
 .st-mundo[data-faixa="boa"] { --mn-campo: #4f1430; --mn-destaque: #faafc9; }
@@ -537,22 +537,37 @@
 .mn-revelado .mn-revela > * { opacity: 1; transform: none; transition: opacity .3s 1.1s, transform .6s 1.1s var(--sai); }
 .mn-revelado .mn-numero { transition: opacity .15s .55s, transform .7s .55s var(--salta); }
 
-/* Em comum: o número de artistas é o exagero; cada artista ganha duas pílulas, verde (A) e lilás (B). */
-.st-mundo .mn-titulo { margin: 0 0 8cqw; font-size: 9cqw; line-height: .95; font-weight: 900; letter-spacing: -.035em; text-wrap: balance; }
-.mn-titulo b { display: block; font-size: 30cqw; line-height: .85; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-.mn-comuns { list-style: none; margin: 0 0 6cqw; padding: 0; display: grid; gap: 6cqw; }
-.mn-comuns li { display: grid; gap: 1.6cqw; }
-.mn-comuns li > b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 6cqw; font-weight: 900; letter-spacing: -.02em; }
-.mn-par { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 3cqw; }
-.mn-par i { display: block; height: 5cqw; border-radius: 99px; background: var(--verde); transform-origin: left; transform: scaleX(var(--valor)); }
+/* Em comum: contador gigante, 3 faixas de encarte com fios de 1 px, capas nítidas e barras-pílula 3D da logo. */
+.st-mundo.s-em_comum .st-conteudo { justify-content: space-between; gap: calc(2.6cqw * var(--e, 1)); padding: 22cqw 6cqw 8cqw; }
+.st-mundo .mn-comum-titulo { margin: 0; display: grid; gap: .6cqw; font-weight: 900; letter-spacing: -.035em; }
+.mn-comum-titulo b { display: block; font-size: 28cqw; line-height: .84; letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: #fff; }
+.mn-comum-titulo span { font-size: 7.6cqw; line-height: .98; color: #fff; text-wrap: balance; }
+.mn-comuns { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid rgb(255 255 255 / .2); }
+.mn-comum-item { display: grid; gap: 2.2cqw; padding: 3.2cqw 0; border-bottom: 1px solid rgb(255 255 255 / .14); }
+.mn-comum-cabeca { display: grid; grid-template-columns: 12cqw minmax(0, 1fr); align-items: center; gap: 3cqw; }
+.mn-comum-capa { width: 12cqw; font-size: 5.4cqw; box-shadow: 0 2cqw 5cqw rgb(0 0 0 / .45); }
+.mn-comum-nome { display: grid; gap: .3cqw; min-width: 0; }
+.s-em_comum .mn-faixa-num { color: rgb(255 255 255 / .68); font-size: 2.8cqw; }
+.mn-comum-nome b { font-size: 5.2cqw; line-height: 1.06; font-weight: 900; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.mn-comum-barras { display: grid; gap: 1.4cqw; }
+.mn-par { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2.8cqw; }
+.mn-trilho { display: flex; align-items: center; min-width: 0; height: 4.4cqw; }
+.mn-par i { display: block; width: max(4.4cqw, calc(var(--valor) * 100%)); height: 4.4cqw; border-radius: 99px; background: var(--verde);
+  box-shadow: inset 0 -1cqw 0 rgb(0 0 0 / .34), inset 0 1px 0 rgb(255 255 255 / .32); transform-origin: left; }
 .mn-par.b i { background: var(--roxo); }
-.mn-par span { min-width: 22cqw; font-size: 3.4cqw; text-align: right; }
-.mn-par small { display: inline-block; max-width: 14cqw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; vertical-align: bottom; color: rgb(255 255 255 / .8); }
-.mn-par em { font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; }
+.mn-par-meta { min-width: 22cqw; font-size: 3.3cqw; text-align: right; white-space: nowrap; }
+.mn-par small { display: inline-block; max-width: 14cqw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; vertical-align: bottom; font-weight: 700; }
+.mn-par em { font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; }
 .mn-par.a small { color: var(--verde); } .mn-par.b small { color: var(--roxo); }
-.st-slot.ativo .mn-par i { animation: mn-cresce .9s var(--sai) both; animation-delay: calc(300ms + var(--i, 0) * var(--passo)); }
-.st-slot.ativo .mn-par.b i { animation-delay: calc(420ms + var(--i, 0) * var(--passo)); }
-@keyframes mn-cresce { from { transform: scaleX(0); } }
+@keyframes mn-entra-curto { from { opacity: 0; transform: translateY(10px); } }
+@keyframes mn-cresce { from { opacity: .35; transform: scaleX(0); } }
+.st-slot.ativo .mn-comum-titulo { animation: mn-entra-curto .48s var(--sai) both; }
+.st-slot.ativo .mn-comum-item { animation: mn-entra-curto .46s var(--sai) both; animation-delay: 120ms; }
+.st-slot.ativo .mn-comum-item:nth-child(2) { animation-delay: 210ms; }
+.st-slot.ativo .mn-comum-item:nth-child(3) { animation-delay: 275ms; }
+.st-slot.ativo .mn-par i { animation: mn-cresce .72s var(--sai) both; animation-delay: calc(230ms + var(--k, 0) * 75ms); }
+.st-slot.ativo .mn-par.b i { animation-delay: calc(300ms + var(--k, 0) * 75ms); }
+.st-slot.ativo .s-em_comum :is(.mn-fade, .st-marca) { animation: st-aparece .4s ease 340ms both; }
 
 /* Os demais stories da Dupla: as peças de antes, sem vidro nem cartão. Títulos grandes; o rosa ("juntos") marca a sintonia. */
 .st-mundo .st-vidro { border: 0; background: none; padding: 0; border-radius: 0; }
@@ -603,6 +618,7 @@
 .mn-poster-pe b { color: #fff; font-weight: 800; }
 
 @media (prefers-reduced-motion: reduce) {
-  .st-slot.ativo .st-mundo .mn-grupo, .st-slot.ativo .mn-toque span, .st-slot.ativo .mn-par i { animation: none; }
+  .st-slot.ativo .st-mundo .mn-grupo, .st-slot.ativo .mn-toque span, .st-slot.ativo .mn-comum-titulo,
+  .st-slot.ativo .mn-comum-item, .st-slot.ativo .mn-par i, .st-slot.ativo .s-em_comum :is(.mn-fade, .st-marca) { animation: none; }
   .st-mundo * { transition-duration: .01s !important; transition-delay: 0s !important; }
 }

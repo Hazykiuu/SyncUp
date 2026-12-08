@@ -17,7 +17,7 @@ const CAPAS_TESTE = new URLSearchParams(location.search).get('capas') === 'teste
 export const capaLocal = (item) => (item?.nome ? `fixtures/capas/capa-${(hashNome(item.nome) % 8) + 1}.jpg` : null);
 export const capaTeste = (item) => (CAPAS_TESTE ? capaLocal(item) : null);
 
-function useCapa(item, tipo) {
+export function useCapa(item, tipo) {
   const capas = useContext(CapasCtx);
   if (capaTeste(item)) return { url: capaTeste(item) };
   return capas?.get(chaveCapa(item, tipo)) || null;
@@ -55,7 +55,7 @@ export function luzAmbiente(img) {
   raiz.style.setProperty(`--luz-${lado}2`, `rgb(${b.join(' ')})`);
   raiz.dataset.luz = lado;
 }
-const Marca = ({ link }) => html`<div class="st-marca">
+export const Marca = ({ link }) => html`<div class="st-marca">
   <img src="marcas/spotify-logo-branco.svg" alt="Spotify" width="80" height="22" />
   ${link && html`<a class="st-spotify st-vidro" href=${link} target="_blank" rel="noopener" data-interativo>ABRIR NO SPOTIFY</a>`}
 </div>`;
@@ -91,7 +91,7 @@ export function Slide({ tipo, i, capa, link, cor: corInicial, classe = '', faixa
 }
 
 // Capa nítida, ou a "capa tipográfica" (inicial num quadrado de matiz estável) quando não há.
-function Capa({ item, tipo, classe = '' }) {
+export function Capa({ item, tipo, classe = '' }) {
   const capa = useCapa(item, tipo), nome = item?.nome || '?';
   return capa
     ? html`<img class=${`st-capa ${classe}`} src=${capa.url} alt="" crossorigin="anonymous" />`

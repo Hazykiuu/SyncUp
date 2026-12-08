@@ -222,54 +222,55 @@ export function TopMusicas({ d, i }) {
   <//>`;
 }
 
+// V2.0: ano a ano em pílulas 3D na cor das barras da logo; o ano de pico aceso, os outros mais apagados.
 export function Anos({ d, i }) {
   const maior = Math.max(...d.anos.map((a) => a.horas)) || 1;
   const topo = d.anos.reduce((a, b) => (b.horas > a.horas ? b : a));
-  return html`<${Slide} tipo="anos" i=${i} capa=${useCapa(topo.top_musica, 'faixa')?.url}>
-    <${Kicker}>Ano a ano<//>
-    <${Entra} i=${1} tag="h3" classe="st-titulo menor">${topo.ano} foi o seu ano mais musical<//>
-    <ol class="st-anos">
-      ${d.anos.map((a, k) => html`<li class=${`entra${a.ano === topo.ano ? ' st-ano-topo' : ''}`} style=${{ '--i': k + 2 }}>
-        <span class="st-ano">${a.ano}</span>
-        <span class="st-ano-barra"><i class="st-barra-valor" style=${{ '--valor': a.horas / maior, '--i': k + 2 }}></i><small>${a.top_artistas[0]?.nome || '—'}</small></span>
-        <em>${aprox(d.aproximado)}${fmtNum(a.horas)} h</em></li>`)}
-    </ol>
-    <${Entra} i=${d.anos.length + 2} tag="p" classe="st-nota">Barra: horas no ano · nome: artista nº 1 daquele ano.<//>
+  return html`<${Slide} tipo="anos" classe="st-mundo" i=${i}>
+    <span class="mn-kicker">Ano a ano</span>
+    <h3 class="mn-titulo"><span class="mn-num">${topo.ano}</span> foi o seu ano mais musical</h3>
+    <ol class="mn-anos">${d.anos.map((a, k) => html`
+      <li class=${`mn-ano${a.ano === topo.ano ? ' mn-pico' : ''}`} style=${{ '--k': k, '--c': `var(--logo-${(k % 4) + 1})` }}>
+        <span class="mn-ano-num">${a.ano}</span>
+        <span class="mn-rank-meta"><small>${a.top_artistas[0]?.nome || '—'}</small>
+          <span class="mn-rank-trilho"><i style=${{ '--valor': (a.horas / maior).toFixed(4) }}></i></span></span>
+        <em>${aprox(d.aproximado)}${fmtNum(a.horas)} h</em>
+      </li>`)}</ol>
+    <p class="mn-nota">Barra: horas no ano · nome: artista nº 1 daquele ano.</p>
   <//>`;
 }
 
+// V2.0: o total de artistas em número gigante e as descobertas por ano em colunas-pílula 3D.
 export function Descobertas({ d, ativo, i }) {
   const varios = d.anos.length > 1;
   const curioso = d.anos.reduce((a, b) => (b.novos_artistas > a.novos_artistas ? b : a));
   const maior = Math.max(...d.anos.map((a) => a.novos_artistas)) || 1;
   const curta = descobertasCurta(d.medidas.descobertas || 0);
-  return html`<${Slide} tipo="descobertas" i=${i} capa=${useCapa(d.anos.at(-1)?.top_artistas[0], 'artista')?.url}>
-    <${Kicker}>Descobertas<//>
-    <${Entra} i=${1} classe="st-cartao st-vidro">
-      <div class="st-mega"><${Contador} valor=${d.quantidade_artistas} ativo=${ativo} /></div>
-      <span class="st-rotulo">artistas diferentes</span>
-    <//>
+  return html`<${Slide} tipo="descobertas" classe="st-mundo" i=${i}>
+    <span class="mn-kicker">Descobertas</span>
+    <p class="mn-mega-bloco"><b class="mn-mega"><${Contador} valor=${d.quantidade_artistas} ativo=${ativo} /></b><span>artistas diferentes</span></p>
     ${varios ? html`
-      <${Entra} i=${2} tag="p">Seu ano mais curioso foi <strong>${curioso.ano}</strong>, com ${fmtNum(curioso.novos_artistas)} artistas novos.<//>
-      <div class="st-colunas">${d.anos.map((a, k) => html`<div class="entra" style=${{ '--i': k + 3 }}>
-        <em>${fmtNum(a.novos_artistas)}</em><i style=${{ '--valor': a.novos_artistas / maior }}></i><span>${String(a.ano).slice(2)}</span></div>`)}</div>` : html`
-      <${Entra} i=${2} tag="p">1 artista novo a cada <strong>${fmtNum(curta.n)} plays</strong>.<//>
-      <${Entra} i=${3} tag="p" classe="st-destaque">${curta.frase}<//>`}
+      <p class="mn-texto">Seu ano mais curioso foi <strong>${curioso.ano}</strong>, com ${fmtNum(curioso.novos_artistas)} artistas novos.</p>
+      <div class="mn-desc-colunas">${d.anos.map((a, k) => html`<div class=${a.ano === curioso.ano ? 'mn-pico' : ''} style=${{ '--k': k, '--c': `var(--logo-${(k % 4) + 1})` }}>
+        <em>${fmtNum(a.novos_artistas)}</em><span class="mn-coluna"><i style=${{ '--valor': (a.novos_artistas / maior).toFixed(4) }}></i></span><small>${String(a.ano).slice(2)}</small></div>`)}</div>` : html`
+      <p class="mn-texto">1 artista novo a cada <strong>${fmtNum(curta.n)} plays</strong>.</p>
+      <p class="mn-frase-forte">${curta.frase}</p>`}
   <//>`;
 }
 
+// V2.0: o dia recorde num campo vinho, com as horas em rosa e a música repetida num fio de encarte.
 export function Recorde({ d, ativo, i }) {
   const r = d.repeticao_dia, capa = useCapa(r, 'faixa');
-  return html`<${Slide} tipo="recorde" i=${i} capa=${capa?.url} link=${capa?.link}>
-    <${Kicker}>O dia mais musical<//>
-    <${Entra} i=${1} tag="h3" classe="st-titulo menor">${dataBr(d.dia_recorde)}<//>
-    <${Entra} i=${2} classe="st-cartao st-vidro">
-      <div class="st-mega">${aprox(d.aproximado)}<${Contador} valor=${d.horas_dia_recorde} casas=${1} ativo=${ativo} /></div>
-      <span class="st-rotulo">horas em um único dia</span>
-    <//>
-    <${Entra} i=${3} tag="p" classe="st-destaque">${fraseRecorde(d.horas_dia_recorde)}<//>
-    ${d.artista_dia_recorde && html`<${Entra} i=${4} tag="p">Quem mais tocou: <strong>${d.artista_dia_recorde}</strong>.<//>`}
-    <${Entra} i=${5} classe="st-callout st-vidro">Em ${dataBr(d.data_repeticao_dia)}, <strong>${r.nome}</strong> (${r.artista}) tocou <strong>${fmtNum(r.plays)} vezes</strong>. ${fraseRepeticao(r.plays)}<//>
+  return html`<${Slide} tipo="recorde" classe="st-mundo mn-vinho" i=${i} capa=${capa?.url} link=${capa?.link}>
+    <span class="mn-kicker">O dia mais musical</span>
+    <h3 class="mn-titulo">${dataBr(d.dia_recorde)}</h3>
+    <p class="mn-mega-bloco"><b class="mn-mega">${aprox(d.aproximado)}<${Contador} valor=${d.horas_dia_recorde} casas=${1} ativo=${ativo} /></b><span>horas em um único dia</span></p>
+    <p class="mn-frase-forte">${fraseRecorde(d.horas_dia_recorde)}</p>
+    ${d.artista_dia_recorde && html`<p class="mn-texto">Quem mais tocou: <strong>${d.artista_dia_recorde}</strong>.</p>`}
+    <div class="mn-fio mn-repeticao">
+      <${Capa} item=${r} tipo="faixa" classe="mn-repeticao-capa" />
+      <p>Em ${dataBr(d.data_repeticao_dia)}, <strong>${r.nome}</strong> (${r.artista}) tocou <strong>${fmtNum(r.plays)} vezes</strong>. ${fraseRepeticao(r.plays)}</p>
+    </div>
   <//>`;
 }
 
@@ -300,22 +301,22 @@ export function RelogioSlide({ d, i }) {
 
 export const Icone = ({ id, classe = '' }) => html`<svg class=${`st-icone ${classe}`} viewBox="0 0 64 64" aria-hidden="true"><use href=${`icones/arquetipos.svg#${id}`} /></svg>`;
 
+// V2.0: a maior sequência em número gigante e a constância numa pílula 3D que enche.
 export function Maratona({ d, ativo, i }) {
   const fracao = d.dias_com_musica / Math.max(d.dias_periodo, 1);
-  return html`<${Slide} tipo="maratona" i=${i}>
-    <${Kicker}>Constância<//>
-    <${Entra} i=${1} classe="st-cartao st-vidro st-com-icone">
-      <${Icone} id="maratonista" classe="desenha" />
-      <div><div class="st-mega"><${Contador} valor=${d.sequencia} ativo=${ativo} /></div>
-      <span class="st-rotulo">dias seguidos ouvindo música</span></div>
-    <//>
-    <${Entra} i=${2} tag="p" classe="st-destaque">${fraseSequencia(d.sequencia)}<//>
-    <${Entra} i=${3} tag="p">De ${dataBr(d.inicio_sequencia)} a ${dataBr(d.fim_sequencia)}.<//>
-    <${Entra} i=${4} tag="p">Música em <strong>${fmtNum(d.dias_com_musica)}</strong> dos ${fmtNum(d.dias_periodo)} dias (${fmtPct(fracao)}). ${fraseConstancia(fracao)}<//>
+  return html`<${Slide} tipo="maratona" classe="st-mundo" i=${i}>
+    <span class="mn-kicker">Constância</span>
+    <p class="mn-mega-bloco"><b class="mn-mega"><${Contador} valor=${d.sequencia} ativo=${ativo} /></b><span>dias seguidos ouvindo música</span></p>
+    <p class="mn-frase-forte">${fraseSequencia(d.sequencia)}</p>
+    <p class="mn-fio">De ${dataBr(d.inicio_sequencia)} a ${dataBr(d.fim_sequencia)}</p>
+    <div class="mn-constancia">
+      <span class="mn-rank-trilho"><i style=${{ '--valor': fracao.toFixed(4), '--c': 'var(--verde)' }}></i></span>
+      <p class="mn-texto">Música em <strong>${fmtNum(d.dias_com_musica)}</strong> dos ${fmtNum(d.dias_periodo)} dias (${fmtPct(fracao)}). ${fraseConstancia(fracao)}</p>
+    </div>
   <//>`;
 }
 
-// Story 11: anos clicáveis. A faixa é data-interativo (o player não trata como navegação);
+// V2.0 (pele nova) · Story 11: anos clicáveis. A faixa é data-interativo (o player não trata como navegação);
 // abrir um ano pausa o story (motivo "interacao") até "continuar", Esc ou trocar de slide.
 export function Fiel({ d, ativo, i, controle }) {
   const [aberto, setAberto] = useState(null);
@@ -329,22 +330,26 @@ export function Fiel({ d, ativo, i, controle }) {
     if (e.key === 'Escape' && aberto !== null) { e.preventDefault(); fechar(); }
   };
   const ano = d.anos.find((a) => a.ano === aberto);
-  const capa = useCapa(d.fiel, 'artista');
-  return html`<${Slide} tipo="fiel" i=${i} capa=${capa?.url} link=${capa?.link}>
-    <${Kicker}>Fidelidade<//>
-    <${Entra} i=${1} tag="h3" classe="st-titulo menor">Presença mais constante no seu top 5<//>
-    <${Entra} i=${2} tag="h2" classe="st-nome-xxl">${d.fiel.nome}<//>
-    <${Entra} i=${3} tag="p">Esteve no seu top 5 anual em <strong>${d.anos_fiel} de ${d.anos.length} ano${d.anos.length === 1 ? '' : 's'}</strong>.<//>
-    <${Entra} i=${4} classe="st-anos-chips">
+  const capa = useCapa(d.fiel, 'artista'), nome = useRef(null);
+  useCaberCaixa(nome, [d]);
+  return html`<${Slide} tipo="fiel" classe="st-mundo" i=${i} capa=${capa?.url} link=${capa?.link}>
+    <span class="mn-kicker">Fidelidade</span>
+    <h3 class="mn-titulo">Presença mais constante no seu top 5</h3>
+    <div class="mn-fiel-cabeca">
+      <${Capa} item=${d.fiel} tipo="artista" classe="mn-fiel-capa" />
+      <h2 ref=${nome} class="mn-fiel-nome">${d.fiel.nome}</h2>
+    </div>
+    <p class="mn-texto">Esteve no seu top 5 anual em <strong>${d.anos_fiel} de ${d.anos.length} ano${d.anos.length === 1 ? '' : 's'}</strong>.</p>
+    <div class="st-anos-chips mn-chips">
       <div data-interativo role="group" aria-label="Anos: toque para ver o top daquele ano">
         ${d.anos.map((a, k) => html`<button type="button" ref=${(el) => (chips.current[k] = el)}
-          class=${`st-vidro${d.fiel_anos.includes(a.ano) ? ' on' : ''}`} aria-pressed=${aberto === a.ano}
+          class=${`mn-chip${d.fiel_anos.includes(a.ano) ? ' on' : ''}`} aria-pressed=${aberto === a.ano}
           onClick=${() => (aberto === a.ano ? fechar() : abrir(a.ano))} onKeyDown=${(e) => tecla(e, k)}>${a.ano}${d.fiel_anos.includes(a.ano)
             && html`<span aria-hidden="true"> ★</span><span class="sr-only">, no top 5</span>`}</button>`)}
       </div>
-    <//>
+    </div>
     <div class="st-painel-ano" aria-live="polite">${ano && html`
-      <div class="st-vidro" data-interativo>
+      <div class="mn-painel" data-interativo>
         <b>${ano.ano}</b> · ${aprox(d.aproximado)}${fmtNum(ano.horas)} h
         <ol>${ano.top_artistas.map((a) => html`<li>${a.nome}</li>`)}</ol>
         <button type="button" class="st-continuar" onClick=${fechar}>Continuar ▸</button>

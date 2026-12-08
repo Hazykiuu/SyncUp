@@ -667,7 +667,7 @@ body.sintonizado .vivo .logo i { animation-delay: -1.4s; }
 .aurometro-faixa { margin: 0; font-size: .9rem; font-weight: 700; }
 .aurometro-faixa small { font-weight: 400; color: #c9c2e8; }
 /* Pisca-pisca psicodélico: --pisca (aurometro.js, RAMPA) é o tempo de uma piscada completa (ida e volta) e cai
-   até .56 s (1,8 por segundo, abaixo de 2; a WCAG 2.3.1 pede menos de 3). Enquanto o aviso está na tela, não pisca.
+   até .56 s (1,8 por segundo, abaixo de 2; a WCAG 2.3.1 pede menos de 3). Durante a introdução, não pisca.
    O giro de cores (hue-rotate) é contínuo, sem salto: não conta como piscada. */
 @media (prefers-reduced-motion: no-preference) {
   .aurometro { animation: aura-fundo var(--pisca) steps(1) infinite, aura-arco-iris calc(var(--bpm) * 8) linear infinite; }
@@ -694,9 +694,22 @@ body.sintonizado .vivo .logo i { animation-delay: -1.4s; }
 @keyframes aura-caveira-cor { 0% { fill: #2a1d63; } 50% { fill: #0c0b10; } }
 @keyframes aura-arco-iris { to { filter: hue-rotate(360deg); } }
 .aurometro.avisando, .aurometro.avisando .aurometro-letreiro, .aurometro.avisando .aurometro-caveira.canto { animation-name: none; }
+/* Introdução de "segredo" (aurometro.js, INTRO_MS = 5,4 s): a tela escurece devagar, as frases entram uma a uma,
+   a barra enche e então corta para o phonk. Sem movimento: tudo aparece parado e a barra já cheia. */
+.aurometro-intro { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem; padding: 2rem; background: #0c0b10; color: #fff; text-align: center; }
+.aurometro-intro p { margin: 0; }
+.aurometro-intro .l1 { font-size: .85rem; font-weight: 800; letter-spacing: .32em; text-transform: uppercase; color: #ffd23f; }
+.aurometro-intro .l2 { font-size: clamp(1.8rem, 6vw, 3.2rem); font-weight: 900; letter-spacing: -.02em; line-height: 1; }
+.aurometro-intro .l3 { font-size: clamp(1rem, 3vw, 1.3rem); font-weight: 700; color: #c9c2e8; }
+.aurometro-intro-barra { width: min(20rem, 70vw); height: 4px; border-radius: 4px; background: rgb(255 255 255 / .15); overflow: hidden; }
+.aurometro-intro-barra i { display: block; height: 100%; background: #ffd23f; }
+.aurometro-intro-aviso { position: absolute; left: 1rem; right: 1rem; bottom: 1.5rem; font-size: .9rem; font-weight: 700; color: #c9c2e8; }
 @media (prefers-reduced-motion: no-preference) {
-  .aurometro.avisando { animation: aura-arco-iris calc(var(--bpm) * 8) linear infinite; }
-  .aurometro.avisando .aurometro-letreiro span { animation: aura-letreiro 6s linear infinite; }
-  .aurometro.avisando .aurometro-caveira.canto { animation: aura-giro calc(var(--bpm) * 4) linear infinite, aura-balanco var(--bpm) ease-out infinite alternate; }
+  .aurometro[open], .aurometro[open]::backdrop { transition: opacity 1.4s ease; }
+  @starting-style { .aurometro[open], .aurometro[open]::backdrop { opacity: 0; } }
+  .aurometro-intro .l1, .aurometro-intro .l2, .aurometro-intro .l3 { animation: aura-surge 1s ease-out both; }
+  .aurometro-intro .l1 { animation-delay: 1s; } .aurometro-intro .l2 { animation-delay: 2.1s; } .aurometro-intro .l3 { animation-delay: 3.2s; }
+  .aurometro-intro-barra i { transform-origin: left; animation: aura-carrega 2s 3.3s linear both; }
 }
-.aurometro-alerta { position: absolute; z-index: 2; inset: 50% 1rem auto; translate: 0 -50%; max-width: 34rem; margin: 0 auto; padding: 1.2rem 1.4rem; border-radius: 1rem; background: #0c0b10; color: #ffd23f; font-size: clamp(1.1rem, 3.4vw, 1.5rem); font-weight: 900; box-shadow: .4rem .4rem 0 #ffd23f; }
+@keyframes aura-surge { from { opacity: 0; translate: 0 .8rem; } }
+@keyframes aura-carrega { from { scale: 0 1; } }

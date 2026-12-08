@@ -19,10 +19,10 @@ def test_codigo_no_wrapped_abre_o_aurometro_e_esc_fecha(page, site_url):
     dialogo = _aurometro(page)
     expect(dialogo).to_be_visible()
     expect(dialogo).to_contain_text('Pura brincadeira')
-    # Aviso de fotossensibilidade rápido: some sozinho em 2 s e só então começa a piscar.
+    # Introdução de "segredo" com o aviso de fotossensibilidade: some sozinha em 5,4 s e só então pisca.
     alerta = dialogo.get_by_role('alert')
     expect(alerta).to_contain_text('fotossensibilidade')
-    expect(alerta).to_be_hidden(timeout=4000)
+    expect(alerta).to_be_hidden(timeout=9000)
     expect(dialogo.locator('.aurometro-pontos .sr-only')).to_have_text(re.compile(r'^\+\d'))
     # O teste corta a rede: os trechos do iTunes não carregam e a tela diz isso em vez de ficar carregando.
     expect(dialogo).to_contain_text('Sem som')

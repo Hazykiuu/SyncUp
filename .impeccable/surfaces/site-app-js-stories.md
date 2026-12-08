@@ -40,7 +40,13 @@ Histórico: a Pista de baile + Videokê foi prototipada e recusada ("cara de bar
   - *Duetos* no preto: % gigante, nível, uma pílula 3D por pessoa com o trecho em comum (Jaccard) mais claro na ponta, encarte com Refrão e Lado B. O trio mostra os 3 pares e só o Refrão.
   - Suspense "Qual é o dueto mais afinado?" (escada) antes do pôster.
   - *Pôster* e PNG (`desenharPosterMatch`) no visual "Capa do disco", no campo do nível do melhor par (`faixaDoNivel` em `site/app/js/match.js`): os dois baixos = ardósia, Boa = cobre, Alta = vinho, Sintonia rara = violeta + dourado.
-- Próximo: Batalha no mesmo mundo. Ainda não medido no Redmi.
+- **Batalha no mundo novo (08/12, aprovada por capturas, commits `2bd130b`, `51c3b6c`, `4942c64`, `80be320`):** todos os stories em `.st-mundo`.
+  - *Abertura* igual à do Match ("N na arena", logo 3D, elenco nas cores).
+  - *Rodadas* no preto: tema pequeno, vencedor gigante na cor da pessoa, número grande, carimbo inclinado ("Por um triz", "Massacre"), os 11 desenhos mantidos e recoloridos (a pista virou pílula 3D) e rodapé com fio. `useCaber` encolhe tudo com 6 pessoas de nome longo; a folga de baixo é um `::after`, porque o `scrollHeight` não conta o padding de baixo.
+  - *Dupla afinada* no ameixa `#24101c` (sem vidro) e *quadro de medalhas* em encarte `01…` com uma bolinha por medalha.
+  - Suspense "Quem levou a Batalha?" antes do quadro (que já entrega o placar).
+  - *Pódio* e PNG (`desenharPosterBatalha`) no visual "Capa do disco", violeta + dourado: degraus em pílula na cor de cada um, campeão gigante, título no carimbo, placar `01–03` e a dupla mais afinada.
+- Próximo: medir no Redmi (`?fps=1`) e testar o Compartilhar no celular.
 - Ideias do Tuiter Wrapped ainda abertas: story secreto por regra real e compartilhar cada story.
 
 ## Direction contract

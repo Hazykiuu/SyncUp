@@ -1,37 +1,11 @@
 // Stories da Dupla, desenhados a partir de `dupla` (JSON da ponte), na moldura do Wrapped.
 // Cor com significado fixo: verde = pessoa A, violeta = pessoa B, rosa = os dois juntos (sintonia).
-import { html, useEffect, useLayoutEffect, useRef, useState } from 'preact-htm';
+import { html, useEffect, useRef, useState } from 'preact-htm';
 import { aprox, dataBr, faixaEmComum, fmtNum, fraseEmComum, frasePosicao, fraseRelogios, mesAno, NOTA_APROX, textoCents } from './logica.js';
-import { Capa, Contador, doSpotify, Entra, Slide, useCaber, useCapa } from './slides.js';
+import { Barras3D, Capa, Contador, doSpotify, Entra, LOGO, Slide, Suspense, useCaber, useCaberCaixa, useCapa } from './slides.js';
 
 const Nomes = ({ d }) => html`<span class="st-a">${d.a.nome}</span> + <span class="st-b">${d.b.nome}</span>`;
 const plural = (n, um, varios) => `${fmtNum(n)} ${n === 1 ? um : varios}`;
-
-// V2.0 ("mundo novo"): as 4 barras da logo em 3D. Cada barra é uma pílula com espessura (camadas em Z).
-const LOGO = [[55, 'var(--logo-1)'], [100, 'var(--logo-2)'], [40, 'var(--logo-3)'], [75, 'var(--logo-4)']];
-const CAMADAS = 12;
-function Barras3D({ alturas }) {
-  return html`<div class="mn-palco" aria-hidden="true"><div class="mn-grupo">${LOGO.map(([, cor], k) => html`
-    <div class="mn-barra" style=${{ '--x': (k - 1.5) * 17, '--h': alturas[k], '--c': cor }}>
-      ${Array.from({ length: CAMADAS }, (_, z) => html`<b style=${{ '--z': ((z - (CAMADAS - 1) / 2) * 0.8).toFixed(2) }}></b>`)}
-    </div>`)}</div></div>`;
-}
-
-// Encolhe o texto (--e) até caber na própria caixa: nomes longos na pergunta e na revelação.
-function useCaberCaixa(ref, deps) {
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    const ajustar = () => {
-      el.style.setProperty('--e', '1');
-      for (let e = 0.95; (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) && e >= 0.4; e -= 0.05) el.style.setProperty('--e', e.toFixed(2));
-    };
-    ajustar();
-    document.fonts?.ready.then(ajustar);
-    const obs = new ResizeObserver(ajustar); obs.observe(el);
-    return () => obs.disconnect();
-  }, deps);
-}
 
 // Abertura em dois tempos: suspense (pergunta e barras girando) e revelação (campo violeta, número dourado).
 // O suspense se revela sozinho depois de SUSPENSE_MS ou antes, com um toque: sem pausar o player, que segue o relógio dele.
@@ -105,25 +79,15 @@ function EmComum({ d, ativo, i }) {
   <//>`;
 }
 
-// Suspense curto entre stories (~3,6 s): pergunta gigante, barras 3D girando e toque para avançar.
-function Suspense({ tipo, pergunta, alturas, classe = '', i, deps }) {
-  const titulo = useRef(null);
-  useCaberCaixa(titulo, deps);
-  return html`<${Slide} tipo=${tipo} classe=${`st-duo st-mundo mn-suspense ${classe}`} i=${i}>
-    <h2 ref=${titulo} class="mn-suspense-pergunta">${pergunta}</h2>
-    <${Barras3D} alturas=${alturas} />
-    <p class="mn-suspense-dica" aria-hidden="true">Toque para ver</p>
-  <//>`;
-}
 const SuspenseFrente = ({ d, i }) => html`<${Suspense} tipo="suspense_frente"
   pergunta=${html`Quem não sai do fone de <span class="st-a">${d.a.nome}</span> e <span class="st-b">${d.b.nome}</span>?`}
-  alturas=${[92, 34, 34, 92]} deps=${[d]} i=${i} />`;
+  alturas=${[92, 34, 34, 92]} classe="st-duo" deps=${[d]} i=${i} />`;
 const SuspenseSintonia = ({ i }) => html`<${Suspense} tipo="suspense_sintonia"
   pergunta="Vocês já ouviram a mesma música ao mesmo tempo?"
-  alturas=${LOGO.map(([h]) => h)} deps=${[]} i=${i} />`;
+  alturas=${LOGO.map(([h]) => h)} classe="st-duo" deps=${[]} i=${i} />`;
 const SuspenseMusica = ({ i }) => html`<${Suspense} tipo="suspense_musica"
   pergunta="Qual música mais tocou para os dois juntos?"
-  alturas=${[48, 76, 96, 62]} classe="mn-suspense-ameixa" deps=${[]} i=${i} />`;
+  alturas=${[48, 76, 96, 62]} classe="st-duo mn-suspense-ameixa" deps=${[]} i=${i} />`;
 
 // Frente a frente: capas nítidas dos dois favoritos chegando de lados opostos, com barra vertical 3D.
 function Frente({ d, i }) {

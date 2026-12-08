@@ -100,6 +100,43 @@ export function Capa({ item, tipo, classe = '' }) {
 
 export const Entra = ({ i, tag = 'div', classe = '', children }) => html`<${tag} class=${`entra ${classe}`} style=${{ '--i': i }}>${children}<//>`;
 
+// V2.0 ("mundo novo"): as 4 barras da logo em 3D. Cada barra é uma pílula com espessura (camadas em Z).
+export const LOGO = [[55, 'var(--logo-1)'], [100, 'var(--logo-2)'], [40, 'var(--logo-3)'], [75, 'var(--logo-4)']];
+const CAMADAS = 12;
+export function Barras3D({ alturas }) {
+  return html`<div class="mn-palco" aria-hidden="true"><div class="mn-grupo">${LOGO.map(([, cor], k) => html`
+    <div class="mn-barra" style=${{ '--x': (k - 1.5) * 17, '--h': alturas[k], '--c': cor }}>
+      ${Array.from({ length: CAMADAS }, (_, z) => html`<b style=${{ '--z': ((z - (CAMADAS - 1) / 2) * 0.8).toFixed(2) }}></b>`)}
+    </div>`)}</div></div>`;
+}
+
+// Encolhe o texto (--e) até caber na própria caixa: nomes longos na pergunta e na revelação.
+export function useCaberCaixa(ref, deps) {
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const ajustar = () => {
+      el.style.setProperty('--e', '1');
+      for (let e = 0.95; (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) && e >= 0.4; e -= 0.05) el.style.setProperty('--e', e.toFixed(2));
+    };
+    ajustar();
+    document.fonts?.ready.then(ajustar);
+    const obs = new ResizeObserver(ajustar); obs.observe(el);
+    return () => obs.disconnect();
+  }, deps);
+}
+
+// Suspense curto entre stories (~3,6 s): pergunta gigante, barras 3D girando e toque para avançar.
+export function Suspense({ tipo, pergunta, alturas, classe = '', i, deps }) {
+  const titulo = useRef(null);
+  useCaberCaixa(titulo, deps);
+  return html`<${Slide} tipo=${tipo} classe=${`st-mundo mn-suspense ${classe}`} i=${i}>
+    <h2 ref=${titulo} class="mn-suspense-pergunta">${pergunta}</h2>
+    <${Barras3D} alturas=${alturas} />
+    <p class="mn-suspense-dica" aria-hidden="true">Toque para ver</p>
+  <//>`;
+}
+
 export function Intro({ d, ativo, i }) {
   const dias = d.horas / 24;
   return html`<${Slide} tipo="intro" i=${i} capa=${useCapa(d.top_musicas[0], 'faixa')?.url}>
@@ -115,20 +152,28 @@ export function Intro({ d, ativo, i }) {
   <//>`;
 }
 
+// V2.0: o artista da vida num campo violeta, com a capa nítida em cima das 4 barras da logo e as horas em dourado.
 export function Artista({ d, ativo, i }) {
-  const a = d.artista_vida, capa = useCapa(a, 'artista');
-  return html`<${Slide} tipo="artista" i=${i} capa=${capa?.url} link=${capa?.link}>
-    <${Entra} i=${0} tag="span" classe="st-kicker">O artista da sua vida<//>
-    <${Entra} i=${1} classe="st-capa-palco"><${Capa} item=${a} tipo="artista" classe="grande" /><//>
-    <${Entra} i=${2} tag="h2" classe="st-nome-xxl">${a.nome}<//>
-    <${Entra} i=${3} classe="st-chips">
-      <span class="st-vidro"><b><${Contador} valor=${a.plays} ativo=${ativo} /></b> plays</span>
-      <span class="st-vidro"><b>${aprox(d.aproximado)}<${Contador} valor=${a.horas} ativo=${ativo} /></b> horas</span>
-      <span class="st-vidro"><b>${fmtPct(d.participacao_artista_vida)}</b> de tudo</span>
-    <//>
-    <${Entra} i=${4} tag="p">Vocês se conheceram em <strong>${mesAno(d.descoberta_artista_vida)}</strong>.<//>
+  const a = d.artista_vida, capa = useCapa(a, 'artista'), nome = useRef(null);
+  useCaberCaixa(nome, [d]);
+  return html`<${Slide} tipo="artista" classe="st-mundo mn-violeta" i=${i} capa=${capa?.url} link=${capa?.link}>
+    <span class="mn-faixa-num mn-artista-kicker">O artista da sua vida</span>
+    <div class="mn-artista-palco">
+      <${Barras3D} alturas=${LOGO.map(([h]) => h)} />
+      <${Capa} item=${a} tipo="artista" classe="mn-artista-capa" />
+    </div>
+    <h2 ref=${nome} class="mn-artista-nome">${a.nome}</h2>
+    <p class="mn-artista-horas"><b>${aprox(d.aproximado)}<${Contador} valor=${a.horas} ativo=${ativo} /></b><span>horas juntos</span></p>
+    <dl class="mn-artista-fatos">
+      <div><dt>plays</dt><dd>${fmtNum(a.plays)}</dd></div>
+      <div><dt>de tudo</dt><dd>${fmtPct(d.participacao_artista_vida)}</dd></div>
+      <div><dt>desde</dt><dd>${mesAno(d.descoberta_artista_vida)}</dd></div>
+    </dl>
   <//>`;
 }
+
+const SuspenseArtista = ({ i }) => html`<${Suspense} tipo="suspense_artista"
+  pergunta="Quem mais tocou na sua vida?" alturas=${[34, 56, 78, 100]} deps=${[]} i=${i} />`;
 
 export const Kicker = ({ i = 0, children }) => html`<${Entra} i=${i} tag="span" classe="st-kicker">${children}<//>`;
 const hora = (iso) => iso.slice(11, 16);
@@ -407,7 +452,7 @@ export function Trilha({ d, i }) {
 }
 
 export const NOVOS = {
-  intro: Intro, primeira: Primeira, artista: Artista, top_artistas: TopArtistas, top_musicas: TopMusicas, trilha: Trilha,
+  intro: Intro, primeira: Primeira, suspense_artista: SuspenseArtista, artista: Artista, top_artistas: TopArtistas, top_musicas: TopMusicas, trilha: Trilha,
   anos: Anos, descobertas: Descobertas, recorde: Recorde, relogio: RelogioSlide, maratona: Maratona,
   fiel: Fiel, habitos: Habitos, arquetipo: Arquetipo, resumo: Resumo,
 };

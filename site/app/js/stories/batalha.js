@@ -4,7 +4,7 @@
 import { html, useRef } from 'preact-htm';
 import { TEMA } from '../batalha-temas.js';
 import { acesas, fmtNum, NOTA_APROX, piso } from './logica.js';
-import { Barras3D, Contador, Entra, Kicker, LOGO, Slide, useCaber } from './slides.js';
+import { Barras3D, Contador, Entra, LOGO, Slide, useCaber } from './slides.js';
 
 const rgb = (hex) => [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));
 const inicial = (nome) => ([...nome.trim()][0] || '?').toUpperCase();
@@ -117,27 +117,41 @@ function Rodada({ b, r, i }) {
   <//>`;
 }
 
+// V2.0: a dupla mais afinada no campo ameixa da Sintonia (sem vidro): logo em 3D, nomes nas cores e o % gigante em rosa.
 function Afinada({ b, ativo, i }) {
   const [x, y] = b.afinada.par.map((k) => b.lutadores[k]);
-  return html`<${Slide} tipo="afinada" classe="sb" i=${i} cor=${[245, 115, 160]}>
-    <${Kicker}>A dupla mais afinada<//>
-    <${Entra} i=${1} classe="sb-dupla"><${Avatar} l=${x} /><${Avatar} l=${y} /><//>
-    <${Entra} i=${2} tag="h3" classe="st-titulo menor st-quebra">${x.nome} & ${y.nome}<//>
-    <${Entra} i=${3} classe="st-cartao st-vidro"><div class="st-mega"><${Contador} valor=${b.afinada.valor} casas=${1} ativo=${ativo} />%</div>
-      <span class="st-rotulo">de escuta em comum</span><//>
-    ${b.afinada.artistaComum && html`<${Entra} i=${4} tag="p" classe="sb-unidos">Unidos por <b>${b.afinada.artistaComum}</b><//>`}
-    <${Entra} i=${5} tag="p" classe="st-nota">Conta só o que vocês ouviram neste período.<//>
+  const medida = useRef(null);
+  useCaber(medida, [b]);
+  return html`<${Slide} tipo="afinada" classe="sb st-mundo st-cabe" i=${i}>
+    <span ref=${medida} hidden></span>
+    <span class="mn-kicker">A dupla mais afinada</span>
+    <div class="mn-sintonia-logo"><${Barras3D} alturas=${LOGO.map(([h]) => h)} /></div>
+    <h3 class="sb-af-nomes"><span style=${{ color: x.cor }}>${x.nome}</span><span class="sb-r-e"> & </span><span style=${{ color: y.cor }}>${y.nome}</span></h3>
+    <div class="mn-sintonia-num"><div class="mn-sintonia-mega"><${Contador} valor=${b.afinada.valor} casas=${1} ativo=${ativo} />%</div>
+      <span class="mn-sintonia-rotulo">de escuta em comum</span></div>
+    <div class="mn-fio sb-r-pe">
+      ${b.afinada.artistaComum && html`<p>Unidos por <strong>${b.afinada.artistaComum}</strong></p>`}
+      <p>Conta só o que vocês ouviram neste período.</p>
+    </div>
   <//>`;
 }
 
+// V2.0: encarte numerado (01, 02…) com fios de 1 px; cada medalha é uma bolinha na cor do metal.
+const Bolinhas = ({ m }) => html`<span class="sb-bolinhas"><span class="sr-only">${textoMedalhas(m)}</span>
+  ${MEDALHAS.flatMap(([t]) => Array.from({ length: m[t] }, () => html`<i class=${t} aria-hidden="true"></i>`))}</span>`;
 function Quadro({ b, i }) {
-  return html`<${Slide} tipo="medalhas" classe="sb" i=${i} cor=${[245, 197, 66]}>
-    <${Kicker}>Quadro de medalhas<//>
-    <${Entra} i=${1} tag="h3" classe="st-titulo menor">${b.detalhe ? 'Decidido no detalhe' : 'Contagem final'}<//>
-    <ol class="sb-quadro">${ordemMedalhas(b).map((k, n) => {
+  const medida = useRef(null);
+  useCaber(medida, [b]);
+  return html`<${Slide} tipo="medalhas" classe="sb st-mundo st-cabe" i=${i}>
+    <span ref=${medida} hidden></span>
+    <span class="mn-kicker">Quadro de medalhas</span>
+    <h3 class="sb-q-titulo">${b.detalhe ? 'Decidido no detalhe' : 'Contagem final'}</h3>
+    <ol class="sb-encarte">${ordemMedalhas(b).map((k, n) => {
       const l = b.lutadores[k];
-      return html`<li class="entra" style=${{ '--i': 2 + n * 0.5 }}><${Avatar} l=${l} classe="mini" /><span class="sb-nome">${l.nome}</span><${Medalhas} m=${l.medalhas} /></li>`;
+      return html`<li style=${{ '--k': n }}><span class="sb-enc-num">${String(n + 1).padStart(2, '0')}</span>
+        <b style=${{ color: l.cor }}>${l.nome}</b><${Bolinhas} m=${l.medalhas} /></li>`;
     })}</ol>
+    <p class="mn-fio sb-r-pe"><span><i class="sb-leg ouro"></i>ouro <i class="sb-leg prata"></i>prata <i class="sb-leg bronze"></i>bronze</span></p>
   <//>`;
 }
 

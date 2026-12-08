@@ -311,13 +311,6 @@
 .sb-avatar { display: grid; place-items: center; flex: none; width: 14cqw; aspect-ratio: 1; border-radius: 50%; background: var(--lut); color: #000;
   font-size: 6cqw; font-weight: 900; box-shadow: 0 2cqw 6cqw rgba(0, 0, 0, .35); }
 .sb-avatar.mini { width: 8cqw; font-size: 3.6cqw; box-shadow: none; }
-.sb-elenco { display: flex; flex-wrap: wrap; gap: 3cqw 2cqw; }
-.sb-elenco > span { display: flex; flex-direction: column; align-items: center; gap: 1.4cqw; width: 26cqw; min-width: 0; }
-.sb-elenco b { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 3.6cqw; }
-.sb-dupla { display: flex; } .sb-dupla .sb-avatar { width: 17cqw; font-size: 7.4cqw; } .sb-dupla .sb-avatar + .sb-avatar { margin-left: -4cqw; }
-.sb-unidos { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .sb-unidos b { font-weight: 900; }
-.sb-quadro { list-style: none; margin: 1cqw 0 0; padding: 0; display: grid; gap: 1.6cqw; }
-.sb-quadro li { display: grid; grid-template-columns: 8cqw minmax(0, 1fr) auto; align-items: center; gap: 2.4cqw; min-height: 9cqw; font-size: 3.8cqw; }
 .sb-medalhas { display: inline-flex; gap: 2.4cqw; align-items: center; }
 .sb-med { display: inline-flex; align-items: center; gap: 1cqw; font-weight: 800; font-variant-numeric: tabular-nums; }
 .sb-med i { width: 3.2cqw; height: 3.2cqw; border-radius: 50%; box-shadow: inset 0 -.4cqw 0 rgba(0, 0, 0, .25); }
@@ -446,7 +439,7 @@
 /* Bloco do pódio: a cor do lutador, chapada. */
 .sb-bloco { border: 1px solid rgb(255 255 255 / .16); background: color-mix(in srgb, var(--lut) 34%, rgb(0 0 0 / .3)); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* Listas no jeito do Spotify: linhas com superfície própria e número à esquerda. */
-.st-lista > li, .sb-quadro > li { padding: 1.6cqw 2.4cqw; border-radius: 2cqw; background: rgb(255 255 255 / .06); }
+.st-lista > li { padding: 1.6cqw 2.4cqw; border-radius: 2cqw; background: rgb(255 255 255 / .06); }
 @media (prefers-reduced-transparency: reduce) { .st-vidro, .vidro-ctrl { background: var(--sup-2); } }
 @media (prefers-contrast: more) { .st-vidro, .vidro-ctrl, .sb-bloco { background: var(--sup-2); border-color: #fff; } }
 /* Resumo sem cortes (1.19.1): o nome e o artista encolhem pelo comprimento (--tam) e quebram a linha; as cinco
@@ -477,7 +470,7 @@
 .st-mundo[data-faixa="boa"] { --mn-campo: #4f1430; --mn-destaque: #faafc9; }
 .st-mundo[data-faixa="alta"] { --mn-campo: #2a1d63; --mn-destaque: #ffd23f; }
 .st-player .st.su-story.st-mundo { background: var(--mn-tinta); }
-.st-player .st.su-story.st-mundo:is(.s-sintonia, .s-sintonia_musica, .mn-suspense-ameixa) { background: var(--mn-sintonia); }
+.st-player .st.su-story.st-mundo:is(.s-sintonia, .s-sintonia_musica, .mn-suspense-ameixa, .sb.s-afinada) { background: var(--mn-sintonia); }
 .st-player .st.su-story.st-mundo.s-poster[data-faixa] { background: var(--mn-campo); }
 .st-mundo .st-fundo, .st-mundo .st-veu { display: none; }
 .st-mundo .st-conteudo { justify-content: flex-start; gap: 4cqw; padding: 22cqw 6cqw 18cqw; }
@@ -644,8 +637,8 @@
 
 /* 6a. Em sintonia */
 .mn-sintonia-logo { width: 100%; }
-.st-mundo.s-sintonia .mn-palco { position: relative; top: auto; width: 100%; height: calc(20cqw * var(--e, 1)); transition: none; }
-.st-mundo.s-sintonia .mn-grupo { top: auto; bottom: 0; height: 30cqw; transform: scale(calc(.66 * var(--e, 1))); transform-origin: 50% 100%; }
+.st-mundo:is(.s-sintonia, .sb.s-afinada) .mn-palco { position: relative; top: auto; width: 100%; height: calc(20cqw * var(--e, 1)); transition: none; }
+.st-mundo:is(.s-sintonia, .sb.s-afinada) .mn-grupo { top: auto; bottom: 0; height: 30cqw; transform: scale(calc(.66 * var(--e, 1))); transform-origin: 50% 100%; }
 .mn-sintonia-num { display: grid; gap: 1cqw; }
 .mn-sintonia-mega { font-size: calc(28cqw * var(--e, 1)); line-height: .84; font-weight: 900; letter-spacing: -.04em;
   font-variant-numeric: tabular-nums; color: var(--rosa); }
@@ -1038,3 +1031,26 @@
 @media (prefers-reduced-motion: reduce) { .st-slot.ativo .sb-rodada .st-conteudo > * { animation: none; } }
 @media (forced-colors: active) { .sb-pilula i { forced-color-adjust: none; } }
 .sb-rodada .sb-grade { grid-template-columns: repeat(auto-fit, minmax(19cqw, 1fr)); gap: calc(5cqw * var(--e, 1)) 2cqw; } /* 4 pessoas numa linha só */
+
+/* Batalha no mundo novo (passo 3): dupla afinada no ameixa e quadro de medalhas em encarte. */
+.st-mundo.sb:is(.s-afinada, .s-medalhas) .st-conteudo { display: flex; flex-direction: column; gap: calc(3.4cqw * var(--e, 1)); padding: 22cqw 6cqw 0; }
+.st-mundo.sb:is(.s-afinada, .s-medalhas) .st-conteudo::after { content: ''; flex: none; height: 6cqw; } /* folga como item: o useCaber enxerga */
+.st-mundo .sb-af-nomes { margin: 0; font-size: calc(10cqw * var(--e, 1)); line-height: .92; font-weight: 900; letter-spacing: -.035em; overflow-wrap: break-word; text-wrap: balance; }
+.st-mundo .sb-q-titulo { margin: 0; font-size: calc(13cqw * var(--e, 1)); line-height: .88; font-weight: 900; letter-spacing: -.045em; color: #fff; text-wrap: balance; }
+.sb-encarte { list-style: none; margin: auto 0; padding: 0; display: grid; border-top: 1px solid rgb(255 255 255 / .2); }
+.sb-encarte li { display: grid; grid-template-columns: 7cqw minmax(0, 1fr); align-items: center; gap: .8cqw 2.4cqw;
+  padding: calc(2.6cqw * var(--e, 1)) 0; border-bottom: 1px solid rgb(255 255 255 / .14); }
+.sb-enc-num { grid-row: span 2; align-self: start; padding-top: .8cqw; font-size: calc(3cqw * var(--e, 1)); font-weight: 800; font-variant-numeric: tabular-nums; color: rgb(255 255 255 / .6); }
+.sb-encarte b { font-size: calc(6cqw * var(--e, 1)); line-height: 1; font-weight: 900; letter-spacing: -.02em; overflow-wrap: break-word; }
+.sb-bolinhas { display: flex; flex-wrap: wrap; gap: 1.2cqw; min-height: 3.4cqw; }
+.sb-bolinhas i, .sb-leg { display: inline-block; width: calc(3.4cqw * var(--e, 1)); aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 -.5cqw 0 rgb(0 0 0 / .28), inset 0 1px 0 rgb(255 255 255 / .4); }
+.sb-leg { width: 2.6cqw; margin: 0 .8cqw 0 2cqw; vertical-align: -.2cqw; } .sb-leg:first-child { margin-left: 0; }
+:is(.sb-bolinhas i, .sb-leg).ouro { background: var(--ouro); } :is(.sb-bolinhas i, .sb-leg).prata { background: var(--prata); } :is(.sb-bolinhas i, .sb-leg).bronze { background: var(--bronze); }
+.st-slot.ativo .sb:is(.s-afinada, .s-medalhas) .st-conteudo > * { animation: mn-entra-curto .5s var(--sai) both; }
+.st-slot.ativo .sb:is(.s-afinada, .s-medalhas) .st-conteudo > :nth-child(3) { animation-delay: 90ms; }
+.st-slot.ativo .sb:is(.s-afinada, .s-medalhas) .st-conteudo > :nth-child(4) { animation-delay: 160ms; }
+.st-slot.ativo .sb:is(.s-afinada, .s-medalhas) .st-conteudo > :nth-child(n+5) { animation-delay: 260ms; }
+.st-slot.ativo .sb-encarte li { animation: mn-entra-curto .44s var(--sai) both; animation-delay: calc(240ms + var(--k) * 80ms); }
+@media (prefers-reduced-motion: reduce) { .st-slot.ativo .sb:is(.s-afinada, .s-medalhas) .st-conteudo > *, .st-slot.ativo .sb-encarte li { animation: none; } }
+@media (forced-colors: active) { .sb-bolinhas i, .sb-leg { forced-color-adjust: none; } }
+.st-mundo.sb.s-afinada .mn-sintonia-logo { margin-top: auto; } /* o bloco fica no meio, o rodapé embaixo */

@@ -170,19 +170,20 @@ export function Suspense({ tipo, pergunta, alturas, classe = '', i, deps }) {
   <//>`;
 }
 
-// V2.0: abertura do Wrapped no preto de respiro, com a logo em 3D e as horas da vida inteira.
+// V2.0: abertura do Wrapped em dois tempos, sempre no preto de respiro: "<nome>, quantas horas de música tem a sua vida?"
+// e, na revelação, as barras assentam e vêm o período, as horas gigantes e os dias.
 export function Intro({ d, ativo, i }) {
-  const dias = d.horas / 24, titulo = useRef(null);
-  useCaberCaixa(titulo, [d]);
-  return html`<${Slide} tipo="intro" classe="st-mundo" i=${i}>
-    <span class="mn-kicker">SyncUp Wrapped · vida toda</span>
-    <h2 ref=${titulo} class="mn-intro-titulo">${d.nome},<br />sua vida no ${d.aproximado ? 'Last.fm' : 'Spotify'}</h2>
-    <p class="mn-intro-periodo">${mesAno(d.inicio)} → ${mesAno(d.fim)}</p>
-    <div class="mn-intro-palco"><${Barras3D} alturas=${LOGO.map(([h]) => h)} /></div>
-    <p class="mn-intro-horas"><b>${aprox(d.aproximado)}<${Contador} valor=${d.horas} ativo=${ativo} /></b><span>horas de música</span></p>
-    <p class="mn-intro-desc">Isso dá <strong>${fmtNum(dias, 1)} dias inteiros</strong> sem parar, em ${fmtNum(d.dias_com_musica)} ${d.dias_com_musica === 1 ? 'dia' : 'dias'} com música.</p>
-    ${d.aproximado && html`<p class="mn-nota">${NOTA_APROX}</p>`}
-  <//>`;
+  const dias = d.horas / 24, bloco = useRef(null);
+  useCaberCaixa(bloco, [d]);
+  return html`<${Revelacao} tipo="intro" classe="mn-intro" i=${i} ativo=${ativo} deps=${[d]}
+    pergunta=${`${d.nome}, quantas horas de música tem a sua vida?`}
+    revela=${(revelado) => html`<div ref=${bloco} class="mn-intro-bloco">
+      <span class="mn-kicker">SyncUp Wrapped · vida toda no ${d.aproximado ? 'Last.fm' : 'Spotify'}</span>
+      <p class="mn-intro-periodo">${mesAno(d.inicio)} → ${mesAno(d.fim)}</p>
+      <p class="mn-intro-horas"><b>${aprox(d.aproximado)}<${Contador} valor=${d.horas} ativo=${ativo && revelado} /></b><span>horas de música</span></p>
+      <p class="mn-intro-desc">Isso dá <strong>${fmtNum(dias, 1)} dias inteiros</strong> sem parar, em ${fmtNum(d.dias_com_musica)} ${d.dias_com_musica === 1 ? 'dia' : 'dias'} com música.</p>
+      ${d.aproximado && html`<p class="mn-nota">${NOTA_APROX}</p>`}
+    </div>`} />`;
 }
 
 // V2.0: o artista da vida em dois tempos: "Quem mais tocou na sua vida?" no preto e, na revelação, o violeta sobe

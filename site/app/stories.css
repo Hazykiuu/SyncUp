@@ -749,16 +749,11 @@
   font-size: max(13px, 3.6cqw); color: rgb(255 255 255 / .88); }
 .st-mundo .mn-fio strong { color: #fff; }
 
-.st-mundo.s-intro .st-conteudo { gap: 3cqw; }
-.mn-intro-titulo { margin: 0; overflow: hidden; overflow-wrap: anywhere; font-size: calc(12cqw * var(--e, 1)); line-height: .92;
-  font-weight: 900; letter-spacing: -.04em; text-wrap: balance; color: #fff; }
-.mn-intro-periodo { margin: 0; font-size: max(13px, 3.8cqw); font-weight: 800; color: rgb(255 255 255 / .7); }
-.mn-intro-palco { position: relative; height: 34cqw; margin: 2cqw 0 4cqw; }
-.mn-intro-palco .mn-palco { top: 0; height: 100%; transition: none; }
-.mn-intro-palco .mn-grupo { transform: rotateX(-10deg) rotateY(-24deg) scale(.6); transform-origin: 50% 100%; }
-.st-slot.ativo .s-intro .mn-intro-palco .mn-grupo { animation: mn-gira-pequeno 6s ease-in-out infinite alternate; }
+.st-mundo.mn-intro { --mn-campo: var(--mn-tinta); } /* a abertura não ganha cor: o campo continua preto */
+.mn-revela .mn-intro-bloco { top: 58cqw; bottom: 6cqw; display: flex; flex-direction: column; gap: calc(3.4cqw * var(--e, 1)); overflow: hidden; }
+.mn-intro-periodo { margin: 0; font-size: max(13px, calc(4.4cqw * var(--e, 1))); font-weight: 800; color: rgb(255 255 255 / .7); }
 .mn-intro-horas { margin: 0; display: grid; gap: .6cqw; }
-.mn-intro-horas b { font-size: 24cqw; line-height: .84; font-weight: 900; letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: #fff; }
+.mn-intro-horas b { font-size: calc(30cqw * var(--e, 1)); line-height: .84; font-weight: 900; letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: #fff; }
 .mn-intro-horas span { font-size: max(14px, 4.2cqw); font-weight: 800; color: var(--verde); }
 .st-mundo .mn-intro-desc { margin: 0; font-size: max(14px, 4cqw); line-height: 1.35; color: rgb(255 255 255 / .88); }
 .mn-intro-desc strong { color: #fff; }
@@ -786,14 +781,14 @@
 .st-mundo.s-trilha .st-conteudo { gap: 3cqw; padding-bottom: 8cqw; }
 .mn-mosaico .st-capa { border-radius: 1.2cqw; }
 
-.st-slot.ativo :is(.s-intro, .s-primeira, .s-top_artistas, .s-top_musicas, .s-trilha) .st-conteudo > * { animation: mn-entra-curto .46s var(--sai) both; }
-.st-slot.ativo :is(.s-intro, .s-primeira, .s-top_artistas, .s-top_musicas, .s-trilha) .st-conteudo > :nth-child(2) { animation-delay: 90ms; }
-.st-slot.ativo :is(.s-intro, .s-primeira, .s-top_artistas, .s-top_musicas, .s-trilha) .st-conteudo > :nth-child(3) { animation-delay: 180ms; }
-.st-slot.ativo :is(.s-intro, .s-primeira, .s-top_artistas, .s-top_musicas, .s-trilha) .st-conteudo > :nth-child(n+4) { animation-delay: 260ms; }
+.st-slot.ativo :is(.s-primeira, .s-top_artistas, .s-top_musicas, .s-trilha) .st-conteudo > * { animation: mn-entra-curto .46s var(--sai) both; }
+.st-slot.ativo :is(.s-primeira, .s-top_artistas, .s-top_musicas, .s-trilha) .st-conteudo > :nth-child(2) { animation-delay: 90ms; }
+.st-slot.ativo :is(.s-primeira, .s-top_artistas, .s-top_musicas, .s-trilha) .st-conteudo > :nth-child(3) { animation-delay: 180ms; }
+.st-slot.ativo :is(.s-primeira, .s-top_artistas, .s-top_musicas, .s-trilha) .st-conteudo > :nth-child(n+4) { animation-delay: 260ms; }
 .st-slot.ativo .mn-rank-item { animation: mn-entra-curto .44s var(--sai) both; animation-delay: calc(200ms + var(--k) * 70ms); }
 .st-slot.ativo .mn-rank-trilho i { animation: mn-cresce .7s var(--sai) both; animation-delay: calc(300ms + var(--k) * 70ms); }
 @media (prefers-reduced-motion: reduce) {
-  .st-slot.ativo :is(.s-intro, .s-primeira, .s-top_artistas, .s-top_musicas, .s-trilha) :is(.st-conteudo > *, .mn-rank-item, .mn-rank-trilho i, .mn-grupo) { animation: none; }
+  .st-slot.ativo :is(.s-primeira, .s-top_artistas, .s-top_musicas, .s-trilha) :is(.st-conteudo > *, .mn-rank-item, .mn-rank-trilho i, .mn-grupo) { animation: none; }
 }
 
 /* Movimento menos duro (08/12): troca de story com fade curto, barras da logo nascendo do chão e pôster em cascata.

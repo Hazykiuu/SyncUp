@@ -27,6 +27,8 @@ class Configuracao:
     # Só as demos do app web: nomes de artistas e músicas que parecem de verdade (inventados).
     # Desligado, nada muda (o golden master depende dos nomes numerados).
     nomes_plausiveis: bool = False
+    # Só as demos: dorme das 0 h às 8 h, senão os plays de 10 em 10 min viram uma sessão sem fim.
+    com_noites: bool = False
 
     def validar(self) -> None:
         """Verifica limites e espaço para os exemplos obrigatórios."""
@@ -255,7 +257,8 @@ def gerar_zip(destino: str | Path, configuracao: Configuracao | None = None) -> 
                     titulo = _TITULOS[(n * 7 + faixa) % len(_TITULOS)]
                     album = _TITULOS[(n * 3 + faixa // 5) % len(_TITULOS)]
                 pulado = rng.random() < 0.15
-                instante = inicio + timedelta(minutes=indice * 10, seconds=rng.randint(0, 59))
+                minutos = (indice // 96) * 1440 + 480 + (indice % 96) * 10 if config.com_noites else indice * 10
+                instante = inicio + timedelta(minutes=minutos, seconds=rng.randint(0, 59))
                 evento = {
                     'ts': instante.isoformat(timespec='seconds').replace('+00:00', 'Z'),
                     'username': f'usuario_ficticio_{config.seed}',

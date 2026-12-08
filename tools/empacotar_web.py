@@ -34,6 +34,7 @@ def empacotar(destino: Path = APP) -> Path:
             'linhas': 40_000,
             'artistas': 250,
             'nomes_plausiveis': True,
+            'com_noites': True,
             'proporcao_various_artists': 0,
             **ajustes,
         }

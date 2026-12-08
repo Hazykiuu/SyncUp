@@ -74,18 +74,22 @@ def test_menos_movimento_troca_direto(nova_pagina, site_url):
     expect(player).to_be_focused()  # sem a transição, o foco vai direto para o player
 
 
+REVELACOES = {'wrapped': ['intro', 'artista', 'recorde', 'arquetipo'], 'match': ['dueto'], 'batalha': ['medalhas']}
+
+
 @pytest.mark.parametrize('movimento', ['no-preference', 'reduce'])
-def test_wrapped_revela_em_dois_tempos(nova_pagina, site_url, movimento):
-    """Abertura, artista, recorde e arquétipo: sem spoiler no suspense, o toque revela sem trocar de story e tudo cabe."""
+@pytest.mark.parametrize('modo', list(REVELACOES))
+def test_revela_em_dois_tempos(nova_pagina, site_url, modo, movimento):
+    """Suspense no preto e sem spoiler, o toque revela sem trocar de story e tudo cabe (Wrapped, Match e Batalha)."""
     pagina = nova_pagina(viewport={'width': 360, 'height': 740}, reduced_motion=movimento)
-    player = _abrir_exemplo(pagina, site_url, 'wrapped')
+    player = _abrir_exemplo(pagina, site_url, modo)
     player.focus()
     player.press(' ')  # pausa: o story não troca sozinho no meio do teste
     tipos = pagina.eval_on_selector_all(
         '.resultado .st-player:visible .st-slot section',
         'ss => ss.map(s => [...s.classList].find(c => c.startsWith("s-")).slice(2))')
     contador = player.locator('.st-contador')
-    for tipo in ['intro', 'artista', 'recorde', 'arquetipo']:
+    for tipo in REVELACOES[modo]:
         player.press('Home')
         for _ in range(tipos.index(tipo)):
             player.press('ArrowRight')
@@ -93,6 +97,11 @@ def test_wrapped_revela_em_dois_tempos(nova_pagina, site_url, movimento):
         expect(story).to_have_class(re.compile(r'\bmn-dois-tempos\b'))
         expect(story).not_to_have_class(re.compile(r'\bmn-revelado\b'))
         expect(story.locator('.mn-revela')).to_be_hidden()  # sem spoiler, nem para o leitor de tela
+        pagina.wait_for_timeout(400)
+        # Nada da revelação vaza no suspense: o campo ainda fechado, o fundo do story no preto e a pergunta à vista.
+        suspense = story.evaluate('''s => [getComputedStyle(s.querySelector('.mn-campo')).clipPath, getComputedStyle(s).backgroundColor,
+          getComputedStyle(s.querySelector('.mn-pergunta')).visibility]''')
+        assert suspense[0].startswith('inset(100%') and suspense[1] in ('rgb(12, 11, 16)', 'rgba(0, 0, 0, 0)') and suspense[2] == 'visible', (tipo, suspense)
         antes = contador.inner_text()
         story.get_by_role('button', name='Toque para revelar').click()
         expect(story).to_have_class(re.compile(r'\bmn-revelado\b'))

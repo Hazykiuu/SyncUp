@@ -39,7 +39,11 @@ Histórico: a Pista de baile + Videokê foi prototipada e recusada ("cara de bar
   - *Artista da vida*: "Quem mais tocou na sua vida?" → violeta + dourado, capa ao lado do nome, horas e fatos.
   - *Dia recorde*: "Qual foi o seu dia mais musical?" → vinho + rosa, data, horas, frase e a música repetida.
   - *Arquétipo*: "Que tipo de ouvinte você é?" → cobre + creme, ícone ao lado do nome, explicação e chips.
-  - Os 2 suspenses separados saíram: o Wrapped tem 2 stories a menos. Rankings, relógio e anos ficaram como estavam. Teste: `test_wrapped_revela_em_dois_tempos` (sem spoiler, toque não troca de story, tudo cabe a 360 px, com e sem menos movimento).
+  - Os 2 suspenses separados saíram: o Wrapped tem 2 stories a menos. Rankings, relógio e anos ficaram como estavam.
+- **Revelações no Match e na Batalha (08/12, aprovadas por capturas, commits `a5dd491`, `0345b3f`, `d256eea`):**
+  - *Match*: o suspense e o pôster viraram o story `dueto`: "Qual é o dueto mais afinado?" → campo do nível do par com %, nomes, nível, refrão e rodapé "SyncUp · Match". Não usar o tipo `poster` num story em dois tempos: ele herda as regras `.s-poster` (fundo e barras da revelação já no suspense).
+  - *Batalha*: o suspense e o quadro de medalhas viraram um story só (o quadro já entrega o placar, então a revelação é nele, não no pódio): "Quem levou a Batalha?" → ardósia com o encarte `01…` e as bolinhas. O pódio segue como último story, em violeta.
+  - Teste `test_revela_em_dois_tempos` (Wrapped, Match e Batalha, com e sem menos movimento): suspense no preto com o campo fechado, sem spoiler, toque não troca de story e tudo cabe a 360 px. Quadro com 6 nomes longos conferido em `test_batalha_chega_ao_fim_dos_stories`.
 - **Movimento (08/12, pedido do Carlos: "alguns slides estão muito duros"):** fade de 0,34 s na troca de story, `--sai` mais macio no mundo novo (`cubic-bezier(.22, 1, .36, 1)`), barras nascendo do chão com quique e pôster em cascata. Com menos movimento, nada anima (conferido nos 27 stories).
 - **Match no mundo novo (08/12, aprovado por capturas, commits `5c03d95`, `0d8e2fd`, `d74c948`):** 5 stories em `.st-mundo`.
   - *Abertura* no preto: barras 3D da logo e o elenco, cada nome na cor da pessoa; nomes longos quebram a linha, nunca são cortados.

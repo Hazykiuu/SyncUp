@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+## [2.2.0] — 2026-12-09
+
+O SyncUp ganha IA (eras do gosto e frase do pôster) e movimento nos stories e na página inicial.
+
 ### Adicionado
 - **Anel de capas na página inicial:** 16 capas giram devagar num anel 3D embaixo de "Nenhum servidor". Se o aparelho já usou o SyncUp com "Capas e som", entram as capas do Spotify guardadas nele (com o logo do Spotify); senão, as do exemplo. Nada sai do aparelho, e quem nunca usou não ganha banco novo. Para fora da tela e fica parado com "menos movimento".
 - **Stories com movimento (Wrapped):** três stories ganharam animação, com ideias da galeria motionsites.ai no estilo do SyncUp. Top artistas: o top 5 passa do 5º ao 1º com o nome gigante atrás da foto e o campo trocando de cor. Top músicas: as capas chegam correndo, a nº 1 fica grande com o vinil saindo de trás e girando, e as outras ficam numa estante de lombadas nas cores da logo. Sua trilha: as 9 capas giram num anel 3D e pousam no mosaico. Tudo congela com o story pausado e fica parado com "menos movimento".

@@ -36,3 +36,31 @@ def test_notas_da_pauta_nao_cobrem_o_texto_do_rodape(nova_pagina, site_url, larg
         assert not (
             cruza and n['y'] < texto['y'] + texto['height'] and n['y'] + n['height'] > texto['y']
         )
+
+
+SEMEAR_CAPAS = """() => new Promise((ok) => {
+  const p = indexedDB.open('syncup-capas', 1);
+  p.onupgradeneeded = () => p.result.createObjectStore('capas');
+  p.onsuccess = () => {
+    const t = p.result.transaction('capas', 'readwrite');
+    for (let i = 0; i < 10; i++) t.objectStore('capas').put({ url: `https://i.scdn.co/image/t${i}`, quando: Date.now() }, `k${i}`);
+    t.oncomplete = () => { p.result.close(); ok(); };
+  };
+})"""
+
+
+def test_anel_de_capas_usa_as_guardadas_no_aparelho(page, site_url):
+    page.route('https://i.scdn.co/**', lambda r: r.fulfill(status=204))
+    page.goto(f'{site_url}/')
+    # Visitante novo: capas do exemplo, sem logo do Spotify e sem criar banco no aparelho.
+    expect(page.locator('.respiro-fonte')).to_be_hidden()
+    assert 'fixtures/capas' in page.locator('.respiro-giro img').first.get_attribute('src')
+    assert 'syncup-capas' not in page.evaluate(
+        'indexedDB.databases().then((d) => d.map((x) => x.name))'
+    )
+    page.evaluate(SEMEAR_CAPAS)
+    page.reload()
+    expect(page.locator('.respiro-fonte')).to_be_visible()
+    expect(page.locator('.respiro-giro img').first).to_have_attribute(
+        'src', 'https://i.scdn.co/image/t0'
+    )

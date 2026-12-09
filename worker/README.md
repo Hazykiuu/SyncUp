@@ -28,7 +28,7 @@ npx wrangler secret put GEMINI_CHAVE
 
 O último comando pede a chave. Cole a chave ali, no terminal, e em nenhum outro lugar.
 
-4. O `deploy` mostra o endereço do Worker (algo como `https://syncup-ia.<sua-conta>.workers.dev`). Esse endereço vai em `ENDERECO_IA`, no `site/app/js/ia.js`. Ele não é segredo.
+4. O `deploy` mostra o endereço do Worker (algo como `https://syncup-ia.<sua-conta>.workers.dev`; o do SyncUp é `https://syncup-ia.syncup.workers.dev`). Esse endereço vai em `ENDERECO_IA`, no `site/app/js/ia.js`. Ele não é segredo.
 
 ## Conferir
 

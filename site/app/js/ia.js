@@ -4,7 +4,7 @@
 import { cacheIndexedDB } from './capas.js';
 
 // Endereço do Worker publicado (não é segredo). Vazio: IA desligada, tudo pelo plano B.
-export const ENDERECO_IA = '';
+export const ENDERECO_IA = 'https://syncup-ia.syncup.workers.dev';
 const DIA = 86_400_000;
 const VALIDADE = 30 * DIA;
 const VERSAO = 'v1:'; // muda quando o pedido ao Gemini mudar, para não misturar respostas antigas

@@ -4,6 +4,7 @@ import { HISTORICO_CURTO } from './calculo.js';
 import { html, useMemo, useRef, useState } from 'preact-htm';
 import { AVISO_ARQUETIPOS, formatarValor, REGRAS } from './calculo.js';
 import { criarBuscador } from './capas.js';
+import { criarIA } from './ia.js';
 import { chegar, chegarPouco, mostrarResultado } from './chegada.js';
 import { avisoPoster, compartilhar, desenharPoster, segundos } from './poster.js';
 import { Pessoa, Processando } from './envio.js';
@@ -69,6 +70,7 @@ function marcarCapasLastfm(d, capas) {
 
 // Criado quando os stories ligam capas e som: antes disso nem o IndexedDB é aberto.
 let buscador = null;
+let ia = null; // gêneros pela IA (eras do gosto), criada ao ligar as capas
 
 export function Wrapped() {
   const [nome, setNome] = useState('');
@@ -140,9 +142,10 @@ export function Wrapped() {
   // Guardado no navegador: endereços das capas e as escutas baixadas do Last.fm. Apaga tudo na hora.
   const apagarCapas = async () => {
     // Ação que não tem volta: confirma antes (a busca refaz tudo, mas leva tempo e usa a rede).
-    if (!confirm('Apagar as capas, as fotos e as escutas do Last.fm guardadas neste navegador? Na próxima vez elas serão buscadas de novo.')) return;
+    if (!confirm('Apagar as capas, as fotos, os gêneros e as escutas do Last.fm guardados neste navegador? Na próxima vez elas serão buscadas de novo.')) return;
     buscador ??= criarBuscador();
-    await Promise.all([buscador.apagarTudo(), armazemLastfm().apagarTudo()]);
+    ia ??= criarIA();
+    await Promise.all([buscador.apagarTudo(), ia.apagarTudo(), armazemLastfm().apagarTudo()]);
     setAviso('Dados guardados apagados deste navegador.');
   };
 

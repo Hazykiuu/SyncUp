@@ -2,6 +2,21 @@
 
 ## [Não lançado]
 
+## [2.0.0] — 2026-12-09
+
+Os stories dos 4 modos ganham um visual novo, e o SyncUp passa a ser só o site e o app no navegador.
+
+### Novo
+- **Stories num visual novo:** campos de cor chapada, as 4 barras da logo em 3D como personagem, números gigantes e capas nítidas, na Dupla, no Wrapped, no Match e na Batalha.
+- **Revelações em dois tempos:** primeiro a pergunta no preto, com as barras girando ("Quem mais tocou na sua vida?"), e depois o campo de cor sobe com a resposta. Revela sozinho em 2,4 s ou com um toque em "Toque para revelar". Está na abertura, no artista da vida, no dia recorde e no arquétipo do Wrapped, no dueto mais afinado do Match e no quadro de medalhas da Batalha. Com "menos movimento" ligado, a troca é direta.
+- **A cor diz o nível:** na Dupla e no Match, o campo da revelação muda com a compatibilidade (ardósia, cobre, vinho ou violeta com dourado).
+- **Pôster "Capa do disco":** novo pôster PNG de 1080×1920 da Dupla, do Wrapped, do Match e da Batalha.
+- **Aurômetro:** um segredo escondido no Wrapped.
+
+### Mudado
+- **Dupla:** 3 stories curtos de suspense antes de *Frente a frente*, *Em sintonia* e *A música em sintonia*, e capas nos stories 3 a 6.
+- **Exemplo:** toca músicas de uma playlist de verdade, e os dados de exemplo têm noites de sono (antes saía uma "sessão" de 3.379 h).
+
 ### Removido
 - **App para PC (Gradio) e notebook:** o SyncUp passa a ser só o site e o app no navegador. Saem o motor Python, a interface Gradio, os testes de paridade entre Python e JavaScript e o notebook do CRISP-DM. O Grupo, o ListenBrainz, os gêneros do MusicBrainz e a playlist da festa existiam só no PC. Tudo isso continua no release v1.28.0. No navegador, a mensagem de arquivo grande demais não manda mais para o app para PC.
 

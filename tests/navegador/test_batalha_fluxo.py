@@ -82,7 +82,7 @@ def test_poster_com_nomes_longos_nada_cortado_nem_sobreposto(
     for k in campeoes:
         assert NOMES[k] in escritos, f'{NOMES[k]} cortado: {escritos}'
     if titulo:
-        assert titulo.upper() in escritos
+        assert titulo.upper() in escritos.upper()
     assert any(t['t'].endswith('87,4%') for t in textos), escritos
     fora = [t['t'] for t in textos if t['x0'] < 89 or t['x1'] > 991]
     assert not fora, fora
@@ -172,6 +172,19 @@ def test_batalha_chega_ao_fim_dos_stories(page, site_url, tmp_path, pessoas):
     vistos = _ate_o_fim(page)
     rodadas = _confere_rodadas(page, vistos)
     assert 1 <= len(rodadas) <= 10
+    if (
+        pessoas == 6
+    ):  # quadro em dois tempos com 6 nomes longos: revela no toque e nada sai da caixa
+        player = page.locator('#resultado-batalha .st-player')
+        player.press('ArrowLeft')
+        quadro = player.locator('.st-slot.ativo .s-medalhas')
+        quadro.get_by_role('button', name='Toque para revelar').click()
+        expect(quadro).to_have_class(re.compile(r'\bmn-revelado\b'))
+        page.wait_for_timeout(1800)
+        caixa = quadro.evaluate("""s => { const b = s.querySelector('.sb-q-bloco'), r = b.getBoundingClientRect(), c = s.getBoundingClientRect();
+          return [b.scrollHeight - b.clientHeight, r.bottom - c.bottom, b.innerText]; }""")
+        assert caixa[0] <= 1 and caixa[1] <= 1, caixa
+        assert all(n in caixa[2] for n in NOMES[:6]), caixa[2]
 
 
 def test_ver_de_novo_e_poster_usam_os_mesmos_temas(page, site_url):

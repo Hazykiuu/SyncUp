@@ -7,6 +7,7 @@ import { criarBuscador } from './capas.js';
 import { chegar, chegarPouco, mostrarResultado } from './chegada.js';
 import { avisoPoster, compartilhar, desenharPoster, segundos } from './poster.js';
 import { Pessoa, Processando } from './envio.js';
+import { Aurometro } from './aurometro.js';
 import { armazemLastfm, chave as chaveLastfm } from './lastfm.js';
 import { Opcoes, PADRAO } from './opcoes.js';
 import { ICONE, SomStories, destravarSom, TRILHA_EXEMPLO } from './som.js';
@@ -158,6 +159,7 @@ export function Wrapped() {
   };
 
   return html`
+    <${Aurometro} />
     <div class="pessoas uma">
       <${Pessoa} rotulo="♪" titulo="Seu histórico" cor="verde" nome=${nome} aoMudarNome=${setNome} arquivos=${arquivos} aoMudarArquivos=${setArquivos} desabilitado=${ocupado} />
     </div>

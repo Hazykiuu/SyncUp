@@ -11,31 +11,16 @@ permissions:
 
 jobs:
   testes:
-    # No Linux o nome do check fica igual ao de hoje ("Python 3.10"): a protecao da main nao muda.
-    name: Python ${{ matrix.python }}${{ matrix.os == 'windows-latest' && ' (Windows)' || '' }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest]
-        python: ['3.10', '3.12']
-        include:
-          - os: windows-latest
-            python: '3.12'
-          # O "py -3" do iniciar.bat pega o Python mais novo instalado; o 3.13+ usa o pandas 2.3.3.
-          - os: windows-latest
-            python: '3.14'
+    # O nome do check continua "Python 3.10": a proteção da main não muda.
+    name: Python 3.10
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python }}
+          python-version: '3.10'
           cache: pip
           cache-dependency-path: requirements*.txt
-      # A paridade do Wrapped roda o motor JS do app no Node (sem Node, o teste seria pulado).
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
       - name: Instalar dependências
         run: python -m pip install -r requirements-dev.txt
       - name: Testes

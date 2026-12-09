@@ -1,4 +1,4 @@
-// Match no app web: o mesmo cálculo de perfil_gosto.py e conciliacao.py, em JS puro.
+// Match no app web, em JS puro.
 // Perfil = rankings (top 50 artistas e músicas em três janelas); compatibilidade = cosseno dos artistas ponderados.
 import { compararTexto, TEMPO_MINIMO_PLAY_MS } from './calculo.js';
 import { contribuicoes, cosseno, jaccard } from './dupla.js';
@@ -22,6 +22,10 @@ const NIVEIS = [
   [1, 'Compatibilidade baixa', 'Poucos pontos em comum, mas ótimo para sair da bolha.'],
   [0, 'Mundos diferentes', 'Quase nada em comum nos rankings enviados.'],
 ];
+
+// Campo dos pôsteres pelo nível (decisão do Carlos): os dois baixos = ardósia, Boa = cobre, Alta = vinho, Sintonia rara = violeta + dourado.
+const FAIXA_DO_NIVEL = { 'Sintonia rara': 'alta', 'Alta compatibilidade': 'boa', 'Boa compatibilidade': 'media' };
+export const faixaDoNivel = (nivel) => FAIXA_DO_NIVEL[nivel] || 'baixa';
 
 export const TOPO_DA_ESCALA = NIVEIS[0][0]; // a tela mostra: a partir daqui é "Sintonia rara"
 

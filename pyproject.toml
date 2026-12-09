@@ -1,7 +1,7 @@
 [project]
 name = "syncup"
 version = "1.28.0"
-description = "Comparador local de históricos do Spotify: Dupla, Match, Wrapped e Grupo."
+description = "Histórico do Spotify e do Last.fm no navegador: Wrapped, Dupla, Match e Batalha."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
@@ -15,22 +15,13 @@ minversion = "8.3"
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-ra --strict-config --strict-markers -m 'not navegador'"
-norecursedirs = ["tests/fixtures", "exemplos_ficticios"]
 markers = [
-    "golden: regressão contra referências numéricas previamente salvas",
-    "ui: criação de componentes ou fluxo HTTP local do Gradio",
     "navegador: app web aberto num navegador de verdade (Playwright; requirements-e2e.txt)",
 ]
 
 [tool.ruff]
 target-version = "py310"
 line-length = 100
-extend-exclude = [
-    "tests/fixtures", # Fontes congeladas: hashes do golden master não podem mudar.
-    "exemplos_ficticios",
-    ".syncup_cache",
-    "notebook", # Notebook didático gerado por tools/gerar_notebook.py (estilo compacto p/ Colab).
-]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I", "UP"]

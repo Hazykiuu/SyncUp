@@ -48,9 +48,11 @@ def test_batalha_com_semente_repete_o_sorteio(nova_pagina, site_url):
         rodadas = pagina.locator('#resultado-batalha .rodadas > li h3')
         expect(rodadas).to_have_count(10, timeout=TEMPO)
         sorteios.append(rodadas.all_inner_texts())
+        # Com as noites na demo, às vezes nenhum tema fica fora: a nota só é conferida quando aparece.
         nota = pagina.locator('#resultado-batalha .nota', has_text='Ficaram fora do sorteio')
-        expect(nota).to_contain_text('porque')
-        expect(nota).not_to_contain_text('empataram')
+        if nota.count():
+            expect(nota).to_contain_text('porque')
+            expect(nota).not_to_contain_text('empataram')
     assert sorteios[0] == sorteios[1]
 
 
@@ -70,6 +72,57 @@ def test_menos_movimento_troca_direto(nova_pagina, site_url):
     pagina = nova_pagina(reduced_motion='reduce')
     player = _abrir_exemplo(pagina, site_url, 'wrapped')
     expect(player).to_be_focused()  # sem a transição, o foco vai direto para o player
+
+
+REVELACOES = {
+    'wrapped': ['intro', 'artista', 'recorde', 'arquetipo'],
+    'match': ['dueto'],
+    'batalha': ['medalhas'],
+}
+
+
+@pytest.mark.parametrize('movimento', ['no-preference', 'reduce'])
+@pytest.mark.parametrize('modo', list(REVELACOES))
+def test_revela_em_dois_tempos(nova_pagina, site_url, modo, movimento):
+    """Suspense no preto e sem spoiler, o toque revela sem trocar de story e tudo cabe (Wrapped, Match e Batalha)."""
+    pagina = nova_pagina(viewport={'width': 360, 'height': 740}, reduced_motion=movimento)
+    player = _abrir_exemplo(pagina, site_url, modo)
+    player.focus()
+    player.press(' ')  # pausa: o story não troca sozinho no meio do teste
+    tipos = pagina.eval_on_selector_all(
+        '.resultado .st-player:visible .st-slot section',
+        'ss => ss.map(s => [...s.classList].find(c => c.startsWith("s-")).slice(2))',
+    )
+    contador = player.locator('.st-contador')
+    for tipo in REVELACOES[modo]:
+        player.press('Home')
+        for _ in range(tipos.index(tipo)):
+            player.press('ArrowRight')
+        story = player.locator(f'.st-slot.ativo .s-{tipo}')
+        expect(story).to_have_class(re.compile(r'\bmn-dois-tempos\b'))
+        expect(story).not_to_have_class(re.compile(r'\bmn-revelado\b'))
+        expect(story.locator('.mn-revela')).to_be_hidden()  # sem spoiler, nem para o leitor de tela
+        pagina.wait_for_timeout(400)
+        # Nada da revelação vaza no suspense: o campo ainda fechado, o fundo do story no preto e a pergunta à vista.
+        suspense = story.evaluate("""s => [getComputedStyle(s.querySelector('.mn-campo')).clipPath, getComputedStyle(s).backgroundColor,
+          getComputedStyle(s.querySelector('.mn-pergunta')).visibility]""")
+        assert (
+            suspense[0].startswith('inset(100%')
+            and suspense[1] in ('rgb(12, 11, 16)', 'rgba(0, 0, 0, 0)')
+            and suspense[2] == 'visible'
+        ), (tipo, suspense)
+        antes = contador.inner_text()
+        story.get_by_role('button', name='Toque para revelar').click()
+        expect(story).to_have_class(re.compile(r'\bmn-revelado\b'))
+        expect(contador).to_have_text(antes)
+        pagina.wait_for_timeout(1800)  # campo, barras e conteúdo assentam
+        fora = story.evaluate("""s => { const c = s.getBoundingClientRect();
+          return [...s.querySelectorAll('.mn-revela > *')].flatMap(b => {
+            const r = b.getBoundingClientRect(), erros = [];
+            if (b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1) erros.push(b.className + ' transborda');
+            if (r.bottom > c.bottom + 1 || r.top < c.top - 1) erros.push(b.className + ' fora do story');
+            return erros; }); }""")
+        assert fora == [], (tipo, fora)
 
 
 def test_app_sem_rolagem_lateral_no_celular(nova_pagina, site_url):
@@ -148,7 +201,7 @@ def test_foco_do_teclado_nao_fica_sob_a_barra_no_celular(nova_pagina, site_url):
 
 @pytest.mark.parametrize('nome, mensagem', [
     ('quebrado.zip', 'inválido ou incompleto'),
-    ('grande.zip', 'Use o app para PC'),
+    ('grande.zip', 'grande demais para abrir no navegador'),
     ('outro.json', 'Use o histórico estendido de áudio do Spotify'),
 ])  # fmt: skip
 def test_erro_de_entrada_aparece_na_tela(page, site_url, tmp_path, nome, mensagem):

@@ -1,5 +1,4 @@
 // Números dos gráficos da Dupla no app web (desenhados em HTML por graficos.js, sem Plotly).
-// São os mesmos números das figuras de graficos.py (o app para PC): paridade em tests/test_paridade_dupla.py.
 // Aqui também ficam as frases dos títulos e as escalas: funções puras, testadas em tests/js/graficos.test.mjs.
 import { fmtNum } from './dupla.js';
 import { MESES } from './stories/logica.js';

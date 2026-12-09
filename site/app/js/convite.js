@@ -1,4 +1,4 @@
-// Convite por código (o mesmo formato de convite.py): "SYNCUP1." + base64url(zlib(JSON compacto)).
+// Convite por código: "SYNCUP1." + base64url(zlib(JSON compacto)).
 // Só os rankings viajam. O código vem de fora: tudo é conferido antes de virar perfil.
 import { PERIODOS, TAMANHO_RANKING } from './match.js';
 

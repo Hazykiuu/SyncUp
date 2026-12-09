@@ -116,6 +116,7 @@ test('slides condicionais', async () => {
   const { tiposDoWrapped } = await import('../../site/app/js/stories/logica.js');
   const base = { anos: [{}, {}], quantidade_artistas: 300, habitos: { pulos: 0.2 } };
   assert.equal(tiposDoWrapped(base).length, 14);
+  assert.ok(!tiposDoWrapped(base).some((t) => t.startsWith('suspense_'))); // artista e arquétipo se revelam no próprio story
   const umAno = tiposDoWrapped({ ...base, anos: [{}] });
   assert.ok(!umAno.includes('anos') && umAno.includes('descobertas'));
   assert.ok(!tiposDoWrapped({ ...base, quantidade_artistas: 5 }).includes('descobertas'));
@@ -129,17 +130,21 @@ test('slides condicionais', async () => {
 });
 
 test('stories da dupla: quais entram e as frases', async () => {
-  const { fraseEmComum, frasePosicao, fraseRelogios, tiposDaDupla } = await import('../../site/app/js/stories/logica.js');
+  const { faixaEmComum, fraseEmComum, frasePosicao, fraseRelogios, tiposDaDupla } = await import('../../site/app/js/stories/logica.js');
   const musica = { nome: 'Hit', artista: 'Ana', vezes: 2, minutos: 5 };
   const cheia = { em_comum: [{}], favoritos: [{}, {}], apresentar: [{}], sintonia: { momentos: 3, musica } };
-  assert.deepEqual(tiposDaDupla(cheia), ['abertura', 'em_comum', 'frente', 'apresentar', 'relogios', 'sintonia', 'sintonia_musica', 'poster']);
+  assert.deepEqual(tiposDaDupla(cheia), [
+    'abertura', 'em_comum', 'suspense_frente', 'frente', 'apresentar', 'relogios',
+    'suspense_sintonia', 'sintonia', 'suspense_musica', 'sintonia_musica', 'poster',
+  ]);
   // Sem nada em comum, sem ponte e sem sintonia calculada: fica o esqueleto.
   assert.deepEqual(tiposDaDupla({ em_comum: [], favoritos: [{}, null], apresentar: [], sintonia: null }), ['abertura', 'relogios', 'poster']);
-  // Sintonia calculada, mas nenhuma música ao mesmo tempo: só a tela dos "quase juntos".
+  // Sintonia calculada, mas nenhuma música ao mesmo tempo: só o suspense e a tela dos "quase juntos".
   const quase = tiposDaDupla({ ...cheia, sintonia: { momentos: 0, musica: null } });
-  assert.ok(quase.includes('sintonia') && !quase.includes('sintonia_musica'));
+  assert.ok(quase.includes('suspense_sintonia') && quase.includes('sintonia') && !quase.includes('suspense_musica') && !quase.includes('sintonia_musica'));
 
-  assert.deepEqual([0.05, 0.1, 0.3, 0.6].map(fraseEmComum), ['Cada um no seu som.', 'Alguns pontos em comum.', 'Bastante coisa em comum.', 'Quase a mesma trilha.']);
+  assert.deepEqual([0, 0.199, 0.2, 0.299, 0.3, 0.399, 0.4, 0.93].map(faixaEmComum), ['baixa', 'baixa', 'media', 'media', 'boa', 'boa', 'alta', 'alta']);
+  assert.deepEqual([0.15, 0.25, 0.35, 0.45].map(fraseEmComum), ['Cada um no seu som.', 'Alguns pontos em comum.', 'Bastante coisa em comum.', 'Na mesma trilha.']);
   assert.equal(frasePosicao(14, 'Bruno'), 'No ranking de Bruno, é o 14º.');
   assert.equal(frasePosicao(1, 'Bruno'), 'Também é o nº 1 de Bruno.');
   assert.equal(frasePosicao(null, 'Bruno'), 'Não aparece no ranking de Bruno.');
@@ -216,4 +221,34 @@ test('piso dos desenhos da Batalha: valor maior que 0 sempre aparece; 0 não ace
   assert.equal(piso(0.4, 0.004, 0.05), 0.05);
   assert.equal(piso(0, 0, 0.05), 0);
   assert.equal(piso(64.2, 0.642, 0.05), 0.642);
+});
+
+test('duplaJson e pedidosCapasDupla anexam uri/faixa e ordenam pedidos sem duplicar', async () => {
+  const { compararDupla, pedidosCapasDupla, respostaDupla } = await import('../../site/app/js/dupla.js');
+  const col = (itens) => ({
+    utc: itens.map((x) => x.t), local: itens.map((x) => x.t), ms: itens.map(() => 180_000),
+    musica: itens.map((x) => x.m), artista: itens.map((x) => x.a), uri: itens.map((x) => x.u ?? null),
+    contadores: { recebidos: itens.length, podcasts: 0, ms_invalidos: 0, datas_invalidas: 0, metadados_invalidos: 0, various_artists_encontrados: 0, various_artists_descartados: 0, ignorados: 0, duplicados: 0, validos: itens.length },
+  });
+  const base = Date.UTC(2024, 5, 1, 12, 0, 0);
+  const ca = col([
+    { t: base, a: 'Banda Comum', m: 'Hit A', u: 'spotify:track:AAAAAAAAAAAAAAAAAAAAAA' },
+    { t: base + 60_000, a: 'Banda Comum', m: 'Hit A', u: 'spotify:track:AAAAAAAAAAAAAAAAAAAAAA' },
+    { t: base + 120_000, a: 'Solo A', m: 'Som A', u: 'spotify:track:BBBBBBBBBBBBBBBBBBBBBB' },
+  ]);
+  const cb = col([
+    { t: base + 30_000, a: 'Banda Comum', m: 'Hit A', u: 'spotify:track:AAAAAAAAAAAAAAAAAAAAAA' },
+    { t: base + 180_000, a: 'Solo B', m: 'Som B', u: 'spotify:track:CCCCCCCCCCCCCCCCCCCCCC' },
+  ]);
+  const { dupla } = respostaDupla(compararDupla(ca, cb, 'Ana', 'Bia'));
+  assert.equal(dupla.em_comum[0].faixa, 'Hit A');
+  assert.equal(dupla.em_comum[0].uri, 'spotify:track:AAAAAAAAAAAAAAAAAAAAAA');
+  assert.equal(dupla.sintonia.musica.uri, 'spotify:track:AAAAAAAAAAAAAAAAAAAAAA');
+  assert.equal(dupla.apresentar[0].uri, 'spotify:track:BBBBBBBBBBBBBBBBBBBBBB');
+  const pedidos = pedidosCapasDupla(dupla);
+  const chaves = pedidos.map((p) => `${p.tipo}:${p.item.uri || p.item.nome}`);
+  assert.equal(new Set(chaves).size, chaves.length);
+  assert.equal(pedidos[0].item.nome, 'Banda Comum');
+  assert.equal(pedidos.at(-1).tipo, 'faixa');
+  assert.equal(pedidos.at(-1).item.uri, 'spotify:track:AAAAAAAAAAAAAAAAAAAAAA');
 });

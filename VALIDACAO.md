@@ -1,5 +1,7 @@
 # Validação — SyncUp v0.5 final
 
+> Registro histórico. Os módulos e testes em Python citados aqui saíram na V2.0 (fase 0) e ficam no release v1.28.0.
+
 ## Correção de empates — 08/10/2026
 
 - Causa reproduzida no pacote anterior: com `NPY_DISABLE_CPU_FEATURES=AVX512F,AVX2`, ambos os testes pytest de regressão falham por ordem/seleção diferente entre contagens empatadas. Isso demonstra dependência do caminho nativo de ordenação, sem importar NumPy diretamente. Não é uma validação do Windows do usuário.

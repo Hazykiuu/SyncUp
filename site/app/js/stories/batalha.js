@@ -1,30 +1,27 @@
 // Stories da Batalha, desenhados a partir do JSON de montarBatalha (batalha.js), na moldura dos stories.
-// Ordem: abertura, uma rodada por story, dupla mais afinada, quadro de medalhas e o pódio por último (regra do Carlos).
-// Selos e títulos na tipografia do Kicker; pódio sem mola nem quique (trava anti-slop do plano).
-import { html } from 'preact-htm';
+// Ordem: abertura, uma rodada por story, dupla mais afinada, suspense, quadro de medalhas e o pódio por último (regra do Carlos).
+// V2.0: tudo no mundo novo (.st-mundo); pódio sem mola nem quique (trava anti-slop do plano).
+import { html, useRef } from 'preact-htm';
 import { TEMA } from '../batalha-temas.js';
 import { acesas, fmtNum, NOTA_APROX, piso } from './logica.js';
-import { Contador, Entra, Kicker, Slide } from './slides.js';
+import { Barras3D, Contador, Entra, LOGO, Revelacao, Slide, useCaber, useCaberCaixa } from './slides.js';
 
-const rgb = (hex) => [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));
-const inicial = (nome) => ([...nome.trim()][0] || '?').toUpperCase();
 const SELOS = { 'por-um-triz': 'Por um triz', massacre: 'Massacre' };
 const MEDALHAS = [['ouro', 'ouro', 'ouros'], ['prata', 'prata', 'pratas'], ['bronze', 'bronze', 'bronzes']];
 const textoMedalhas = (m) => MEDALHAS.filter(([t]) => m[t]).map(([t, um, varios]) => `${m[t]} ${m[t] === 1 ? um : varios}`).join(', ') || 'sem medalha';
-const Avatar = ({ l, classe = '' }) => html`<span class=${`sb-avatar ${classe}`} style=${{ '--lut': l.cor }} aria-hidden="true">${inicial(l.nome)}</span>`;
-const Medalhas = ({ m }) => html`<span class="sb-medalhas"><span class="sr-only">${textoMedalhas(m)}</span>
-  ${MEDALHAS.map(([t]) => m[t] > 0 && html`<span class=${`sb-med ${t}`} aria-hidden="true"><i></i>${m[t]}</span>`)}</span>`;
 const ordemMedalhas = (b) => b.lutadores.map((_, i) => i).sort((i, j) => {
   const x = b.lutadores[i].medalhas, y = b.lutadores[j].medalhas;
   return y.ouro - x.ouro || y.prata - x.prata || y.bronze - x.bronze || i - j;
 });
 
+// V2.0: abertura no preto, com a logo em 3D e o elenco, cada nome na cor da sua pessoa (mesmo desenho da do Match).
 function Abertura({ b, i }) {
-  return html`<${Slide} tipo="abertura" classe="sb" i=${i} cor=${rgb(b.lutadores[0].cor)}>
-    <${Kicker}>SyncUp · Batalha<//>
-    <${Entra} i=${1} tag="h2" classe="st-titulo">${b.lutadores.length} na arena<//>
-    <${Entra} i=${2} classe="sb-elenco">${b.lutadores.map((l) => html`<span><${Avatar} l=${l} /><b>${l.nome}</b></span>`)}<//>
-    <${Entra} i=${3} tag="p">${b.rodadas.length} rodadas. Quem vence leva ouro; o pódio sai no fim.<//>
+  return html`<${Slide} tipo="abertura" classe="sb st-mundo" i=${i}>
+    <span class="mn-kicker">SyncUp · Batalha</span>
+    <h2 class="mn-titulo-xl mn-match-titulo">${b.lutadores.length} na arena</h2>
+    <div class="mn-match-palco"><${Barras3D} alturas=${LOGO.map(([h]) => h)} /></div>
+    <ul class="mn-elenco" data-n=${b.lutadores.length}>${b.lutadores.map((l, k) => html`<li style=${{ '--k': k, color: l.cor }}>${l.nome}</li>`)}</ul>
+    <p class="mn-fio">${b.rodadas.length} rodadas. Quem vence leva ouro; o pódio sai no fim.</p>
   <//>`;
 }
 
@@ -46,7 +43,7 @@ const GLIFOS = {
     ${[13, 9.5].map((r) => html`<circle cx="20" cy="20" r=${r} class="sb-sulco" />`)}${arco(piso(v, f, 0.04))}<circle cx="20" cy="20" r="3.4" class="sb-selo-disco" /></svg>`,
   anel: (f, v) => html`<svg viewBox="0 0 40 40" class="sb-glifo">${arco(piso(v, f, 0.04), 'grosso')}</svg>`,
   horas24: (f, v) => html`<svg viewBox="0 0 40 40" class="sb-glifo">${HORAS.map((h) => traco(h, h < acesas(v, f, 24) ? 'sb-hora acesa' : 'sb-hora'))}</svg>`,
-  lua: (f, v, k, t) => html`<svg viewBox="0 0 40 40" class="sb-glifo"><defs><clipPath id=${`sb-lua-${t.chave}-${k}`}><rect x="2" y="2" width=${(36 * piso(v, f, 0.06)).toFixed(1)} height="36" class="sb-lua-luz" /></clipPath></defs>
+  lua: (f, v, k, t) => html`<svg viewBox="0 0 40 40" class="sb-glifo"><defs><clipPath id=${`sb-lua-${t.chave}-${k}`}><rect x="4" y="2" width=${(32 * piso(v, f, 0.06)).toFixed(1)} height="36" class="sb-lua-luz" /></clipPath></defs>
     <circle cx="20" cy="20" r="16" class="sb-lua" /><circle cx="20" cy="20" r="16" class="sb-lua acesa" clip-path=${`url(#sb-lua-${t.chave}-${k})`} /></svg>`,
   // Relógio: as horas do tema marcadas no mostrador e, dentro, o anel da fatia de cada um.
   janela: (f, v, k, t) => html`<svg viewBox="0 0 40 40" class="sb-glifo">${HORAS.map((h) => traco(h, h >= t.janela[0] && h < t.janela[1] ? 'sb-hora na-janela' : 'sb-hora'))}
@@ -61,7 +58,8 @@ const GLIFOS = {
 };
 // Lineares: uma linha por pessoa. (f, v, maior)
 const LINHAS = {
-  pista: (f, v) => html`<span class="sb-pista">${v > 0 && html`<i class="sb-corredor" style=${{ '--f': f }}></i>`}</span>`,
+  // V2.0: a pista vira uma pílula 3D na cor da pessoa, sobre um trilho apagado.
+  pista: (f, v) => html`<span class="sb-pilula">${v > 0 && html`<i style=${{ '--f': f }}></i>`}</span>`,
   pontos: (f, v) => html`<span class="sb-pontos">${Array.from({ length: 20 }, (_, n) => html`<i class=${n < acesas(v, f, 20) ? 'aceso' : ''} style=${{ '--n': n }}></i>`)}</span>`,
   corrente: (f, v) => html`<span class="sb-corrente">${Array.from({ length: 14 }, (_, n) => html`<i class=${n < acesas(v, f, 14) ? 'aceso' : ''} style=${{ '--n': n }}></i>`)}</span>`,
   tally: (f, v, maior) => {
@@ -83,6 +81,8 @@ function Rodada({ b, r, i }) {
   const fracao = (v) => Math.min(1, v / escala);
   const pessoa = (k) => b.lutadores[k];
   const d = tema.desenho;
+  const medida = useRef(null);
+  useCaber(medida, [r]); // 6 pessoas de nome longo: tudo encolhe junto (--e) em vez de vazar
   let corpo;
   if (GLIFOS[d]) {
     corpo = html`<ol class=${`sb-grade sb-${r.chave} sb-d-${d}`}>${ordem.map((k, n) => html`
@@ -98,62 +98,95 @@ function Rodada({ b, r, i }) {
         <span class="sb-pos">${r.posicoes[k]}º</span><span class="sb-nome">${pessoa(k).nome}</span>
         ${LINHAS[d](fracao(r.valores[k]), r.valores[k], maior)}<em>${fmtNum(r.valores[k], r.casas)}</em></li>`)}</ol>`;
   }
-  return html`<${Slide} tipo=${`rodada-${r.chave}`} classe=${`sb sb-r-${r.chave}`} i=${i} cor=${rgb(pessoa(venc[0]).cor)}>
-    <${Entra} i=${0} classe="sb-cabeca"><span class="st-kicker">${r.titulo}</span>${r.destaque && html`<span class="sb-selo">${SELOS[r.destaque]}</span>`}<//>
-    <${Entra} i=${1} tag="h3" classe="st-titulo menor sb-vence">${venc.map((k) => pessoa(k).nome).join(' e ')}<//>
-    <${Entra} i=${2} tag="p" classe="sb-valor"><b>${fmtNum(r.valores[venc[0]], r.casas)}</b> ${r.unidade}<//>
+  // V2.0: preto de respiro, tema pequeno, vencedor gigante na cor dele, número grande, carimbo e rodapé com fio.
+  return html`<${Slide} tipo=${`rodada-${r.chave}`} classe=${`sb st-mundo sb-rodada sb-r-${r.chave}`} i=${i}>
+    <span ref=${medida} hidden></span>
+    <div class="sb-r-topo"><span class="mn-kicker">${r.titulo}</span>${r.destaque && html`<span class="sb-carimbo">${SELOS[r.destaque]}</span>`}</div>
+    <h3 class="sb-r-vence" data-n=${venc.length}>${venc.map((k, n) => html`${n > 0 && html`<span class="sb-r-e"> e </span>`}<span style=${{ color: pessoa(k).cor }}>${pessoa(k).nome}</span>`)}</h3>
+    <p class="sb-r-valor"><b>${fmtNum(r.valores[venc[0]], r.casas)}</b> <span>${r.unidade}</span></p>
     ${corpo}
-    <${Entra} i=${6} tag="p" classe="st-nota">${tema.frase}${b.aproximado && tema.aprox ? ` ${NOTA_APROX}` : ''}<//>
-    ${r.alerta && html`<${Entra} i=${7} tag="p" classe="sb-rodape"><span class="sb-selo">Dedinho nervoso</span> ${r.alerta.nome} pulou ${fmtNum(r.alerta.valor, 1)}%<//>`}
+    <div class="mn-fio sb-r-pe">
+      <p>${tema.frase}${b.aproximado && tema.aprox ? ` ${NOTA_APROX}` : ''}</p>
+      ${r.alerta && html`<p><span class="sb-carimbo mini">Dedinho nervoso</span> ${r.alerta.nome} pulou ${fmtNum(r.alerta.valor, 1)}%</p>`}
+    </div>
   <//>`;
 }
 
+// V2.0: a dupla mais afinada no campo ameixa da Sintonia (sem vidro): logo em 3D, nomes nas cores e o % gigante em rosa.
 function Afinada({ b, ativo, i }) {
   const [x, y] = b.afinada.par.map((k) => b.lutadores[k]);
-  return html`<${Slide} tipo="afinada" classe="sb" i=${i} cor=${[245, 115, 160]}>
-    <${Kicker}>A dupla mais afinada<//>
-    <${Entra} i=${1} classe="sb-dupla"><${Avatar} l=${x} /><${Avatar} l=${y} /><//>
-    <${Entra} i=${2} tag="h3" classe="st-titulo menor st-quebra">${x.nome} & ${y.nome}<//>
-    <${Entra} i=${3} classe="st-cartao st-vidro"><div class="st-mega"><${Contador} valor=${b.afinada.valor} casas=${1} ativo=${ativo} />%</div>
-      <span class="st-rotulo">de escuta em comum</span><//>
-    ${b.afinada.artistaComum && html`<${Entra} i=${4} tag="p" classe="sb-unidos">Unidos por <b>${b.afinada.artistaComum}</b><//>`}
-    <${Entra} i=${5} tag="p" classe="st-nota">Conta só o que vocês ouviram neste período.<//>
+  const medida = useRef(null);
+  useCaber(medida, [b]);
+  return html`<${Slide} tipo="afinada" classe="sb st-mundo st-cabe" i=${i}>
+    <span ref=${medida} hidden></span>
+    <span class="mn-kicker">A dupla mais afinada</span>
+    <div class="mn-sintonia-logo"><${Barras3D} alturas=${LOGO.map(([h]) => h)} /></div>
+    <h3 class="sb-af-nomes"><span style=${{ color: x.cor }}>${x.nome}</span><span class="sb-r-e"> & </span><span style=${{ color: y.cor }}>${y.nome}</span></h3>
+    <div class="mn-sintonia-num"><div class="mn-sintonia-mega"><${Contador} valor=${b.afinada.valor} casas=${1} ativo=${ativo} />%</div>
+      <span class="mn-sintonia-rotulo">de escuta em comum</span></div>
+    <div class="mn-fio sb-r-pe">
+      ${b.afinada.artistaComum && html`<p>Unidos por <strong>${b.afinada.artistaComum}</strong></p>`}
+      <p>Conta só o que vocês ouviram neste período.</p>
+    </div>
   <//>`;
 }
 
-function Quadro({ b, i }) {
-  return html`<${Slide} tipo="medalhas" classe="sb" i=${i} cor=${[245, 197, 66]}>
-    <${Kicker}>Quadro de medalhas<//>
-    <${Entra} i=${1} tag="h3" classe="st-titulo menor">${b.detalhe ? 'Decidido no detalhe' : 'Contagem final'}<//>
-    <ol class="sb-quadro">${ordemMedalhas(b).map((k, n) => {
-      const l = b.lutadores[k];
-      return html`<li class="entra" style=${{ '--i': 2 + n * 0.5 }}><${Avatar} l=${l} classe="mini" /><span class="sb-nome">${l.nome}</span><${Medalhas} m=${l.medalhas} /></li>`;
-    })}</ol>
-  <//>`;
+// V2.0: encarte numerado (01, 02…) com fios de 1 px; cada medalha é uma bolinha na cor do metal.
+const Bolinhas = ({ m }) => html`<span class="sb-bolinhas"><span class="sr-only">${textoMedalhas(m)}</span>
+  ${MEDALHAS.flatMap(([t]) => Array.from({ length: m[t] }, () => html`<i class=${t} aria-hidden="true"></i>`))}</span>`;
+// V2.0: quadro de medalhas em dois tempos: "Quem levou a Batalha?" no preto e, na revelação, sobe o campo ardósia
+// (o violeta fica para o pódio logo depois) com o encarte 01… e uma bolinha por medalha. (Substitui o suspense separado.)
+function Quadro({ b, ativo, i }) {
+  const bloco = useRef(null);
+  useCaberCaixa(bloco, [b]);
+  return html`<${Revelacao} tipo="medalhas" classe="sb" faixa="baixa" i=${i} ativo=${ativo}
+    deps=${[]} pergunta="Quem levou a Batalha?"
+    revela=${() => html`<div ref=${bloco} class="sb-q-bloco">
+      <span class="mn-kicker">Quadro de medalhas</span>
+      <h3 class="sb-q-titulo">${b.detalhe ? 'Decidido no detalhe' : 'Contagem final'}</h3>
+      <ol class="sb-encarte">${ordemMedalhas(b).map((k, n) => {
+        const l = b.lutadores[k];
+        return html`<li style=${{ '--k': n }}><span class="sb-enc-num">${String(n + 1).padStart(2, '0')}</span>
+          <b style=${{ color: l.cor }}>${l.nome}</b><${Bolinhas} m=${l.medalhas} /></li>`;
+      })}</ol>
+      <p class="mn-fio sb-r-pe"><span><i class="sb-leg ouro"></i>ouro <i class="sb-leg prata"></i>prata <i class="sb-leg bronze"></i>bronze</span></p>
+    </div>`} />`;
 }
 
-// Último story: o pódio (2º, 1º, 3º), o título de classe e o convite para comparar. Empates: "Empate no topo" ou "Empate geral".
+// Último story: o pódio no visual "Capa do disco" (violeta + dourado): degraus em pílula 3D na cor de cada um (2º, 1º, 3º),
+// o campeão gigante, o título de classe no carimbo e o placar no encarte. Empates: "Empate no topo" ou "Empate geral".
 function Podio({ b, i }) {
   const campeoes = b.campeoes.map((k) => b.lutadores[k]);
-  const ordem = ordemMedalhas(b).slice(0, 3);
+  const ordem = ordemMedalhas(b);
   const igual = (x, y) => x.ouro === y.ouro && x.prata === y.prata && x.bronze === y.bronze;
   const pos = ordem.map((k, n) => 1 + ordem.slice(0, n).filter((j) => !igual(b.lutadores[j].medalhas, b.lutadores[k].medalhas)).length);
   const geral = campeoes.length >= 3;
-  return html`<${Slide} tipo="podio" classe="sb s-poster" i=${i} cor=${rgb(campeoes[0].cor)}>
-    <${Entra} i=${0} classe="st-poster-topo"><span class="marca"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>SyncUp</span><small>Batalha</small><//>
-    <${Entra} i=${1} classe="sb-cabeca"><span class="st-kicker">${campeoes.length === 1 ? 'Quem levou' : campeoes.length === 2 ? 'Empate no topo' : 'Empate geral'}</span><//>
-    ${!geral && html`<${Entra} i=${2} tag="h2" classe="st-titulo sb-vence">${campeoes.map((l) => l.nome).join(' e ')}<//>`}
-    ${geral
-      ? html`<${Entra} i=${2} classe="sb-empate">${campeoes.map((l) => html`<span><${Avatar} l=${l} classe="mini" /><b>${l.nome}</b></span>`)}<//>
-        <${Entra} i=${3} tag="p">Todos com ${textoMedalhas(campeoes[0].medalhas)}.<//>`
-      : html`<ol class="sb-podio" aria-label="Pódio">${[1, 0, 2].filter((n) => n < ordem.length).map((n) => {
+  const medida = useRef(null);
+  useCaber(medida, [b]);
+  const sep = (n, total) => (n === 0 ? '' : n === total - 1 ? ' e ' : ', '); // A, B e C
+  const nomes = campeoes.map((l, n) => html`${n > 0 && html`<span class="sb-r-e">${sep(n, campeoes.length)}</span>`}<span style=${{ color: l.cor }}>${l.nome}</span>`);
+  return html`<${Slide} tipo="podio" classe="sb st-mundo s-poster" faixa="alta" i=${i}>
+    <span ref=${medida} hidden></span>
+    <${Entra} i=${0} tag="p" classe="mn-poster-topo"><b>SyncUp</b> · Batalha<//>
+    <${Entra} i=${1} classe="mn-poster-capa">
+      <span class="mn-poster-kicker">${campeoes.length === 1 ? 'Quem levou' : campeoes.length === 2 ? 'Empate no topo' : 'Empate geral'}</span>
+      ${!geral && html`<ol class="sb-degraus" aria-label="Pódio">${[1, 0, 2].filter((n) => n < ordem.length).map((n) => {
         const l = b.lutadores[ordem[n]];
-        return html`<li class=${`p${pos[n]}`} style=${{ '--lut': l.cor, '--k': 2 - n }}>
-          <${Avatar} l=${l} /><b class="sb-nome">${l.nome}</b>
-          ${pos[n] === 1 && b.titulo && html`<small class="sb-titulo">${b.titulo}</small>`}
-          <${Medalhas} m=${l.medalhas} /><span class="sb-bloco"><span>${pos[n]}º</span></span></li>`;
+        return html`<li class=${`p${pos[n]}`} style=${{ '--lut': l.cor, '--k': 2 - n }}><b>${l.nome}</b><i><span>${pos[n]}º</span></i></li>`;
       })}</ol>`}
-    <${Entra} i=${6} tag="p" classe="st-poster-pe">Compare comigo · <b>hazykiuu.github.io/SyncUp</b><//>
+      <h2 class="mn-poster-nomes sb-campeao" data-n=${campeoes.length}>${nomes}</h2>
+      <p class="mn-poster-frase">${b.titulo && !geral && html`<mark>${b.titulo}</mark>`} <span>${geral ? 'Todos com ' : ''}${textoMedalhas(campeoes[0].medalhas)}</span></p>
+    <//>
+    <${Entra} i=${2} classe="mn-poster-encarte">
+      <span class="mn-poster-kicker">Placar final</span>
+      <ol class="mn-poster-faixas">${ordem.slice(0, 3).map((k, n) => {
+        const l = b.lutadores[k];
+        return html`<li><span class="mn-faixa-num">0${pos[n]}</span><b style=${{ color: l.cor }}>${l.nome}</b><${Bolinhas} m=${l.medalhas} /></li>`;
+      })}</ol>
+      <p class="sb-p-afinada"><span class="mn-poster-kicker">A dupla mais afinada</span>
+        ${b.lutadores[b.afinada.par[0]].nome} & ${b.lutadores[b.afinada.par[1]].nome} · ${fmtNum(b.afinada.valor, 1)}%</p>
+    <//>
+    <${Entra} i=${3} tag="p" classe="mn-poster-pe">Compare comigo · <b>hazykiuu.github.io/SyncUp</b><//>
   <//>`;
 }
 

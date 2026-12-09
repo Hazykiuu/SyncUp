@@ -78,10 +78,10 @@ export const restanteEm = (r, agora) => Math.max(0, r.desde === null ? r.restant
 export const correr = (r, agora) => (r.desde === null ? { ...r, desde: agora } : r);
 export const parar = (r, agora) => (r.desde === null ? r : { ...r, restante: restanteEm(r, agora), desde: null });
 
-/* ---------- Formatação (mesmas regras de formatacao.py / wrapped.py) ---------- */
+/* ---------- Formatação ---------- */
 export const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
-// Este fmtNum é o do Wrapped (halfEven, como formatacao.py). O da Dupla (dupla.js) arredonda .5 para
+// Este fmtNum é o do Wrapped (halfEven). O da Dupla (dupla.js) arredonda .5 para
 // cima, como o Python da Dupla: são dois de propósito, cada um com a paridade do seu lado.
 // Metade vai para o par, como o format do Python (12,25 → 12,2); navegador antigo ignora e arredonda para cima.
 export function fmtNum(valor, casas = 0) {
@@ -149,13 +149,14 @@ export function tiposDoWrapped(d, { capas = false } = {}) {
   const variosAnos = d.anos.length > 1;
   const temHabitos = Object.values(d.habitos || {}).some((v) => v !== null);
   return [
-    'intro', 'primeira', 'artista', 'top_artistas', 'top_musicas',
+    'intro', 'primeira', 'artista', // artista: suspense e revelação no mesmo story
+    'top_artistas', 'top_musicas',
     capas && d.top_musicas.length >= 9 && 'trilha', // mosaico de capas: só com as capas ligadas
     variosAnos && 'anos',
     d.quantidade_artistas >= 10 && 'descobertas', // com 1 ano só, entra a versão curta
     'recorde', 'relogio', 'maratona', 'fiel',
     temHabitos && 'habitos',
-    'arquetipo', 'resumo',
+    'arquetipo', 'resumo', // arquétipo: suspense e revelação no mesmo story
   ].filter(Boolean);
 }
 
@@ -211,14 +212,19 @@ export function descobertasCurta(medida) {
 // Quais stories entram, na ordem. A sintonia tem 2 telas quando houve música ao mesmo tempo.
 export function tiposDaDupla(d) {
   const s = d.sintonia;
+  const temFavoritos = d.favoritos.every(Boolean);
+  const temMusica = Boolean(s && s.momentos > 0 && s.musica);
   return [
     'abertura',
     d.em_comum.length > 0 && 'em_comum',
-    d.favoritos.every(Boolean) && 'frente',
+    temFavoritos && 'suspense_frente',
+    temFavoritos && 'frente',
     d.apresentar.length > 0 && 'apresentar',
     'relogios',
+    s && 'suspense_sintonia',
     s && 'sintonia',
-    s && s.momentos > 0 && s.musica && 'sintonia_musica',
+    temMusica && 'suspense_musica',
+    temMusica && 'sintonia_musica',
     'poster',
   ].filter(Boolean);
 }
@@ -228,12 +234,20 @@ export function tiposDaDupla(d) {
 export const centsDe = (match) => -Math.round((1 - match) * 50) || 0; // arredonda o desvio (13,5 → 14); || 0 evita "−0"
 export const textoCents = (match) => { const c = centsDe(match); return c === 0 ? 'afinados' : `${String(c).replace('-', '−')} cents`; };
 
-export function fraseEmComum(match) {
-  if (match >= 0.6) return 'Quase a mesma trilha.';
-  if (match >= 0.3) return 'Bastante coisa em comum.';
-  if (match >= 0.1) return 'Alguns pontos em comum.';
-  return 'Cada um no seu som.';
+// Cortes 20/30/40%: calibrados na distribuição real de log1p (mediana ~30%, P90 ~41%), para usar todas as faixas.
+const FRASES_COMUM = {
+  alta: 'Na mesma trilha.',
+  boa: 'Bastante coisa em comum.',
+  media: 'Alguns pontos em comum.',
+  baixa: 'Cada um no seu som.',
+};
+export function faixaEmComum(match) {
+  if (match >= 0.4) return 'alta';
+  if (match >= 0.3) return 'boa';
+  if (match >= 0.2) return 'media';
+  return 'baixa';
 }
+export const fraseEmComum = (match) => FRASES_COMUM[faixaEmComum(match)];
 export function frasePosicao(posicao, nome) {
   if (posicao == null) return `Não aparece no ranking de ${nome}.`;
   if (posicao === 1) return `Também é o nº 1 de ${nome}.`;

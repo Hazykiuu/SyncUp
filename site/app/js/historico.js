@@ -1,4 +1,4 @@
-// Leitura do Histórico Estendido do Spotify no navegador, com as regras de dados.py.
+// Leitura do Histórico Estendido do Spotify no navegador.
 // Sem DOM: roda no Worker do Wrapped e no Node (testes de paridade com o Python).
 
 export const LIMITE_BYTES = 1024 ** 3; // o mesmo teto do Python: barra zip bomb antes de descompactar
@@ -14,7 +14,7 @@ const MSG = {
   tipo: 'Selecione um arquivo ZIP ou JSON do histórico estendido.',
   estendido: 'Use o histórico estendido de áudio do Spotify (ZIP ou JSON).',
   tamanho: 'O histórico passa de 1 GB descompactado. Use o histórico estendido de áudio do Spotify (ZIP ou JSON).',
-  entrada: 'Um arquivo dentro do ZIP é grande demais para abrir no navegador (passa de 64 MB descompactado). Use o app para PC.',
+  entrada: 'Um arquivo dentro do ZIP é grande demais para abrir no navegador (passa de 64 MB descompactado).',
   nenhum: 'Selecione pelo menos um ZIP ou JSON por perfil.',
   repetido: 'O mesmo conteúdo foi selecionado mais de uma vez neste perfil. Remova o arquivo duplicado.',
   fuso: 'Fuso inválido. Use um nome IANA, como America/Sao_Paulo ou Europe/Lisbon.',
@@ -120,7 +120,7 @@ export function familiaPlataforma(texto) {
   return FAMILIAS.find(([chaves]) => chaves.some((c) => t.includes(c)))?.[1] ?? 'Outro';
 }
 
-// Um play não passa de 24 h; acima disso é arquivo corrompido (igual a dados.py, TETO_MS).
+// Um play não passa de 24 h; acima disso é arquivo corrompido.
 export const TETO_MS = 86_400_000;
 
 // Instante em ISO 8601 → milissegundos UTC. Sem fuso no texto, vale UTC (como o pandas com utc=True).

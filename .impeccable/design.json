@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T09:21:37-03:00",
+  "title": "Design System: SyncUp",
+  "extensions": {
+    "colorMeta": {
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Noite"
+      },
+      "surface-2": {
+        "role": "neutral",
+        "displayName": "Superfície 2"
+      },
+      "person-a-green": {
+        "role": "primary",
+        "displayName": "Verde Pessoa A"
+      },
+      "person-b-lilac": {
+        "role": "secondary",
+        "displayName": "Lilás Pessoa B"
+      },
+      "together-pink": {
+        "role": "tertiary",
+        "displayName": "Rosa Juntos"
+      },
+      "battle-orange": {
+        "role": "tertiary",
+        "displayName": "Laranja Batalha"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Títulos de página e respiros da landing."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Kickers, rótulos de número e selos, em caixa alta."
+      }
+    },
+    "shadows": [
+      {
+        "name": "superficie",
+        "value": "inset 0 1px 0 rgb(255 255 255 / .06), 0 1px 3px rgb(0 0 0 / .45)",
+        "purpose": "Cartões sólidos."
+      },
+      {
+        "name": "flutuante",
+        "value": "0 12px 32px -12px rgb(0 0 0 / .8)",
+        "purpose": "Dock e placa do palco."
+      },
+      {
+        "name": "capa",
+        "value": "0 16px 48px -8px rgb(0 0 0 / .6)",
+        "purpose": "Capas grandes fora dos stories."
+      }
+    ],
+    "motion": [
+      {
+        "name": "sai",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "Entradas, stories e transições de tela."
+      },
+      {
+        "name": "toque",
+        "value": "scale .97, .1s ease-out",
+        "purpose": "Pressionar botões e chips."
+      },
+      {
+        "name": "escada",
+        "value": "calc(var(--i) * 90ms)",
+        "purpose": "Entrada em sequência dentro dos stories."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "app",
+        "value": "900px"
+      },
+      {
+        "name": "palco",
+        "value": "1240px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botão principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ação principal de cada tela.",
+      "html": "<button class=\"ds-btn\">Ver os stories</button>",
+      "css": ".ds-btn{background:var(--verde,#1ed760);color:#000;border:0;border-radius:9999px;min-height:44px;padding:.4rem 1.5rem;font:700 .95rem Figtree,system-ui,sans-serif;transition:transform .35s cubic-bezier(.2,.8,.2,1),background .2s,scale .1s ease-out}.ds-btn:hover{background:#3be477;transform:scale(1.03)}.ds-btn:active{scale:.97}.ds-btn:focus-visible{outline:3px solid #1ed760;outline-offset:3px}"
+    },
+    {
+      "name": "Botão de borda",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Ação secundária.",
+      "html": "<button class=\"ds-btn-borda\">Ver de novo</button>",
+      "css": ".ds-btn-borda{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:9999px;min-height:44px;padding:.875rem 1.5rem;font:700 .95rem Figtree,system-ui,sans-serif;transition:background .2s}.ds-btn-borda:hover{background:rgba(255,255,255,.08)}.ds-btn-borda:focus-visible{outline:3px solid #1ed760;outline-offset:3px}"
+    },
+    {
+      "name": "Superfície",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Cartão sólido, sem blur.",
+      "html": "<div class=\"ds-sup\"><h3>Rankings</h3><p>Os 10 artistas de cada um.</p></div>",
+      "css": ".ds-sup{background:#181818;border:1px solid rgba(255,255,255,.1);border-radius:26px;padding:1rem;color:#fff;box-shadow:inset 0 1px 0 rgb(255 255 255 / .06),0 1px 3px rgb(0 0 0 / .45);font-family:Figtree,system-ui,sans-serif}.ds-sup h3{margin:0 0 .25rem;font-weight:800}.ds-sup p{margin:0;color:#b3b3b3}"
+    },
+    {
+      "name": "Campo",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Nome de usuário do Last.fm e campos de texto.",
+      "html": "<input class=\"ds-campo\" placeholder=\"usuário do Last.fm\">",
+      "css": ".ds-campo{min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.3);color:#fff;padding:.5rem .75rem;font:1rem Figtree,system-ui,sans-serif}.ds-campo::placeholder{color:#8a8a8a}.ds-campo:focus{outline:2px solid transparent;border-color:#1ed760;box-shadow:0 0 0 3px rgba(30,215,96,.25)}"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Sub-abas e alternadores.",
+      "html": "<button class=\"ds-chip\" aria-pressed=\"true\">Artistas</button><button class=\"ds-chip\" aria-pressed=\"false\">Músicas</button>",
+      "css": ".ds-chip{min-height:44px;padding:0 1rem;border-radius:9999px;border:1px solid rgba(255,255,255,.1);background:transparent;color:#b3b3b3;font:700 .95rem Figtree,system-ui,sans-serif;margin-right:.5rem}.ds-chip:hover{color:#fff;border-color:rgba(255,255,255,.28)}.ds-chip[aria-pressed=true]{background:#1ed760;color:#000;border-color:#1ed760}.ds-chip:focus-visible{outline:3px solid #1ed760;outline-offset:3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Encarte de disco",
+    "overview": "O SyncUp se lê como o encarte de um álbum ouvido de fone, à noite, com os amigos. As capas são as protagonistas e tingem o fundo do story; a tipografia pesada faz o papel dos créditos. O clima é noturno, caloroso e brincalhão, com um exagero por tela.",
+    "keyCharacteristics": [
+      "Capas nítidas como herói",
+      "Figtree 900 apertada nos títulos e números",
+      "Superfícies sólidas; vidro só no que flutua",
+      "Cores de pessoa com papel fixo",
+      "Um exagero por tela"
+    ],
+    "rules": [
+      {
+        "name": "The Cor de Pessoa Rule",
+        "body": "No app, verde é a pessoa A, lilás é a B e rosa é \"juntos\", em todos os modos, stories e pôsteres. Uma cor de pessoa nunca é usada só para enfeitar. Na landing, as cores da logo seguem a Logo Rule.",
+        "section": "colors"
+      },
+      {
+        "name": "The Logo Rule",
+        "body": "O degradê verde → violeta nasce nas 4 barras da logo (`--logo-1..4`, feitas com `color-mix`) e quer dizer \"você → a outra pessoa\". Na landing, desde a 1.22, as 4 cores da logo dão cor aos modos, ao painel atrás do mock, ao respiro em degradê e aos números e passos. No app, degradê só com sentido: a cor da capa no fundo do story e a capa de playlist.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tinta Rule",
+        "body": "Cada modo tinge a interface pela variável `--tinta` (um trio RGB): verde na Dupla e no Wrapped, laranja na Batalha, rosa no Match.",
+        "section": "colors"
+      },
+      {
+        "name": "The Número Gigante Rule",
+        "body": "Os números são o exagero do SyncUp: peso 900, tracking -.04em, `tabular-nums`, e contando até o valor quando o movimento é permitido. Um por tela.",
+        "section": "typography"
+      },
+      {
+        "name": "The Vidro Só Flutua Rule",
+        "body": "`backdrop-filter` só no topo, na barra de modos, no dock, nos controles dos stories e na placa do palco, e o blur real só com `(hover: hover) and (pointer: fine)`, porque o Redmi cai para 30-40 fps. O resto é superfície sólida, e com `prefers-reduced-transparency` o vidro também vira sólido.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Capa Nítida Rule",
+        "body": "Nunca blur, texto ou véu por cima de uma capa do Spotify. Da capa sai só a cor, que tinge o fundo do story.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do usar a curva `--sai` (`cubic-bezier(.16,1,.3,1)`) em entradas, stories e transições de tela, e animar só `transform` e `opacity`.",
+      "Do manter os números em Figtree 900 com `tabular-nums`, e um número gigante por tela.",
+      "Do respeitar `prefers-reduced-motion` (sem animação, valor final direto), `prefers-reduced-transparency` (vidro sólido), `prefers-contrast: more` e `forced-colors`.",
+      "Do manter os alvos de toque com pelo menos 44 px e o contraste do texto com pelo menos 4,5:1.",
+      "Do usar fios de 1 px para separar seções editoriais, no lugar de grades de caixas."
+    ],
+    "donts": [
+      "Don't pôr blur, texto ou véu sobre capas do Spotify.",
+      "Don't usar `backdrop-filter` em cartões ou em qualquer coisa que não flutue.",
+      "Don't imitar o Spotify: nada de player falso, de \"Início/Buscar/Biblioteca\" ou de verde como cor da marca.",
+      "Don't usar degradê roxo ou índigo genérico, grade de cartões iguais ou emoji como ícone.",
+      "Don't usar o cinza `#71717A`.",
+      "Don't fazer quicar nada além da agulha do afinador.",
+      "Don't juntar vários exageros na mesma tela: um momento grande, e o resto calmo."
+    ]
+  }
+}

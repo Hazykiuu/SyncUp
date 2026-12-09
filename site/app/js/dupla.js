@@ -1,6 +1,5 @@
-// Comparação da Dupla em JavaScript, sem Python: as mesmas regras de analise.comparar e metricas.py.
-// Entrada: as colunas de historico.lerHistorico para cada pessoa. A paridade com o Python é conferida em
-// tests/test_paridade_dupla.py (mesmos arquivos nos dois lados, números com tolerância de 1e-9).
+// Comparação da Dupla em JavaScript.
+// Entrada: as colunas de historico.lerHistorico para cada pessoa.
 import { compararTexto, DIAS_SEMANA, iso, TEMPO_MINIMO_PLAY_MS } from './calculo.js';
 import { normalizarNome } from './historico.js';
 
@@ -17,7 +16,7 @@ const ordenado = (mapa) => new Map([...mapa].sort(([a], [b]) => compararTexto(a,
 const quote = (texto) => encodeURIComponent(texto).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
 export const linkSpotify = (artista, musica = '') => `https://open.spotify.com/search/${quote(`${artista} ${musica}`.trim())}`;
 
-/* ---------- Métricas (metricas.py) ---------- */
+/* ---------- Métricas ---------- */
 export const PONDERACOES = ['bruta', 'raiz', 'log1p'];
 
 export function ponderar(contagens, modo = 'bruta') {
@@ -229,7 +228,7 @@ function sintoniaEntre(ca, ia, cb, ib) {
   for (const [a, b] of [...pares, ...segundos]) {
     const inicio = Math.max(a.inicio, b.inicio), duracao = Math.min(a.fim, b.fim) - inicio;
     if (duracao >= MINIMO_JUNTOS_MS) {
-      momentos.push({ artista: ca.artista[a.i], musica: ca.musica[a.i], inicio, local: inicio + (ca.local[a.i] - ca.utc[a.i]), minutos: duracao / 60000 });
+      momentos.push({ artista: ca.artista[a.i], musica: ca.musica[a.i], uri: ca.uri?.[a.i] || cb.uri?.[b.i] || null, inicio, local: inicio + (ca.local[a.i] - ca.utc[a.i]), minutos: duracao / 60000 });
     } else if (-duracao <= JANELA_MS) quase++;
   }
   momentos.sort((x, y) => x.inicio - y.inicio);
@@ -253,8 +252,8 @@ function sintoniaJson({ momentos }, quaseMusicas) {
     somar(porHora, d.getUTCHours(), m.minutos);
     somar(porDia, (d.getUTCDay() + 6) % 7, m.minutos); // segunda = 0, como o dayofweek do pandas
     const k = `${m.musica}${SEP}${m.artista}`;
-    const g = porMusica.get(k) || porMusica.set(k, { vezes: 0, minutos: 0 }).get(k);
-    g.vezes++; g.minutos += m.minutos;
+    const g = porMusica.get(k) || porMusica.set(k, { vezes: 0, minutos: 0, uri: null }).get(k);
+    g.vezes++; g.minutos += m.minutos; g.uri ||= m.uri;
   }
   const maior = (mapa) => [...mapa].sort(([a], [b]) => a - b).reduce((x, y) => (y[1] > x[1] ? y : x))[0]; // idxmax: o 1º maior
   const [topo] = [...porMusica].map(([k, g]) => [...k.split(SEP), g])
@@ -271,7 +270,7 @@ function sintoniaJson({ momentos }, quaseMusicas) {
   return {
     minutos, momentos: momentos.length, quase: quaseMusicas,
     primeira: momento(momentos[0]), mais_longo: momento(longo),
-    musica: { nome: topo[0], artista: topo[1], vezes: topo[2].vezes, minutos: topo[2].minutos },
+    musica: { nome: topo[0], artista: topo[1], vezes: topo[2].vezes, minutos: topo[2].minutos, ...(topo[2].uri ? { uri: topo[2].uri } : {}) },
     hora_favorita: maior(porHora), dia_favorito: DIAS_SEMANA[maior(porDia)], por_mes: serie,
   };
 }
@@ -350,10 +349,12 @@ const noPeriodo = (c, inicio, fim) => c.utc.reduce((lista, t, i) => (t >= inicio
 
 function perfil(c, todos, nome) {
   const plays = todos.filter((i) => c.ms[i] >= TEMPO_MINIMO_PLAY_MS);
-  const artistas = new Map(), musicas = new Map();
+  const artistas = new Map(), musicas = new Map(), uris = new Map();
   for (const i of plays) {
     somar(artistas, c.artista[i]);
-    somar(musicas, `${c.musica[i]}${SEP}${c.artista[i]}`);
+    const k = `${c.musica[i]}${SEP}${c.artista[i]}`;
+    somar(musicas, k);
+    if (!uris.has(k) && c.uri?.[i]) uris.set(k, c.uri[i]);
   }
   let ms = 0;
   for (const i of todos) ms += c.ms[i];
@@ -368,6 +369,7 @@ function perfil(c, todos, nome) {
     horas: ms / 60000 / 60,
     contagens: ordenado(artistas),
     faixas: musicas,
+    uris,
     topArtistas: [...artistas].sort(porContagem).slice(0, TOP),
     topMusicas,
   };
@@ -474,7 +476,7 @@ export function compararDupla(ca, cb, nomeA, nomeB, opcoes = {}, ids = [{ sha256
         const d = new Date(c.local[i]);
         somar(horasMes, d.getUTCFullYear() * 100 + d.getUTCMonth() + 1, c.ms[i] / 60000);
       }
-      return { porHora, porMes, diaHora, horasMes, contagens: p.contagens, faixas: p.faixas };
+      return { porHora, porMes, diaHora, horasMes, contagens: p.contagens, faixas: p.faixas, uris: p.uris };
     }),
     // Os 12 artistas do gráfico: maior participação somada nos dois; empate pelo nome.
     ordem: [...new Set([...ra.keys(), ...rb.keys()])].sort(compararTexto)
@@ -496,7 +498,7 @@ export function fmtNum(valor, casas = 0) {
 // html.escape(texto, quote=True) do Python.
 const escapar = (texto) => String(texto).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
 
-// zlib.crc32 (o tom da capa tipográfica de cada nome, igual ao do app para PC).
+// zlib.crc32 (o tom da capa tipográfica de cada nome).
 const TABELA_CRC = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
 function crc32(texto) {
   let c = 0xffffffff;
@@ -579,13 +581,27 @@ function trilhaDupla(r, apresentar) {
 function duplaJson(r) {
   const [ra, rb] = r._bruto.map((b) => b.contagens);
   const posicoes = [ra, rb].map((m) => new Map([...m].sort(porContagem).map(([k], i) => [k, i + 1])));
+  const faixasPorArtista = new Map();
+  for (const k of new Set([...r._bruto[0].faixas.keys(), ...r._bruto[1].faixas.keys()])) {
+    const [musica, artista] = k.split(SEP);
+    const plays = (r._bruto[0].faixas.get(k) || 0) + (r._bruto[1].faixas.get(k) || 0);
+    const uri = r._bruto[0].uris?.get(k) || r._bruto[1].uris?.get(k) || null;
+    const atual = faixasPorArtista.get(artista);
+    if (!atual || (Boolean(uri) !== Boolean(atual.uri) ? Boolean(uri) : (plays - atual.plays || compararTexto(atual.faixa, musica)) > 0)) {
+      faixasPorArtista.set(artista, { faixa: musica, uri, plays });
+    }
+  }
+  const extraArtista = (nome) => {
+    const f = faixasPorArtista.get(nome);
+    return { ...(f?.faixa ? { faixa: f.faixa } : {}), ...(f?.uri ? { uri: f.uri } : {}) };
+  };
   const pessoa = (p, b) => ({ nome: p.nome, plays: p.plays, horas: p.horas, artistas: p.artistas, plays_por_hora: b.porHora, pico_hora: b.porHora.indexOf(Math.max(...b.porHora)) });
   const favorito = (i) => {
     const topo = r.perfis[i].top_artistas[0];
-    return topo ? { nome: topo[0], plays: topo[1], posicao_no_outro: posicoes[1 - i].get(topo[0]) ?? null } : null;
+    return topo ? { nome: topo[0], plays: topo[1], posicao_no_outro: posicoes[1 - i].get(topo[0]) ?? null, ...extraArtista(topo[0]) } : null;
   };
   const apresentar = [r.perfis[0].nome, r.perfis[1].nome].flatMap((de) => r.ponte.filter((l) => l[0] === de).slice(0, 2)
-    .map(([d, para, artista, plays, , link]) => ({ de: d, para, artista, plays, link })));
+    .map(([d, para, artista, plays, , link]) => ({ de: d, para, artista, plays, link, ...extraArtista(artista) })));
   return {
     a: pessoa(r.perfis[0], r._bruto[0]),
     b: pessoa(r.perfis[1], r._bruto[1]),
@@ -594,12 +610,26 @@ function duplaJson(r) {
     periodo_comum: r.periodo.comum,
     match: r.metricas.cosseno,
     total_comuns: r.comuns.length,
-    em_comum: r.comuns.slice(0, 3).map((nome) => ({ nome, plays_a: ra.get(nome) || 0, plays_b: rb.get(nome) || 0 })),
+    em_comum: r.comuns.slice(0, 3).map((nome) => ({ nome, plays_a: ra.get(nome) || 0, plays_b: rb.get(nome) || 0, ...extraArtista(nome) })),
     favoritos: [favorito(0), favorito(1)],
     apresentar,
     sintonia: r.sintonia,
     trilha: trilhaDupla(r, apresentar),
   };
+}
+
+// O que buscar para as capas dos stories da Dupla, na ordem em que aparecem e sem repetir.
+export function pedidosCapasDupla(d) {
+  const artista = (a) => a?.nome && { item: a, tipo: 'artista' };
+  const faixa = (m) => m?.uri && { item: m, tipo: 'faixa' };
+  const lista = [
+    ...(d.em_comum || []).map(artista),
+    ...(d.favoritos || []).map(artista),
+    ...(d.apresentar || []).map((p) => p?.artista && artista({ nome: p.artista, uri: p.uri, faixa: p.faixa })),
+    faixa(d.sintonia?.musica),
+  ].filter(Boolean);
+  const chave = (p) => (p.tipo === 'faixa' ? `t:${p.item.uri}` : `a:${p.item.nome}`);
+  return [...new Map(lista.map((p) => [chave(p), p])).values()];
 }
 
 const dataBr = (iso) => iso.slice(0, 10).split('-').reverse().join('/');

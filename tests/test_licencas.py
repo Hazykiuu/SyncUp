@@ -25,7 +25,7 @@ def _dependencias() -> list[str]:
 
 def test_projeto_tem_licenca_mit() -> None:
     assert (RAIZ / 'LICENSE').read_text(encoding='utf-8').startswith('MIT License')
-    assert (RAIZ / 'fontes' / 'OFL.txt').is_file()  # licença da fonte Figtree
+    assert (RAIZ / 'site' / 'assets' / 'OFL.txt').is_file()  # licença da fonte Figtree
 
 
 @pytest.mark.parametrize('pacote', _dependencias())

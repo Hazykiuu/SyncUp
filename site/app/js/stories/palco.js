@@ -8,8 +8,8 @@ import { TelaAtiva } from './player.js';
 
 // Títulos curtos da fila. Os slides da Batalha e do Match trazem `titulo` próprio (a rodada, o par).
 const TITULOS = {
-  abertura: 'Abertura', em_comum: 'O que une vocês', frente: 'Frente a frente', apresentar: 'Quem apresentou o quê',
-  relogios: 'Quando cada um ouve', sintonia: 'Em sintonia', sintonia_musica: 'A música em sintonia', poster: 'Pôster',
+  abertura: 'Abertura', em_comum: 'O que une vocês', suspense_frente: 'Favorito de cada um…', frente: 'Frente a frente', apresentar: 'Quem apresentou o quê',
+  relogios: 'Quando cada um ouve', suspense_sintonia: 'Ao mesmo tempo…', sintonia: 'Em sintonia', suspense_musica: 'A música juntos…', sintonia_musica: 'A música em sintonia', poster: 'Pôster',
   intro: 'Sua vida em música', primeira: 'A primeira música', artista: 'Artista do coração', top_artistas: 'Top artistas',
   top_musicas: 'Top músicas', trilha: 'Sua trilha', anos: 'Ano a ano', descobertas: 'Descobertas', recorde: 'O dia recorde',
   relogio: 'Seu relógio', maratona: 'Maratona', fiel: 'Fiel', habitos: 'Hábitos', arquetipo: 'Seu arquétipo', resumo: 'Resumo',

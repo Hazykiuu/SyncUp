@@ -5,7 +5,7 @@ import { ligarOndas } from './corrida.js';
 import { audioCtx, capasESom, definirCapasESom, destravarSom, pausarSom, silenciado, TRILHA_EXEMPLO } from './som.js';
 import { Batalha } from './batalha-tela.js';
 import { MAXIMO_PESSOAS } from './match.js';
-import { limparLastfmVencido } from './lastfm.js';
+import { chave as chaveLastfm, limparLastfmVencido } from './lastfm.js';
 import { Match } from './match-tela.js';
 import { Pessoa, Processando } from './envio.js';
 import { Opcoes, PADRAO } from './opcoes.js';
@@ -44,13 +44,27 @@ function Dupla() {
       const [a, b] = await ler();
       const r = await compararNoWorker(a, b, nomesUsados, opcoes, signal);
       if (exemplo && r.dupla.trilha) r.dupla.trilha = TRILHA_EXEMPLO;
-      // Last.fm: minutos pela duração das músicas ("≈" nos stories). A sintonia junta os dois lados.
+      // Last.fm: minutos pela duração das músicas ("≈" nos stories) e capas sem URI do Spotify.
       if (!exemplo) {
         r.dupla.a.aproximado = arquivos[0].some((f) => f.lastfm);
         r.dupla.b.aproximado = arquivos[1].some((f) => f.lastfm);
         r.dupla.aproximado = r.dupla.a.aproximado || r.dupla.b.aproximado;
+        const capasLastfm = new Map();
+        for (const f of [...arquivos[0], ...arquivos[1]]) if (f.lastfm?.capas) for (const [k, v] of f.lastfm.capas) capasLastfm.set(k, v);
+        if (capasLastfm.size) {
+          r.dupla.capasLastfm = capasLastfm;
+          const marcar = (item, artista, musica) => {
+            if (!item || item.uri || !artista || !musica) return;
+            const k = chaveLastfm(artista, musica);
+            if (capasLastfm.has(k)) item.uri = `lastfm:${k}`;
+          };
+          for (const item of r.dupla.em_comum || []) marcar(item, item.nome, item.faixa);
+          for (const item of r.dupla.favoritos || []) marcar(item, item?.nome, item?.faixa);
+          for (const item of r.dupla.apresentar || []) marcar(item, item.artista, item.faixa);
+          marcar(r.dupla.sintonia?.musica, r.dupla.sintonia?.musica?.artista, r.dupla.sintonia?.musica?.nome);
+        }
       }
-      mostrarResultado(() => setFase({ tipo: 'resultado', r }), 'resultado');
+      mostrarResultado(() => setFase({ tipo: 'resultado', r, exemplo }), 'resultado');
     } catch (e) { if (!signal.aborted && e.name !== 'AbortError') setFase({ tipo: 'erro', mensagem: e.message }); }
   };
   const comparar = () => {
@@ -90,7 +104,7 @@ function Dupla() {
         ${ultima.current && html`<button type="button" class="btn btn-borda superficie" onClick=${ultima.current === 'demo' ? demo : comparar}>Tentar de novo</button>`}</div>`}
       ${fase.tipo === 'resultado' && html`<p class="sr-only">Resultado de ${fase.r.nomes[0]} e ${fase.r.nomes[1]} pronto, logo abaixo.</p>`}
     </div>
-    <div id="resultado">${fase.tipo === 'resultado' && html`<${Resultado} r=${fase.r} />`}</div>`;
+    <div id="resultado">${fase.tipo === 'resultado' && html`<${Resultado} r=${fase.r} exemplo=${fase.exemplo} />`}</div>`;
 }
 
 // Clique do fader na troca de modo: um toque de 40 ms, bem baixo. Para a direita na barra (Dupla → Wrapped
@@ -109,7 +123,7 @@ function cliqueFader(paraDireita) {
 }
 
 const CABECA = {
-  dupla: ['Compare dois históricos', 'Envie o Histórico Estendido do Spotify de duas pessoas. O histórico não sai do seu aparelho; com “Capas e som” ligado, nomes de artistas e músicas em comum vão para o iTunes.'],
+  dupla: ['Compare dois históricos', 'Envie o Histórico Estendido do Spotify de duas pessoas. O histórico não sai do seu aparelho; com “Capas e som” ligado, códigos e nomes das músicas e dos artistas dos stories vão para o Spotify, o MusicBrainz e o iTunes.'],
   wrapped: ['Seu Wrapped da vida toda', 'Envie o seu Histórico Estendido do Spotify e veja a sua vida musical em stories. O histórico não sai do seu aparelho.'],
   match: ['Match do grupo', `Junte históricos e convites de 2 a ${MAXIMO_PESSOAS} pessoas e veja quem combina com quem. O histórico não sai do seu aparelho; com “Capas e som” ligado, nomes de artistas vão para o iTunes.`],
   batalha: ['Batalha de históricos', 'Junte de 3 a 6 históricos do Spotify e veja quem leva cada rodada. O histórico não sai do seu aparelho; com “Capas e som” ligado, nomes de artistas vão para o iTunes.'],

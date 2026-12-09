@@ -30,6 +30,12 @@ class _Silencioso(SimpleHTTPRequestHandler):
         pass
 
 
+class _Servidor(ThreadingHTTPServer):
+    # A fila padrão (5) estoura quando o Chromium pede os módulos do app em paralelo: no Windows a conexão é
+    # recusada, um módulo não carrega e o app não sobe ("Pular para o conteúdo | SyncUp"), de vez em quando.
+    request_queue_size = 128
+
+
 @pytest.fixture(scope='session')
 def site_url():
     # As demos do "Ver um exemplo" ficam no .gitignore: gera se faltarem (o CI também gera antes).
@@ -37,9 +43,7 @@ def site_url():
         subprocess.run(
             [sys.executable, str(RAIZ / 'tools' / 'empacotar_web.py')], check=True, cwd=RAIZ
         )
-    servidor = ThreadingHTTPServer(
-        ('127.0.0.1', 0), functools.partial(_Silencioso, directory=str(SITE))
-    )
+    servidor = _Servidor(('127.0.0.1', 0), functools.partial(_Silencioso, directory=str(SITE)))
     threading.Thread(target=servidor.serve_forever, daemon=True).start()
     yield f'http://127.0.0.1:{servidor.server_address[1]}'
     servidor.shutdown()

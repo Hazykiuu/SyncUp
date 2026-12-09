@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { arredondar1, perfilDeHistorico } from '../../site/app/js/match.js';
+import { arredondar1, faixaDoNivel, nivel, perfilDeHistorico } from '../../site/app/js/match.js';
 
 test('arredondar1: igual ao round(x, 1) do Python, meio para o par', () => {
   assert.equal(arredondar1(6.25), 6.2);
@@ -112,4 +112,8 @@ test('amostra pequena: abaixo de 30 artistas em um dos lados a faixa não vale',
     assert.equal(c.amostra_pequena, pequena);
     assert.equal(c.nivel === 'Amostra pequena', pequena);
   }
+});
+
+test('faixaDoNivel: cada nível da escala cai no campo aprovado do pôster', () => {
+  assert.deepEqual([30, 12, 6, 2, 0].map((p) => faixaDoNivel(nivel(p)[0])), ['alta', 'boa', 'media', 'baixa', 'baixa']);
 });

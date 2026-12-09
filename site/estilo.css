@@ -3,7 +3,7 @@
 /* Toque no celular: sem o retângulo cinza; quem não tem :active próprio escurece enquanto o dedo está em cima. */
 html { -webkit-tap-highlight-color: transparent; }
 :where(a, button, summary, label):active { opacity: .75; }
-/* O app para PC repete estas cores como --su-* (styles.css); tests/test_web.py compara os pares. */
+/* O nucleo.css repete algumas destas cores como --su-*; tests/test_web.py compara os pares. */
 :root {
   /* Canvas e superfícies (escala do Spotify): o fundo é o mais escuro; cartões sólidos em --sup-1/--sup-2. */
   --canvas: #0a0a0c; --sup-1: #121212; --sup-2: #181818; --verde-hover: #3be477;

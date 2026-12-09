@@ -7,7 +7,8 @@ import hashlib
 import re
 from pathlib import Path
 
-from configuracao import GITHUB_URL, X_URL
+GITHUB_URL = 'https://github.com/Hazykiuu/SyncUp'
+X_URL = 'https://x.com/HazyKiuu'
 
 SITE = Path(__file__).resolve().parents[1] / 'site'
 HTML = (SITE / 'index.html').read_text(encoding='utf-8')
@@ -15,7 +16,7 @@ HTML = (SITE / 'index.html').read_text(encoding='utf-8')
 
 def test_idioma_e_links_principais() -> None:
     assert '<html lang="pt-BR">' in HTML
-    assert f'{GITHUB_URL}/releases/latest' in HTML and X_URL in HTML
+    assert GITHUB_URL in HTML and X_URL in HTML
 
 
 def test_arquivos_locais_existem() -> None:

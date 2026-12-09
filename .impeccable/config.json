@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "site/app/stories.css"
+        ],
+        "createdAt": "2026-12-09T11:17:32.633Z",
+        "reason": "Claude: inset shadow on one side is the 3D bevel of the pill bars (mn-coluna, sb-degraus), part of the 3D-bar look the user approved by captures on 08/12; not a side-tab accent"
+      }
+    ]
+  }
+}

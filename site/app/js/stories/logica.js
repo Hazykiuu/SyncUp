@@ -301,6 +301,14 @@ export function faixaEmComum(match) {
   return 'baixa';
 }
 export const fraseEmComum = (match) => FRASES_COMUM[faixaEmComum(match)];
+// Fatos já calculados para a frase da IA no fim da Dupla. Sem nomes de pessoas (P1 = a, P2 = b).
+export function fatosDupla(d) {
+  const fatos = { nivel: fraseEmComum(d.match), sintonia_pct: Math.round(d.match * 100), total_artistas_em_comum: d.total_comuns };
+  const comuns = d.em_comum.map((c) => String(c.nome).trim().slice(0, 100)).filter(Boolean).slice(0, 3); // o teto do Worker
+  if (comuns.length) fatos.artistas_em_comum = comuns;
+  if (d.sintonia?.momentos > 0) fatos.minutos_ouvindo_juntos = Math.round(d.sintonia.minutos);
+  return fatos;
+}
 export function frasePosicao(posicao, nome) {
   if (posicao == null) return `Não aparece no ranking de ${nome}.`;
   if (posicao === 1) return `Também é o nº 1 de ${nome}.`;

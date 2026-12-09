@@ -14,6 +14,35 @@ const ESPERA_503_MS = 1500;
 
 export const chaveArtista = (nome) => VERSAO + String(nome).normalize('NFKC').trim().toLowerCase();
 
+const MAX_FRASE = 140;
+
+// Números dos fatos como podem aparecer na frase: 42, 24.6 / 24,6, 1200 / 1.200 (e os números dentro dos nomes).
+function numerosDos(fatos) {
+  const saida = new Set();
+  const juntar = (v) => {
+    if (typeof v === 'number') {
+      saida.add(String(v)).add(String(v).replace('.', ',')).add(v.toLocaleString('pt-BR')).add(v.toLocaleString('pt-BR', { maximumFractionDigits: 0 }));
+    } else if (typeof v === 'string') for (const n of v.match(/\d+(?:[.,]\d+)*/g) || []) saida.add(n);
+    else if (Array.isArray(v)) v.forEach(juntar);
+  };
+  Object.values(fatos).forEach(juntar);
+  return saida;
+}
+
+// A frase da IA só passa se cada número dela estiver nos fatos e se ela citar só P1 e P2 (trocados pelos nomes).
+// Devolve a frase com os nomes, ou null (fica a frase fixa de sempre).
+export function validarFrase(frase, fatos, nomes) {
+  if (typeof frase !== 'string') return null;
+  const limpa = frase.replace(/\s+/g, ' ').trim();
+  if (!limpa || /[\p{Extended_Pictographic}#"“”]/u.test(limpa)) return null;
+  const semPessoas = limpa.replace(/\bP[12]\b/g, '');
+  if (/p\d/i.test(semPessoas)) return null; // p1 minúsculo, P3, P1s: não troca direito, então não usa
+  const numeros = numerosDos(fatos);
+  if ((semPessoas.match(/\d+(?:[.,]\d+)*/g) || []).some((n) => !numeros.has(n))) return null;
+  const comNomes = limpa.replace(/\bP([12])\b/g, (_, k) => nomes[k - 1]);
+  return comNomes.length <= MAX_FRASE ? comNomes : null;
+}
+
 const dormir = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 export function criarIA({ fetch = globalThis.fetch?.bind(globalThis), cache = cacheIndexedDB('syncup-ia'), agora = Date.now, esperar = dormir, endereco = ENDERECO_IA } = {}) {
@@ -68,6 +97,20 @@ export function criarIA({ fetch = globalThis.fetch?.bind(globalThis), cache = ca
       for (const nome of unicos) if (!resultado.has(nome)) resultado.set(nome, null);
       return resultado;
     },
+    // Frase do fim da Dupla/Match: fatos já calculados e anônimos (P1, P2); null em qualquer falha.
+    async frase(fatos, nomes) {
+      const chave = `frase-${VERSAO}${JSON.stringify(fatos)}`;
+      const salvo = await cache.ler(chave);
+      if (salvo && agora() - salvo.quando < VALIDADE) return validarFrase(salvo.valor, fatos, nomes);
+      const resposta = await pedir('/frase', { fatos });
+      const valida = validarFrase(resposta?.frase, fatos, nomes);
+      if (valida) await cache.gravar(chave, { valor: resposta.frase, quando: agora() }); // guarda anônima
+      return valida;
+    },
     apagarTudo: () => cache.apagarTudo(),
   };
 }
+
+// Uma IA só para o app inteiro (o mesmo cache e o mesmo "Apagar dados guardados").
+let unica = null;
+export const iaDoApp = () => (unica ??= criarIA());

@@ -1,8 +1,8 @@
 // Stories da Dupla, desenhados a partir de `dupla` (JSON da ponte), na moldura do Wrapped.
 // Cor com significado fixo: verde = pessoa A, violeta = pessoa B, rosa = os dois juntos (sintonia).
-import { html, useEffect, useRef, useState } from 'preact-htm';
+import { html, useContext, useEffect, useRef, useState } from 'preact-htm';
 import { aprox, dataBr, faixaEmComum, fmtNum, fraseEmComum, frasePosicao, fraseRelogios, mesAno, NOTA_APROX, textoCents } from './logica.js';
-import { Barras3D, Capa, Contador, doSpotify, Entra, LOGO, Revelacao, Slide, Suspense, useCaber, useCaberCaixa, useCapa } from './slides.js';
+import { Barras3D, Capa, Contador, doSpotify, Entra, FraseCtx, LOGO, Revelacao, Slide, Suspense, useCaber, useCaberCaixa, useCapa, useFixo } from './slides.js';
 
 const Nomes = ({ d }) => html`<span class="st-a">${d.a.nome}</span> + <span class="st-b">${d.b.nome}</span>`;
 const plural = (n, um, varios) => `${fmtNum(n)} ${n === 1 ? um : varios}`;
@@ -225,8 +225,8 @@ function SintoniaMusica({ d, i }) {
 function Poster({ d, ativo, i }) {
   const s = d.sintonia, pct = Math.round(d.match * 100);
   const temSintonia = s?.momentos > 0, temComuns = d.em_comum.length > 0;
-  const medida = useRef(null);
-  useCaber(medida, [d]);
+  const medida = useRef(null), frase = useFixo(useContext(FraseCtx), ativo);
+  useCaber(medida, [d, frase]);
   return html`<${Slide} tipo="poster" classe="st-duo st-mundo" faixa=${faixaEmComum(d.match)} i=${i}>
     <span ref=${medida} hidden></span>
     <${Entra} i=${0} tag="p" classe="mn-poster-topo"><b>SyncUp</b> · ${mesAno(d.inicio)} → ${mesAno(d.fim)}<//>
@@ -235,6 +235,7 @@ function Poster({ d, ativo, i }) {
       <p class="mn-poster-pct" data-digitos=${String(pct).length}><${Contador} valor=${pct} ativo=${ativo} /><small>%</small></p>
       <h2 class="mn-poster-nomes"><${Nomes} d=${d} /></h2>
       <p class="mn-poster-frase"><mark>${fraseEmComum(d.match)}</mark> <span>${plural(d.total_comuns, 'artista', 'artistas')} em comum</span></p>
+      ${frase && html`<p class="mn-poster-ia">${frase}</p>`}
     <//>
     ${(temSintonia || temComuns) && html`<${Entra} i=${2} classe="mn-poster-encarte">
       ${temSintonia && html`<div class="mn-poster-sintonia">

@@ -13,10 +13,12 @@ import { tiposDaDupla } from './stories/logica.js';
 import { Player } from './stories/player.js';
 import { Dock } from './stories/dock.js';
 import { Palco } from './stories/palco.js';
-import { capaLocal, CapasCtx, chaveCapa } from './stories/slides.js';
+import { capaLocal, CapasCtx, chaveCapa, FraseCtx } from './stories/slides.js';
+import { iaDoApp } from './ia.js';
+import { fatosDupla } from './stories/logica.js';
 
 // Capas e som da Dupla respeitam o checkbox "Capas e som"; o "Ver um exemplo" usa capas locais sem rede.
-const NOTA_DUPLA = 'Para as capas e o som, o SyncUp envia códigos das músicas para o Spotify, nomes dos artistas dos stories para o MusicBrainz e para a Apple (iTunes) e nomes das músicas para a Apple, além do seu endereço IP. Os históricos e os nomes de vocês não saem do aparelho. Capas e fotos: Spotify · Trechos: iTunes.';
+const NOTA_DUPLA = 'Para as capas e o som, o SyncUp envia códigos das músicas para o Spotify, nomes dos artistas dos stories para o MusicBrainz e para a Apple (iTunes) e nomes das músicas para a Apple, além do seu endereço IP. Para a frase final, o nível, a %, quantos artistas em comum (até 3 nomes) e os minutos ouvindo juntos vão para a IA do Google (Gemini), por um servidor do SyncUp que não guarda nada, sem os nomes de vocês. Os históricos e os nomes de vocês não saem do aparelho. Capas e fotos: Spotify · Trechos: iTunes.';
 const LASTFM = 'lastfm:';
 let buscador = null;
 
@@ -111,6 +113,8 @@ export function Resultado({ r, exemplo = false }) {
   const [aba, setAba] = useState(0);
   const [estadoCapas, setEstadoCapas] = useState(null);
   const capas = estadoCapas?.r === r ? estadoCapas.mapa : null;
+  const [estadoFrase, setEstadoFrase] = useState(null);
+  const frase = estadoFrase?.r === r ? estadoFrase.frase : null;
   const atual = useRef(r);
   atual.current = r;
   const ligarCapas = (d, ehExemplo) => {
@@ -122,6 +126,7 @@ export function Resultado({ r, exemplo = false }) {
     const meu = r;
     buscador ??= criarBuscador();
     setEstadoCapas({ r: meu, mapa: new Map() });
+    iaDoApp().frase(fatosDupla(d), [d.a.nome, d.b.nome]).then((f) => { if (f && meu === atual.current) setEstadoFrase({ r: meu, frase: f }); });
     for (const { item, tipo } of pedidosCapasDupla(d)) {
       (async () => {
         const daFaixa = (uri) => (uri.startsWith(LASTFM) ? { url: d.capasLastfm?.get(uri.slice(LASTFM.length)) } : buscador.faixa(uri));
@@ -188,9 +193,9 @@ export function Resultado({ r, exemplo = false }) {
       <${Palco} alvo=${stories} slides=${slides} comSom=${!!r.dupla.trilha} lado=${html`
         ${r.dupla.trilha && html`<${SomStories} key=${r} trilha=${r.dupla.trilha} alvo=${stories} aoLigar=${() => ligarCapas(r.dupla, exemplo)} nota=${NOTA_DUPLA} />`}
         <${Acoes} d=${r.dupla} csv=${r.csv} alvo=${stories} aoRepetir=${() => stories.current?.querySelector('.st-player')?.dispatchEvent(new Event('st-replay'))} />`}>
-        <${CapasCtx.Provider} value=${capas}>
+        <${CapasCtx.Provider} value=${capas}><${FraseCtx.Provider} value=${frase}>
           <${Player} key=${r} slides=${slides} rotulo=${`Dupla de ${a} e ${b}`} />
-        <//>
+        <//><//>
       <//>
       <div ref=${lista} class="sub-abas" role="tablist" aria-label="Partes do resultado" onKeyDown=${teclar}>
         ${ABAS.map((rotulo, i) => html`<button ref=${(el) => (botoes.current[i] = el)} role="tab" id=${`aba-${i}`} aria-selected=${aba === i} tabindex=${aba === i ? 0 : -1} onClick=${() => setAba(i)}>${rotulo}</button>`)}

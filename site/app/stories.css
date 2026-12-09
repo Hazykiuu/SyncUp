@@ -703,6 +703,8 @@
   letter-spacing: -.035em; overflow-wrap: anywhere; text-wrap: balance; }
 .st-mundo .mn-poster-frase { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1cqw 1.8cqw;
   margin: .4cqw 0 0; font-size: calc(3.5cqw * var(--e, 1)); line-height: 1.25; font-weight: 700; color: #fff; }
+/* Frase da IA no fim da Dupla e do Match: embaixo da frase fixa, menor e sem destaque. */
+.st-mundo .mn-poster-ia { margin: 0; font-size: calc(3.6cqw * var(--e, 1)); line-height: 1.25; font-weight: 600; color: rgb(255 255 255 / .86); text-wrap: balance; }
 .mn-poster-frase mark { background: var(--mn-destaque); color: var(--mn-tinta); padding: .06em .32em; font-weight: 800; }
 .mn-poster-encarte { display: grid; gap: calc(2.2cqw * var(--e, 1)); border-top: 1px solid rgb(255 255 255 / .22); padding-top: calc(2.4cqw * var(--e, 1)); }
 .mn-poster-sintonia { display: grid; gap: .4cqw; }

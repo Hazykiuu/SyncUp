@@ -149,7 +149,8 @@ export function Pessoa({ rotulo, cor, nome, aoMudarNome, arquivos, aoMudarArquiv
         ${estado === 'vazio' && html`<small>Pode enviar várias partes, em ZIP ou JSON.</small>`}
         ${aviso && html`<p class="erro" role="alert">${aviso}</p>`}
       </div>
-      ${!arquivos.length && html`<${BuscaLastfm} id=${`${modo}lastfm-${rotulo}`} desabilitado=${desabilitado} aoPronto=${(f) => aoMudarArquivos([f])} />`}
+      ${/* shortcut: Last.fm desligado desde 09/12/2026 (a API passou a exigir o Pro do dono da chave, erro 33); BuscaLastfm e lastfm.js ficam para religar se a chave voltar */ ''}
+      ${!arquivos.length && html`<small class="lastfm-fora">O Last.fm passou a cobrar pelo acesso às escutas, então por enquanto o SyncUp só lê o ZIP do Spotify.</small>`}
       ${arquivos.length > 0 && html`
         <ul class="lista-arquivos" aria-label=${`Arquivos: ${titulo}`}>
           ${arquivos.map((f, i) => html`

@@ -1,6 +1,6 @@
 # Changelog — SyncUp
 
-## [Não lançado]
+## [2.1.0] — 2026-12-09
 
 O visual novo dos stories chega à página inicial e ao app.
 

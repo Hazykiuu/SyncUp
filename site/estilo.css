@@ -323,12 +323,9 @@ section[id] { scroll-margin-top: 6rem; }
 @media (min-width: 900px) {
   .jornada-corpo { grid-template-columns: 5fr 7fr; column-gap: clamp(2rem, 6vw, 6rem); }
   .jornada-mock { width: min(16rem, 100%); }
-  /* No computador, o celular fica sobre um painel com o brilho da logo, como os mocks dos modos. */
-  .jornada-tela { padding: 2.5rem 0; border-radius: var(--r-vidro); border: 1px solid color-mix(in srgb, var(--logo-2) 22%, transparent);
-    background: var(--painel-jornada);
-    --painel-jornada: radial-gradient(60% 45% at 50% 40%, color-mix(in srgb, var(--logo-1) 26%, transparent), transparent 75%),
-      radial-gradient(60% 45% at 50% 75%, color-mix(in srgb, var(--logo-4) 22%, transparent), transparent 75%),
-      color-mix(in srgb, var(--logo-2) 7%, var(--sup-1)); }
+  /* No computador, o celular fica sobre um painel chapado (campo violeta), como as faixas dos modos. */
+  .jornada-tela { padding: 2.5rem 0; border-radius: var(--r-vidro); background: var(--painel-jornada);
+    --painel-jornada: var(--campo-alta); }
 }
 /* Passos de 85vh em toda largura: o quadro seguinte (36–42% do passo dele, com o texto já na tela) só aparece depois
    que o anterior sumiu (78–84% do dele), sem os dois por cima um do outro. */
@@ -360,14 +357,14 @@ section[id] { scroll-margin-top: 6rem; }
 .respiro-titulo em { font-style: normal; color: var(--verde); } /* Verde É Você: "o seu histórico" */
 
 /* Números (1.22): três medidas reais em colunas com fios, como os pilares da privacidade. */
+/* V2.0: os números numa faixa chapada (campo cobre), como os modos; os valores no destaque do campo. */
 .numeros { padding-block: 4rem 0; }
-.numeros-lista > div { display: grid; align-content: start; gap: .5rem; }
-.numeros-rotulo { font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--fraco); }
-.numeros-valor { font-size: clamp(3.5rem, 8vw, 6rem); font-weight: 900; line-height: .95; }
-.numeros-lista > div:nth-child(1) .numeros-valor { color: var(--logo-1); }
-.numeros-lista > div:nth-child(2) .numeros-valor { color: var(--logo-2); }
-.numeros-lista > div:nth-child(3) .numeros-valor { color: var(--logo-4); }
-.numeros-lista p { max-width: 24rem; line-height: 1.55; color: var(--sub); }
+.numeros .shell > .numeros-lista { margin-top: 0; padding: clamp(1.75rem, 5vw, 3.5rem); border-radius: 26px; background: var(--campo-media); }
+.numeros-lista > div { display: grid; align-content: start; gap: .5rem; border-color: rgb(255 255 255 / .18) !important; }
+.numeros-rotulo { font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: rgb(255 255 255 / .75); }
+.numeros-valor { font-size: clamp(4rem, 10vw, 7.5rem); font-weight: 900; line-height: .9; color: #f6efe2; font-variant-numeric: tabular-nums; }
+.numeros-lista > div:first-child { border-top: 0; padding-top: 0; }
+.numeros-lista p { max-width: 24rem; line-height: 1.55; color: rgb(255 255 255 / .82); }
 
 /* Rodapé */
 .rodape { margin-top: 3rem; border-top: 1px solid var(--linha); background: #0a0a0a; }

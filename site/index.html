@@ -202,8 +202,8 @@
     <div class="shell">
       <div class="colunas numeros-lista">
         <div><span class="numeros-rotulo">Servidores com os seus dados</span><b class="numeros-valor num">0</b><p>Tudo roda no navegador: o ZIP, as contas, os stories e o pôster.</p></div>
-        <div><span class="numeros-rotulo">Para montar o Wrapped</span><b class="numeros-valor num">2,4 s</b><p>Medido num Redmi Note 15, com um histórico de 300 mil reproduções.</p></div>
-        <div><span class="numeros-rotulo">Do histórico lido</span><b class="numeros-valor num">100%</b><p>O Histórico Estendido inteiro, de todos os anos, até 50 MB por pessoa.</p></div>
+        <div><span class="numeros-rotulo">Para montar o Wrapped</span><b class="numeros-valor num" data-contar="2.4" data-casas="1" data-sufixo=" s">2,4 s</b><p>Medido num Redmi Note 15, com um histórico de 300 mil reproduções.</p></div>
+        <div><span class="numeros-rotulo">Do histórico lido</span><b class="numeros-valor num" data-contar="100" data-sufixo="%">100%</b><p>O Histórico Estendido inteiro, de todos os anos, até 50 MB por pessoa.</p></div>
       </div>
     </div>
   </section>
@@ -288,6 +288,18 @@
 <script type="importmap">{ "imports": { "lenis": "https://unpkg.com/lenis@1.3.23/dist/lenis.mjs" }, "integrity": { "https://unpkg.com/lenis@1.3.23/dist/lenis.mjs": "sha384-xylkEEpDr3EvGG7EcMjVwd2KO6iWkeN76L7WWTJ70HVO2+5aCxUG56HqwoCsW9+R" } }</script>
 <script type="module">
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Números grandes contam do zero quando a faixa aparece; com "menos movimento", já vêm prontos.
+if (!calmo) {
+  const fmt = (el, v) => { el.textContent = v.toLocaleString('pt-BR', { minimumFractionDigits: +(el.dataset.casas || 0), maximumFractionDigits: +(el.dataset.casas || 0) }) + (el.dataset.sufixo || ''); };
+  const vigia = new IntersectionObserver((es, obs) => es.forEach(({ isIntersecting, target: el }) => {
+    if (!isIntersecting) return;
+    obs.unobserve(el);
+    const alvo = +el.dataset.contar, t0 = performance.now();
+    const passo = (t) => { const k = Math.min(1, (t - t0) / 1200); fmt(el, alvo * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(passo); };
+    requestAnimationFrame(passo);
+  }), { threshold: .6 });
+  document.querySelectorAll('[data-contar]').forEach((el) => vigia.observe(el));
+}
 
 // Rolagem suave (Lenis, MIT); sem ela, a rolagem nativa continua funcionando.
 // Sem await: a página não espera o CDN; a Lenis entra quando chegar. O desvio é a altura do topo fixo.

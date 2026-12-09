@@ -589,6 +589,7 @@ html:active-view-transition-type(resultado)::view-transition-group(st-barra), ht
 .lastfm-acoes, .lastfm-baixando { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2) var(--e3); }
 .lastfm-baixando progress { flex: 1 1 100%; inline-size: 100%; }
 .lastfm-baixando small { flex: 1; color: var(--sub); font-variant-numeric: tabular-nums; }
+.lastfm-fora { align-self: center; color: var(--sub); text-align: center; text-wrap: pretty; }
 .lastfm-fechar { min-height: 44px; padding-inline: var(--e2); font-size: .9rem; color: var(--sub); }
 @media (hover: hover) and (pointer: fine) { .lastfm-fechar:hover { color: var(--texto); } }
 

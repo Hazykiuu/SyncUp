@@ -1,5 +1,10 @@
 # Changelog — SyncUp
 
+## [Não lançado]
+
+### Removido
+- **Last.fm:** sai a busca pelo nome de usuário. O Last.fm passou a cobrar uma assinatura Pro do dono da chave para responder (erro 33), e o app mostrava "tente de novo" sem adiantar. No lugar do botão, um aviso diz que por enquanto o SyncUp só lê o ZIP do Spotify.
+
 ## [2.1.0] — 2026-12-09
 
 O visual novo dos stories chega à página inicial e ao app.

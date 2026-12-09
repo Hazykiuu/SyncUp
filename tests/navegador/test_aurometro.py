@@ -14,7 +14,9 @@ def _aurometro(pagina):
 
 def test_codigo_no_wrapped_abre_o_aurometro_e_esc_fecha(page, site_url):
     page.goto(f'{site_url}/app/#wrapped')
-    expect(page.get_by_role('button', name='Ver um exemplo').first).to_be_visible(timeout=20_000)  # o htm vem do unpkg
+    expect(page.get_by_role('button', name='Ver um exemplo').first).to_be_visible(
+        timeout=20_000
+    )  # o htm vem do unpkg
     page.keyboard.type('xjhoncafe')
     dialogo = _aurometro(page)
     expect(dialogo).to_be_visible()
@@ -32,9 +34,13 @@ def test_codigo_no_wrapped_abre_o_aurometro_e_esc_fecha(page, site_url):
 
 def test_codigo_nao_abre_fora_do_wrapped_nem_num_campo(page, site_url):
     page.goto(f'{site_url}/app/#dupla')
-    expect(page.get_by_role('button', name='Ver um exemplo').first).to_be_visible(timeout=20_000)  # o htm vem do unpkg
+    expect(page.get_by_role('button', name='Ver um exemplo').first).to_be_visible(
+        timeout=20_000
+    )  # o htm vem do unpkg
     page.keyboard.type('jhoncafe')
-    expect(_aurometro(page)).to_be_hidden()  # o Wrapped fica montado, escondido, mas só ouve com a aba aberta
+    expect(
+        _aurometro(page)
+    ).to_be_hidden()  # o Wrapped fica montado, escondido, mas só ouve com a aba aberta
     page.goto(f'{site_url}/app/#wrapped')
     expect(page.get_by_role('heading', name='Seu Wrapped da vida toda')).to_be_visible()
     campo = page.locator('input.entrada:visible').first

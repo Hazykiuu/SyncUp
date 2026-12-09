@@ -257,7 +257,11 @@ def gerar_zip(destino: str | Path, configuracao: Configuracao | None = None) -> 
                     titulo = _TITULOS[(n * 7 + faixa) % len(_TITULOS)]
                     album = _TITULOS[(n * 3 + faixa // 5) % len(_TITULOS)]
                 pulado = rng.random() < 0.15
-                minutos = (indice // 96) * 1440 + 480 + (indice % 96) * 10 if config.com_noites else indice * 10
+                minutos = (
+                    (indice // 96) * 1440 + 480 + (indice % 96) * 10
+                    if config.com_noites
+                    else indice * 10
+                )
                 instante = inicio + timedelta(minutes=minutos, seconds=rng.randint(0, 59))
                 evento = {
                     'ts': instante.isoformat(timespec='seconds').replace('+00:00', 'Z'),

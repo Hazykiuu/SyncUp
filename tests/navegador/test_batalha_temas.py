@@ -81,7 +81,9 @@ def test_56_temas_cabem_na_moldura(nova_pagina, site_url, largura, altura, modo)
     player, temas = _batalha_forcada(pagina, site_url)
     contador = player.locator('.st-contador')
     total = int(contador.inner_text().split('/')[1])
-    assert total == temas + 4  # abertura, os 56, dupla afinada, medalhas (com o suspense dentro) e pódio
+    assert (
+        total == temas + 4
+    )  # abertura, os 56, dupla afinada, medalhas (com o suspense dentro) e pódio
     problemas, tipos = {}, []
     for k in range(total):
         if k:

@@ -43,9 +43,7 @@ def site_url():
         subprocess.run(
             [sys.executable, str(RAIZ / 'tools' / 'empacotar_web.py')], check=True, cwd=RAIZ
         )
-    servidor = _Servidor(
-        ('127.0.0.1', 0), functools.partial(_Silencioso, directory=str(SITE))
-    )
+    servidor = _Servidor(('127.0.0.1', 0), functools.partial(_Silencioso, directory=str(SITE)))
     threading.Thread(target=servidor.serve_forever, daemon=True).start()
     yield f'http://127.0.0.1:{servidor.server_address[1]}'
     servidor.shutdown()

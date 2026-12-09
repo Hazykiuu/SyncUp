@@ -74,7 +74,11 @@ def test_menos_movimento_troca_direto(nova_pagina, site_url):
     expect(player).to_be_focused()  # sem a transição, o foco vai direto para o player
 
 
-REVELACOES = {'wrapped': ['intro', 'artista', 'recorde', 'arquetipo'], 'match': ['dueto'], 'batalha': ['medalhas']}
+REVELACOES = {
+    'wrapped': ['intro', 'artista', 'recorde', 'arquetipo'],
+    'match': ['dueto'],
+    'batalha': ['medalhas'],
+}
 
 
 @pytest.mark.parametrize('movimento', ['no-preference', 'reduce'])
@@ -87,7 +91,8 @@ def test_revela_em_dois_tempos(nova_pagina, site_url, modo, movimento):
     player.press(' ')  # pausa: o story não troca sozinho no meio do teste
     tipos = pagina.eval_on_selector_all(
         '.resultado .st-player:visible .st-slot section',
-        'ss => ss.map(s => [...s.classList].find(c => c.startsWith("s-")).slice(2))')
+        'ss => ss.map(s => [...s.classList].find(c => c.startsWith("s-")).slice(2))',
+    )
     contador = player.locator('.st-contador')
     for tipo in REVELACOES[modo]:
         player.press('Home')
@@ -99,20 +104,24 @@ def test_revela_em_dois_tempos(nova_pagina, site_url, modo, movimento):
         expect(story.locator('.mn-revela')).to_be_hidden()  # sem spoiler, nem para o leitor de tela
         pagina.wait_for_timeout(400)
         # Nada da revelação vaza no suspense: o campo ainda fechado, o fundo do story no preto e a pergunta à vista.
-        suspense = story.evaluate('''s => [getComputedStyle(s.querySelector('.mn-campo')).clipPath, getComputedStyle(s).backgroundColor,
-          getComputedStyle(s.querySelector('.mn-pergunta')).visibility]''')
-        assert suspense[0].startswith('inset(100%') and suspense[1] in ('rgb(12, 11, 16)', 'rgba(0, 0, 0, 0)') and suspense[2] == 'visible', (tipo, suspense)
+        suspense = story.evaluate("""s => [getComputedStyle(s.querySelector('.mn-campo')).clipPath, getComputedStyle(s).backgroundColor,
+          getComputedStyle(s.querySelector('.mn-pergunta')).visibility]""")
+        assert (
+            suspense[0].startswith('inset(100%')
+            and suspense[1] in ('rgb(12, 11, 16)', 'rgba(0, 0, 0, 0)')
+            and suspense[2] == 'visible'
+        ), (tipo, suspense)
         antes = contador.inner_text()
         story.get_by_role('button', name='Toque para revelar').click()
         expect(story).to_have_class(re.compile(r'\bmn-revelado\b'))
         expect(contador).to_have_text(antes)
         pagina.wait_for_timeout(1800)  # campo, barras e conteúdo assentam
-        fora = story.evaluate('''s => { const c = s.getBoundingClientRect();
+        fora = story.evaluate("""s => { const c = s.getBoundingClientRect();
           return [...s.querySelectorAll('.mn-revela > *')].flatMap(b => {
             const r = b.getBoundingClientRect(), erros = [];
             if (b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1) erros.push(b.className + ' transborda');
             if (r.bottom > c.bottom + 1 || r.top < c.top - 1) erros.push(b.className + ' fora do story');
-            return erros; }); }''')
+            return erros; }); }""")
         assert fora == [], (tipo, fora)
 
 

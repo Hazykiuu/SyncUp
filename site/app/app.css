@@ -96,7 +96,6 @@ a.nav-item:active svg { scale: .92; }
 .pessoa.superficie { border-color: color-mix(in srgb, var(--cor) 45%, transparent); }
 .pessoa-topo { display: flex; align-items: center; gap: var(--e3); }
 .pessoa-topo h2 { font-size: 1.3rem; font-weight: 800; }
-.pessoa-topo .lado { font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--cor); }
 .avatar { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; font-weight: 900; color: #000; }
 .avatar.verde { background: var(--verde); } .avatar.roxo { background: var(--roxo); }
 /* Batalha: cada pessoa tem a sua cor (--lut, em batalha.js); texto sobre ela é preto. */
@@ -196,7 +195,7 @@ textarea.entrada { resize: vertical; }
 /* Deck de upload: um slot côncavo de vidro escuro (sombra por dentro, brilho fino no topo), sem borda tracejada.
    Arrastando por cima, acende na cor da pessoa; pronto, mostra período e plays com um brilho suave. */
 .soltar { display: flex; flex-direction: column; align-items: center; gap: var(--e3); text-align: center; border-radius: var(--r-campo); padding: var(--e5) var(--e4);
-  border: 1px solid var(--vidro-linha); background: linear-gradient(180deg, rgba(0, 0, 0, .38), rgba(255, 255, 255, .025));
+  border: 1px solid var(--vidro-linha); background: rgb(0 0 0 / .3);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 10px 24px -8px rgba(0, 0, 0, .6); transition: border-color .2s, box-shadow .2s; }
 .soltar.sobre { border-color: var(--cor); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 10px 24px -8px rgba(0, 0, 0, .6), 0 0 0 3px color-mix(in srgb, var(--cor) 22%, transparent); }
 .soltar.pronto { border-color: color-mix(in srgb, var(--cor) 55%, transparent);

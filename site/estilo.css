@@ -292,7 +292,6 @@ section[id] { scroll-margin-top: 6rem; }
 .jornada-passos > li { display: grid; gap: .6rem; align-content: center; padding-block: 2rem; border-top: 1px solid var(--linha); }
 /* Cada passo pega uma barra da logo, como no "Como usar". */
 .jornada-passos > li:nth-child(1) { --cor-passo: var(--logo-1); } .jornada-passos > li:nth-child(2) { --cor-passo: var(--logo-2); } .jornada-passos > li:nth-child(3) { --cor-passo: var(--logo-4); }
-.jornada-passos .modo-n { color: var(--cor-passo); }
 /* Detalhes do app embaixo de cada passo: as partes do ZIP, o que o Worker faz e os stories que saem. */
 .jornada-arquivos, .jornada-etapas, .jornada-stories { margin-top: 1rem; max-width: 30rem; }
 .jornada-arquivos { display: grid; gap: .4rem; }
@@ -310,11 +309,11 @@ section[id] { scroll-margin-top: 6rem; }
 .jt-app { align-content: space-between; justify-items: stretch; padding: 9cqw 8cqw; }
 .jt-cabeca { display: flex; align-items: center; gap: 3cqw; font-size: 6.5cqw; text-align: left; }
 .jt-avatar { display: grid; place-items: center; width: 11cqw; height: 11cqw; border-radius: 50%; background: var(--verde); color: #000; font-size: 6cqw; font-weight: 900; }
-.jt-app .jt-arquivo { padding: 8cqw 4cqw; border-radius: 5cqw; border: 1px solid color-mix(in srgb, var(--verde) 55%, transparent); background: linear-gradient(180deg, rgba(0, 0, 0, .38), rgba(255, 255, 255, .025)); }
+.jt-app .jt-arquivo { padding: 8cqw 4cqw; border-radius: 5cqw; border: 1px solid color-mix(in srgb, var(--verde) 55%, transparent); background: rgb(0 0 0 / .3); }
 .jt-app .jt-arquivo svg { width: 16cqw; height: 16cqw; }
 .jt-botao { padding: 4cqw; border-radius: var(--pilula); background: var(--verde); color: #000; font-size: 5.5cqw; font-weight: 800; }
 .jt-progresso { width: 100%; height: 2cqw; border-radius: 1cqw; background: rgba(255, 255, 255, .1); overflow: hidden; }
-.jt-progresso i { display: block; height: 100%; background: linear-gradient(90deg, var(--logo-1), var(--logo-4)); }
+.jt-progresso i { display: block; height: 100%; background: #fff; }
 .jt-segs { position: absolute; z-index: 2; inset: 5cqw 5cqw auto; display: flex; gap: 1.2cqw; }
 .jt-segs i { flex: 1; height: 1cqw; border-radius: 1cqw; background: rgba(255, 255, 255, .3); }
 .jt-segs i.feito { background: #fff; } .jt-segs i.agora { background: linear-gradient(90deg, #fff 55%, rgba(255, 255, 255, .3) 55%); }

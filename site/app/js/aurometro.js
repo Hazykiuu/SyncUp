@@ -11,17 +11,24 @@ export const CODIGO = 'jhoncafe';
 export const proximo = (feito, tecla) => (tecla.length === 1 ? (feito + tecla.toLowerCase()).slice(-CODIGO.length) : feito);
 
 const VEREDITOS = [
-  [0.1, 'Aura em manutenção. Volte mais tarde.'],
-  [0.35, 'Aura de quem pula o refrão.'],
-  [0.6, 'Aura respeitável. Dá para sair de casa.'],
-  [0.85, 'Aura de quem sabe a letra inteira.'],
-  [1.01, 'Aura de jhoncafe. Não tem como medir mais.'],
+  [0.1, 'Perdeu aura só de abrir isso.'],
+  [0.3, 'Aura de quem pula o refrão.'],
+  [0.5, 'Aura de NPC. Mas um NPC simpático.'],
+  [0.7, 'Aura de protagonista de edit.'],
+  [0.9, 'Aura farming nível profissional.'],
+  [1.01, 'Aura infinita, sem explicação.'],
 ];
+export const SIX_SEVEN = 67067;
 
-// r entre 0 e 1 (Math.random): vira os pontos, a barra e o veredito.
-export function sortearAura(r = Math.random()) {
+// r entre 0 e 1 (Math.random): vira os pontos, a barra e o veredito. De vez em quando (ou digitando 67) sai o six seven.
+export function sortearAura(r = Math.random(), seis = Math.random() < 0.12) {
+  if (seis) return { r: 0.67, pontos: SIX_SEVEN, veredito: 'Nível: six seven. Não tem o que fazer.', seis: true };
   return { r, pontos: Math.round(r * 99999), veredito: VEREDITOS.find(([teto]) => r < teto)[1] };
 }
+
+const VOANDO = ['+1.000 aura', '-500 aura', 'aura farming', '67', '+67 aura', 'six seven', '-1 aura', '+∞ aura', 'aura + ego', '67'];
+// Botão "Farmar aura": soma ou tira um pouco; uma vez em dez sai o -67.000 de zoeira.
+export const farmar = (r = Math.random()) => (r < 0.1 ? -67000 : Math.round((r - 0.35) * 8000));
 
 // Trechos de 30 s do Spotify da playlist "+100000000000000000000000 de aura" do Carlos
 // (open.spotify.com/playlist/3eAx10wTSitmvdaDg6H6Fs), lidos do embed público em 2026-12-09.
@@ -104,6 +111,11 @@ export function Aurometro() {
   const [aberto, setAberto] = useState(0); // conta as aberturas: o aviso e a rampa recomeçam a cada uma
   const [etapa, setEtapa] = useState(-1); // -1: introdução na tela, sem piscar; depois o índice da RAMPA
   const revelado = etapa >= 0;
+  const [bonus, setBonus] = useState(0); // o que o "Farmar aura" somou desde o último sorteio
+  const [voando, setVoando] = useState([]); // textos que sobem pela tela: { id, texto, x }
+  const proxId = useRef(0);
+  const voar = (texto, x = 10 + Math.random() * 80) => setVoando((v) => [...v.slice(-9), { id: proxId.current++, texto, x }]);
+  const medir = (seis) => { setBonus(0); setAura({ ...sortearAura(undefined, seis), id: proxId.current++ }); }; // id: o six seven reaparece a cada sorteio
 
   useLayoutEffect(() => {
     if (!ativo) return;
@@ -116,7 +128,7 @@ export function Aurometro() {
       pausarSom(); // a trilha dos stories para enquanto o phonk toca
       tocador.current = tocarFila(setFaixa);
       setPausado(false);
-      setAura(sortearAura());
+      medir();
       setAberto((n) => n + 1);
       dialogo.current.showModal();
     };
@@ -133,6 +145,22 @@ export function Aurometro() {
     timers.push(setTimeout(() => { const el = tocador.current; if (el) { el.currentTime = 0; el.muted = false; } }, INTRO_MS));
     return () => timers.forEach(clearTimeout);
   }, [aberto]);
+
+  // Com a tela aberta, digitar 67 chama o six seven na hora.
+  useEffect(() => {
+    if (!aura) return;
+    let feito = '';
+    const tecla = (ev) => { feito = (feito + ev.key).slice(-2); if (feito === '67') { feito = ''; medir(true); } };
+    addEventListener('keydown', tecla);
+    return () => removeEventListener('keydown', tecla);
+  }, [!!aura]);
+
+  // "+aura" e "-aura" voando no ritmo (uma por batida); com "menos movimento", não voa nada.
+  useEffect(() => {
+    if (!revelado || semMovimento()) return;
+    const t = setInterval(() => voar(VOANDO[Math.floor(Math.random() * VOANDO.length)]), 460);
+    return () => clearInterval(t);
+  }, [revelado]);
 
   // O número sobe rápido até os pontos sorteados; com "menos movimento", aparece direto.
   useEffect(() => {
@@ -153,7 +181,7 @@ export function Aurometro() {
     tocador.current?.pause();
     tocador.current?.removeAttribute('src');
     tocador.current = null;
-    setAura(null); setFaixa(undefined);
+    setAura(null); setFaixa(undefined); setVoando([]);
   };
   const pausar = () => {
     const el = tocador.current;
@@ -161,9 +189,11 @@ export function Aurometro() {
     if (el.paused) el.play().catch(() => {}); else el.pause();
     setPausado(!el.paused);
   };
-  const fmt = (n) => n.toLocaleString('pt-BR');
+  const fmt = (n) => (n < 0 ? '' : '+') + n.toLocaleString('pt-BR');
+  const farmarAura = () => { const d = farmar(); setBonus((b) => b + d); voar(`${fmt(d)} aura`, 50); };
+  const total = aura ? aura.pontos + bonus : 0;
 
-  return html`<dialog ref=${dialogo} class=${`aurometro${etapa < 0 ? ' avisando' : ''}`} style=${`--pisca:${RAMPA[Math.max(etapa, 0)]}s`} aria-labelledby="aurometro-titulo" onClose=${fechar}>
+  return html`<dialog ref=${dialogo} class=${`aurometro${etapa < 0 ? ' avisando' : ''}${aura?.seis && revelado ? ' seis' : ''}`} style=${`--pisca:${RAMPA[Math.max(etapa, 0)]}s`} aria-labelledby="aurometro-titulo" onClose=${fechar}>
     ${aura && html`
       ${!revelado && html`<div class="aurometro-intro" role="alert">
         <p class="l1">Acesso secreto liberado</p>
@@ -175,15 +205,18 @@ export function Aurometro() {
       <div class="aurometro-letreiro" aria-hidden="true"><span>${LETREIRO.repeat(6)}</span></div>
       <div class="aurometro-letreiro volta" aria-hidden="true"><span>${LETREIRO.repeat(6)}</span></div>
       <${Caveira} classe="canto c1" /><${Caveira} classe="canto c2" /><${Caveira} classe="canto c3" /><${Caveira} classe="canto c4" />
+      <div class="aurometro-voando" aria-hidden="true">${voando.map((v) => html`<span key=${v.id} style=${`left:${v.x}%`} onAnimationEnd=${() => setVoando((l) => l.filter((x) => x.id !== v.id))}>${v.texto}</span>`)}</div>
+      ${aura.seis && revelado && html`<div key=${aura.id} class="aurometro-67" aria-hidden="true"><span class="mao">✋</span><b>SIX SEVEN</b><span class="mao">✋</span></div>`}
       <div class="aurometro-centro">
         <h2 id="aurometro-titulo"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Aurômetro</h2>
         <${Caveira} classe="grande" />
-        <p class="aurometro-pontos"><b aria-hidden="true">+${fmt(mostrado)}</b><span class="sr-only">+${fmt(aura.pontos)}</span> de aura</p>
+        <p class="aurometro-pontos"><b aria-hidden="true">${fmt(mostrado + bonus)}</b><span class="sr-only">${fmt(total)}</span> de aura</p>
         <div class="aurometro-barra" aria-hidden="true">${Array.from({ length: 12 }, (_, n) => html`<i class=${n < Math.ceil(aura.r * 12) ? 'on' : ''}></i>`)}</div>
         <p class="aurometro-veredito">${aura.veredito}</p>
         <p class="aurometro-aviso">Pura brincadeira: o número é sorteado e não usa o seu histórico.</p>
         <div class="aurometro-acoes">
-          <button type="button" class="btn" onClick=${() => setAura(sortearAura())}>Medir de novo</button>
+          <button type="button" class="btn" onClick=${() => medir()}>Medir de novo</button>
+          <button type="button" class="btn btn-borda" onClick=${farmarAura} disabled=${!revelado}>Farmar aura</button>
           <button type="button" class="btn btn-borda" onClick=${pausar} disabled=${!faixa || !revelado}>${pausado ? 'Tocar' : 'Pausar'}</button>
           <button type="button" class="btn btn-borda" onClick=${() => dialogo.current.close()}>Fechar</button>
         </div>

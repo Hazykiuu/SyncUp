@@ -638,7 +638,7 @@ body.sintonizado .vivo .logo i { animation-delay: -1.4s; }
 
 /* Aurômetro (aurometro.js): easter egg do Wrapped, tela cheia de phonk. Cor chapada: preto, violeta, dourado.
    O pulso segue um phonk a ~130 bpm (--bpm: .46 s). */
-.aurometro { --bpm: .46s; position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: #0c0b10; color: #fff; text-align: center; }
+.aurometro { --bpm: .46s; position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: #ff2bd6; color: #fff; text-align: center; }
 .aurometro::backdrop { background: #0c0b10; }
 .aurometro-letreiro { position: absolute; left: -5%; width: 110%; padding: .5rem 0; overflow: hidden; white-space: nowrap; background: #ffd23f; color: #0c0b10; font-size: clamp(1.1rem, 3vw, 1.7rem); font-weight: 900; font-style: italic; rotate: -3deg; top: 1.2rem; }
 .aurometro-letreiro.volta { top: auto; bottom: 1.2rem; rotate: 3deg; background: #2a1d63; color: #ffd23f; }
@@ -670,7 +670,7 @@ body.sintonizado .vivo .logo i { animation-delay: -1.4s; }
    até .56 s (1,8 por segundo, abaixo de 2; a WCAG 2.3.1 pede menos de 3). Durante a introdução, não pisca.
    O giro de cores (hue-rotate) é contínuo, sem salto: não conta como piscada. */
 @media (prefers-reduced-motion: no-preference) {
-  .aurometro { animation: aura-fundo var(--pisca) steps(1) infinite, aura-arco-iris calc(var(--bpm) * 8) linear infinite; }
+  .aurometro { animation: aura-fundo var(--pisca) steps(1) infinite, aura-arco-iris calc(var(--bpm) * 4) linear infinite; }
   .aurometro-letreiro span { animation: aura-letreiro 6s linear infinite; }
   .aurometro-letreiro.volta span { animation-direction: reverse; }
   .aurometro-letreiro { animation: aura-letreiro-cor var(--pisca) steps(1) infinite; }
@@ -682,7 +682,7 @@ body.sintonizado .vivo .logo i { animation-delay: -1.4s; }
   .aurometro-pontos b { animation: aura-batida var(--bpm) cubic-bezier(.2, .8, .2, 1) infinite; }
   .aurometro-barra i.on { animation: aura-pulso var(--bpm) ease-out infinite; }
 }
-@keyframes aura-fundo { 0% { background: #0c0b10; } 50% { background: #2a1d63; } }
+@keyframes aura-fundo { 0% { background: #ff2bd6; } 50% { background: #00e5ff; } }
 @keyframes aura-letreiro { to { translate: -50% 0; } }
 @keyframes aura-letreiro-cor { 0% { background: #ffd23f; color: #0c0b10; } 50% { background: #0c0b10; color: #ffd23f; } }
 @keyframes aura-pulso { 0% { scale: 1.18; } 100% { scale: 1; } }
@@ -713,3 +713,26 @@ body.sintonizado .vivo .logo i { animation-delay: -1.4s; }
 }
 @keyframes aura-surge { from { opacity: 0; translate: 0 .8rem; } }
 @keyframes aura-carrega { from { scale: 0 1; } }
+/* Fundo elétrico (magenta e ciano): o texto vai em "adesivos" pretos para continuar legível. */
+.aurometro h2, .aurometro-pontos b { text-shadow: .2rem .2rem 0 #0c0b10, -.12rem -.12rem 0 #ff2bd6, .34rem .34rem 0 #00e5ff; }
+.aurometro-pontos, .aurometro-veredito, .aurometro-aviso, .aurometro-faixa { padding: .2rem .7rem; border-radius: .5rem; background: #0c0b10; }
+.aurometro-acoes .btn-borda { background: #0c0b10; }
+.aurometro-barra i { background: rgb(12 11 16 / .45); }
+/* "+aura" voando e o six seven. */
+.aurometro-voando { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.aurometro-voando span { position: absolute; bottom: 12%; translate: -50% 0; padding: .2rem .6rem; border-radius: .4rem; background: #0c0b10; color: #c6ff00; font-size: clamp(1rem, 2.6vw, 1.5rem); font-weight: 900; font-style: italic; white-space: nowrap; animation: aura-voa 1.8s ease-out both; }
+.aurometro-67 { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 1rem; pointer-events: none; }
+.aurometro-67 b { padding: .3rem 1rem; background: #c6ff00; color: #0c0b10; font-size: clamp(2.2rem, 11vw, 9rem); font-weight: 900; font-style: italic; line-height: 1; white-space: nowrap; rotate: -6deg; box-shadow: .5rem .5rem 0 #0c0b10; }
+.aurometro-67 .mao { font-size: clamp(2rem, 10vw, 7rem); }
+@media (prefers-reduced-motion: no-preference) {
+  .aurometro-67 { animation: aura-some 2.6s ease-in both; }
+  .aurometro-67 .mao { animation: aura-mao calc(var(--bpm) / 1.5) ease-in-out infinite alternate; }
+  .aurometro-67 .mao:last-child { animation-delay: calc(var(--bpm) / -1.5); }
+  .aurometro-centro { animation: aura-tremor calc(var(--bpm) / 2) linear infinite, aura-derrete calc(var(--bpm) * 4) ease-in-out infinite; }
+  .aurometro-caveira.grande { animation: aura-pulso var(--bpm) cubic-bezier(.2, .8, .2, 1) infinite, aura-giro calc(var(--bpm) * 8) linear infinite; }
+}
+@media (prefers-reduced-motion: reduce) { .aurometro-voando { display: none; } .aurometro-67 { display: none; } }
+@keyframes aura-voa { from { opacity: 0; transform: translateY(0) rotate(-8deg) scale(.6); } 15% { opacity: 1; } to { opacity: 0; transform: translateY(-60vh) rotate(10deg) scale(1.3); } }
+@keyframes aura-mao { from { translate: 0 -2rem; } to { translate: 0 2rem; } }
+@keyframes aura-some { 0%, 70% { opacity: 1; } to { opacity: 0; } }
+@keyframes aura-derrete { 0%, 100% { transform: skew(0, 0) scale(1); } 25% { transform: skew(4deg, -2deg) scale(1.03); } 75% { transform: skew(-4deg, 2deg) scale(.98); } }

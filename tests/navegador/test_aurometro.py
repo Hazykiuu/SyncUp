@@ -47,3 +47,18 @@ def test_codigo_nao_abre_fora_do_wrapped_nem_num_campo(page, site_url):
     campo.click()
     campo.type('jhoncafe')
     expect(_aurometro(page)).to_be_hidden()
+
+
+def test_digitar_67_com_a_tela_aberta_chama_o_six_seven(page, site_url):
+    page.goto(f'{site_url}/app/#wrapped')
+    expect(page.get_by_role('button', name='Ver um exemplo').first).to_be_visible(timeout=20_000)
+    page.keyboard.type('jhoncafe')
+    dialogo = _aurometro(page)
+    expect(dialogo.get_by_role('alert')).to_be_hidden(timeout=9000)
+    page.keyboard.type('67')
+    expect(dialogo.locator('.aurometro-67')).to_contain_text('SIX SEVEN')
+    expect(dialogo.locator('.aurometro-pontos .sr-only')).to_have_text('+67.067')
+    dialogo.get_by_role('button', name='Farmar aura').click(
+        force=True
+    )  # a tela treme de propósito: nunca fica "parada"
+    expect(dialogo.locator('.aurometro-pontos .sr-only')).not_to_have_text('+67.067')

@@ -260,12 +260,21 @@ export function TopArtistas({ d, i }) {
   <//>`;
 }
 
+// V2.4: a parede de discos. Foto de uma sala escura (gerada no Gemini, site/app/img); a nº 1 fica na parede com o vinil
+// saindo de trás da capa e girando enquanto o story toca; as outras quatro ficam guardadas no nicho do móvel.
 export function TopMusicas({ d, i }) {
   const top = d.top_musicas.slice(0, 5), capa = top.map((m) => useCapa(m, 'faixa')?.url).find(doSpotify);
-  return html`<${Slide} tipo="top_musicas" classe="st-mundo" i=${i} capa=${capa}>
+  const [um, ...resto] = top, rotulo = useCapa(um, 'faixa')?.url;
+  return html`<${Slide} tipo="top_musicas" classe="st-mundo mn-discos" i=${i} capa=${capa}>
     <span class="mn-kicker">As que mais tocaram</span>
     <h3 class="mn-titulo-xl">Músicas</h3>
-    <${Ranking} itens=${top} tipo="faixa" nome=${(m) => m.nome} sub=${(m) => m.artista} valor=${(m) => `${fmtNum(m.plays)}×`} />
+    <div class="mn-disco-um" aria-hidden="true">
+      <span class="mn-vinil" style=${rotulo ? { '--rotulo': `url("${rotulo}")` } : undefined}></span>
+      <${Capa} item=${um} tipo="faixa" classe="mn-disco-capa" />
+    </div>
+    <ol class="mn-discos-lista">${top.map((m, k) => html`
+      <li style=${{ '--k': k }}><span class="mn-rank-num">0${k + 1}</span><span class="mn-disco-meta"><b>${m.nome}</b><small>${m.artista}</small></span><em>${fmtNum(m.plays)}×</em></li>`)}</ol>
+    ${resto.length > 0 && html`<div class="mn-nicho" aria-hidden="true">${resto.map((m) => html`<${Capa} item=${m} tipo="faixa" classe="mn-nicho-capa" />`)}</div>`}
   <//>`;
 }
 

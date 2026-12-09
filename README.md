@@ -58,7 +58,7 @@ O SyncUp nasceu como projeto de **Ciência de Dados I (UCL)**. O notebook com as
 - **App no navegador, Last.fm:** quem usa "Usar o Last.fm" envia ao Last.fm só o nome de usuário digitado (e o IP); as escutas públicas desse perfil vêm de lá direto para o navegador, sem passar por servidor do SyncUp. As capas dessas músicas vêm do CDN do Last.fm (com o IP). Elas ficam guardadas no navegador para a próxima vez buscar só as novas; depois de 7 dias sem uso, são apagadas quando o app abrir de novo. No Wrapped, com um resultado na tela, "Apagar dados guardados" limpa na hora. Os minutos são estimados pela duração das músicas no Last.fm (com "≈").
 - **Nunca é guardado:** o IP e o modelo do aparelho.
 
-**Créditos:** capas e fotos de artistas vêm do Spotify; o logo do Spotify é marca da Spotify AB, usado conforme as [diretrizes de design](https://developer.spotify.com/documentation/design) e fora da licença MIT. Trechos de áudio: iTunes (Apple). Dados de artistas: MusicBrainz. Gêneros das eras: Gemini (Google).
+**Créditos:** capas e fotos de artistas vêm do Spotify; o logo do Spotify é marca da Spotify AB, usado conforme as [diretrizes de design](https://developer.spotify.com/documentation/design) e fora da licença MIT. Trechos de áudio: iTunes (Apple). Dados de artistas: MusicBrainz. Gêneros das eras: Gemini (Google). Foto da sala do story das top músicas: gerada com o Gemini (Google).
 
 ## Limitações
 

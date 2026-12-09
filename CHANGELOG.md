@@ -3,6 +3,7 @@
 ## [Não lançado]
 
 ### Adicionado
+- **Parede de discos (Wrapped):** o story das top músicas virou uma sala escura com a nº 1 na parede e o vinil saindo de trás da capa, girando enquanto o story toca (para quando pausa; parado com "menos movimento"). As outras quatro ficam no nicho do móvel. A foto da sala foi gerada no Gemini (Nano Banana) e pesa 10 KB.
 - **Frase da IA no fim da Dupla e do Match:** embaixo da frase fixa do pôster, uma frase curta escrita pelo Gemini a partir dos números já calculados (nível, %, artistas em comum). Os nomes vão como "P1" e "P2"; uma frase com número que não estava nos fatos é descartada. Só com "Capas e som" ligado; sem IA, fica só a frase fixa.
 - **Eras do gosto (Wrapped):** story novo "Suas eras", depois do ano a ano, para quem tem 2 anos ou mais. Primeiro pergunta "Seu gosto mudou?" e, ao revelar, mostra o veredito (fiel, mudou ou camaleão) e a linha do tempo das eras. Os gêneros vêm da IA do Google (Gemini) por um Worker na Cloudflare (`worker/`), que guarda a chave; só com "Capas e som" ligado e com cache de 30 dias. Sem IA, as eras usam o artista mais ouvido.
 

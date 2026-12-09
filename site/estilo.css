@@ -170,31 +170,28 @@ section[id] { scroll-margin-top: 6rem; }
    fixa: número e título, texto, fatos, mock e link. */
 .recursos { position: relative; isolation: isolate; overflow-x: clip; padding-block: 6rem; }
 .recursos .cabeca { display: flex; flex-direction: column; gap: 1.25rem; margin-bottom: 2rem; }
-.modos { border-top: 1px solid var(--linha); }
-.modo { --cor-modo: var(--logo-1); display: grid; grid-template-areas: "texto" "mock" "link"; gap: 1.25rem; padding-block: clamp(2.5rem, 6vw, 4.5rem); border-bottom: 1px solid var(--linha); }
-/* Cada modo pega uma barra da logo, na ordem (verde → lilás). */
-.modo-wrapped { --cor-modo: var(--logo-2); } .modo-batalha { --cor-modo: var(--logo-3); } .modo-match { --cor-modo: var(--logo-4); }
-/* Painel atrás do mock: a coluna ganha a cor do modo, um brilho no centro e um fio dessa cor. */
-.modo::before { content: ''; grid-area: mock; align-self: stretch; justify-self: stretch; border-radius: var(--r-vidro); pointer-events: none;
-  border: 1px solid color-mix(in srgb, var(--cor-modo) 24%, transparent);
-  background: radial-gradient(65% 50% at 50% 50%, color-mix(in srgb, var(--cor-modo) 42%, transparent), transparent 80%),
-    color-mix(in srgb, var(--cor-modo) 11%, var(--sup-1)); }
+/* V2.0: cada modo numa faixa chapada com um campo dos stories (nunca verde: Verde É Você), num campo diferente do
+   campo do próprio story, para a imagem não sumir no fundo. A imagem é o story de verdade (tools/capturar_stories.py). */
+.modos { display: grid; gap: 1rem; }
+.modo { --campo: var(--campo-boa); --destaque: #faafc9; display: grid; grid-template-areas: "texto" "mock" "link"; gap: 1.25rem;
+  padding: clamp(1.75rem, 5vw, 3.5rem); border-radius: var(--r-card, 26px); background: var(--campo); color: #fff; }
+.modo-wrapped { --campo: var(--campo-media); --destaque: #f6efe2; }
+.modo-batalha { --campo: var(--campo-baixa); --destaque: #ffffff; }
+.modo-match { --campo: var(--campo-alta); --destaque: #ffd23f; }
 .modo-texto { grid-area: texto; display: grid; gap: .6rem; align-content: start; }
-.modo .mock { grid-area: mock; position: relative; width: 100%; max-width: 14rem; margin-block: 1.5rem; justify-self: center; box-shadow: 0 24px 48px -16px rgb(0 0 0 / .7); }
-.modo-abrir { grid-area: link; width: fit-content; min-height: 44px; display: inline-flex; align-items: center; gap: .4em; font-weight: 700; color: var(--cor-modo); }
+.modo-story { grid-area: mock; width: 100%; max-width: 15rem; height: auto; justify-self: center; border-radius: 22px; box-shadow: 0 24px 48px -16px rgb(0 0 0 / .7); }
+.modo-abrir { grid-area: link; width: fit-content; min-height: 44px; display: inline-flex; align-items: center; gap: .4em; font-weight: 800; color: var(--destaque); }
 @media (hover: hover) and (pointer: fine) { .modo-abrir:hover { text-decoration: underline; text-underline-offset: .2em; } }
-.modo-n { font-size: clamp(3rem, 7vw, 5rem); font-weight: 900; line-height: .9; color: var(--cor-modo); }
+.modo-n { font-size: clamp(3rem, 7vw, 5rem); font-weight: 900; line-height: .9; color: var(--destaque); }
 .modo h3 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 900; letter-spacing: -.035em; line-height: 1; }
-.modo p { max-width: 34rem; font-size: 1.05rem; line-height: 1.55; color: var(--sub); }
-.modo .modo-fatos { font-size: .95rem; font-weight: 700; color: var(--sub); }
+.modo p { max-width: 34rem; font-size: 1.05rem; line-height: 1.55; color: rgb(255 255 255 / .82); }
+.modo .modo-fatos { font-size: .95rem; font-weight: 700; color: var(--destaque); }
 @media (min-width: 768px) {
-  /* O painel ocupa a coluna inteira (alinhado à página) e o mock fica no meio dele, com folga dos lados. */
-  .modo { grid-template-columns: minmax(0, 1fr) 20rem; grid-template-areas: "texto mock" "link mock"; column-gap: clamp(3rem, 7vw, 7rem); align-items: center; }
-  .modo::before { margin: -2.25rem 0; }
-  .modo .mock { max-width: 15rem; margin-block: 0; }
+  .modo { grid-template-columns: minmax(0, 1fr) 16rem; grid-template-areas: "texto mock" "link mock"; column-gap: clamp(3rem, 7vw, 7rem); align-items: center; }
   .modo-abrir { align-self: start; }
-  .modo:nth-child(even) { grid-template-columns: 20rem minmax(0, 1fr); grid-template-areas: "mock texto" "mock link"; }
+  .modo:nth-child(even) { grid-template-columns: 16rem minmax(0, 1fr); grid-template-areas: "mock texto" "mock link"; }
 }
+@media (forced-colors: active) { .modo { border: 1px solid CanvasText; } }
 /* Espectro: o gráfico sem caixa, título e legenda em linha. */
 .espectro { display: grid; gap: 1rem; padding-block: clamp(2rem, 5vw, 3.5rem); }
 .espectro h3 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 900; letter-spacing: -.03em; }

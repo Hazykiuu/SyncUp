@@ -125,7 +125,7 @@ function cliqueFader(paraDireita) {
 // Título, a linha do topo e, junto do "Capas e som", o que sai do aparelho quando ele está ligado.
 const CABECA = {
   dupla: ['Compare dois históricos', 'Envie o Histórico Estendido do Spotify de duas pessoas. O histórico não sai do seu aparelho.', 'códigos e nomes das músicas e dos artistas dos stories vão para o Spotify, o MusicBrainz e o iTunes'],
-  wrapped: ['Seu Wrapped da vida toda', 'Envie o seu Histórico Estendido do Spotify e veja a sua vida musical em stories. O histórico não sai do seu aparelho.', 'busca capas e trechos no Spotify, no MusicBrainz e na Apple'],
+  wrapped: ['Seu Wrapped da vida toda', 'Envie o seu Histórico Estendido do Spotify e veja a sua vida musical em stories. O histórico não sai do seu aparelho.', 'busca capas e trechos no Spotify, no MusicBrainz e na Apple, e os gêneros dos artistas no Google (IA)'],
   match: ['Match do grupo', `Junte históricos e convites de 2 a ${MAXIMO_PESSOAS} pessoas e veja quem combina com quem. O histórico não sai do seu aparelho.`, 'nomes de artistas vão para o iTunes'],
   batalha: ['Batalha de históricos', 'Junte de 3 a 6 históricos do Spotify e veja quem leva cada rodada. O histórico não sai do seu aparelho.', 'nomes de artistas vão para o iTunes'],
 };

@@ -2,6 +2,9 @@
 
 ## [Não lançado]
 
+### Adicionado
+- **Eras do gosto (Wrapped):** story novo "Suas eras", depois do ano a ano, para quem tem 2 anos ou mais. Primeiro pergunta "Seu gosto mudou?" e, ao revelar, mostra o veredito (fiel, mudou ou camaleão) e a linha do tempo das eras. Os gêneros vêm da IA do Google (Gemini) por um Worker na Cloudflare (`worker/`), que guarda a chave; só com "Capas e som" ligado e com cache de 30 dias. Sem IA, as eras usam o artista mais ouvido.
+
 ### Removido
 - **Last.fm:** sai a busca pelo nome de usuário. O Last.fm passou a cobrar uma assinatura Pro do dono da chave para responder (erro 33), e o app mostrava "tente de novo" sem adiantar. No lugar do botão, um aviso diz que por enquanto o SyncUp só lê o ZIP do Spotify.
 

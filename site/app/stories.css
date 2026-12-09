@@ -465,10 +465,10 @@
    as 4 barras da logo são o personagem. Preto de respiro nos stories de dados; violeta com dourado só na revelação.
    Contrato: .impeccable/surfaces/site-app-js-stories.md. */
 .st-mundo { --sai: cubic-bezier(.22, 1, .36, 1); --mn-tinta: #0c0b10; --mn-sintonia: #24101c; --mn-campo: #2a1d63; --mn-destaque: #ffd23f; --salta: cubic-bezier(.34, 1.56, .64, 1); }
-.st-mundo[data-faixa="baixa"] { --mn-campo: #1f2430; --mn-destaque: #ffffff; }
-.st-mundo[data-faixa="media"] { --mn-campo: #542514; --mn-destaque: #f6efe2; }
-.st-mundo[data-faixa="boa"] { --mn-campo: #4f1430; --mn-destaque: #faafc9; }
-.st-mundo[data-faixa="alta"] { --mn-campo: #2a1d63; --mn-destaque: #ffd23f; }
+.st-mundo[data-faixa="baixa"] { --mn-campo: var(--campo-baixa); --mn-destaque: #ffffff; }
+.st-mundo[data-faixa="media"] { --mn-campo: var(--campo-media); --mn-destaque: #f6efe2; }
+.st-mundo[data-faixa="boa"] { --mn-campo: var(--campo-boa); --mn-destaque: #faafc9; }
+.st-mundo[data-faixa="alta"] { --mn-campo: var(--campo-alta); --mn-destaque: #ffd23f; }
 .st-player .st.su-story.st-mundo { background: var(--mn-tinta); }
 .st-player .st.su-story.st-mundo:is(.s-sintonia, .s-sintonia_musica, .mn-suspense-ameixa, .sb.s-afinada) { background: var(--mn-sintonia); }
 .st-player .st.su-story.st-mundo.s-poster[data-faixa] { background: var(--mn-campo); }
@@ -500,6 +500,11 @@
   transform-style: preserve-3d; transition: height .9s var(--salta); }
 .mn-barra b { position: absolute; inset: 0; border-radius: 7cqw; background: var(--c); transform: translateZ(calc(var(--z) * 1cqw)); }
 .mn-barra b:not(:first-child):not(:last-child) { filter: brightness(.62); } /* as camadas do meio fazem a lateral */
+.mn-pilula { position: relative; perspective: 90cqw; }
+.mn-pilula > .mn-p3d { position: absolute; inset: 0; border-radius: inherit; transform-style: preserve-3d; transform: rotateX(var(--prx, -8deg)) rotateY(-26deg); }
+.mn-pilula > .mn-p3d b { position: absolute; inset: 0; border-radius: inherit; background: var(--pc); transform: translateZ(calc(var(--z) * var(--pz, 1cqw))); }
+.mn-pilula > .mn-p3d b:not(:first-child):not(:last-child) { background: color-mix(in srgb, var(--pc) 62%, #000); }
+.mn-pilula > :not(.mn-p3d) { position: relative; }
 .mn-revelado .mn-palco { top: 22cqw; height: 30cqw; }
 .mn-revelado .mn-grupo { transform: none; transition: transform 1.1s var(--sai); }
 
@@ -834,8 +839,7 @@
 .mn-desc-colunas em { font-style: normal; font-size: 3.2cqw; font-weight: 900; font-variant-numeric: tabular-nums; color: #fff; }
 .mn-desc-colunas small { font-size: 3cqw; font-weight: 800; color: rgb(255 255 255 / .7); padding-bottom: 1.6cqw; }
 .mn-coluna { display: flex; align-items: flex-end; width: 100%; max-width: 9cqw; height: 100%; }
-.mn-coluna i { display: block; width: 100%; height: max(6%, calc(var(--valor) * 100%)); border-radius: 99px; background: var(--c);
-  box-shadow: inset -.8cqw 0 0 rgb(0 0 0 / .3), inset 1px 0 0 rgb(255 255 255 / .3); transform-origin: bottom; }
+.mn-coluna i { display: block; width: 100%; height: max(6%, calc(var(--valor) * 100%)); border-radius: 99px; --pc: var(--c); --pz: .7cqw; --prx: 0deg; transform-origin: bottom; }
 
 .mn-repeticao { display: grid; grid-template-columns: 14cqw minmax(0, 1fr); align-items: center; gap: 3cqw; }
 .mn-repeticao p { margin: 0; }
@@ -1045,7 +1049,7 @@
 .sb-degraus li:only-child { grid-column: 2; }
 .sb-degraus b { max-width: 100%; font-size: calc(3.6cqw * var(--e, 1)); font-weight: 800; color: var(--lut); overflow-wrap: break-word; line-height: 1.1; }
 .sb-degraus i { display: grid; place-items: start center; width: 17cqw; height: calc(21cqw * var(--e, 1)); padding-top: 2.4cqw; border-radius: 99px;
-  background: var(--lut); box-shadow: inset -1.6cqw 0 0 rgb(0 0 0 / .28), inset 0 1px 0 rgb(255 255 255 / .38); transform-origin: bottom; font-style: normal; }
+  --pc: var(--lut); --pz: 1.6cqw; transform-origin: bottom; font-style: normal; }
 .sb-degraus .p1 i { height: calc(34cqw * var(--e, 1)); } .sb-degraus .p2 i { height: calc(27cqw * var(--e, 1)); }
 .sb-degraus i span { font-size: calc(4.6cqw * var(--e, 1)); font-weight: 900; color: #0c0b10; }
 .st-mundo .sb-campeao[data-n="1"] { font-size: calc(13cqw * var(--e, 1)); }

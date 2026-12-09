@@ -47,7 +47,7 @@
   <section class="hero" aria-labelledby="titulo">
     <div class="shell">
       <div class="hero-texto">
-        <h1 id="titulo" style="--d:300ms;--dy:28px">Compare históricos do Spotify e veja quem está <em>em sintonia.</em></h1>
+        <h1 id="titulo" style="--d:300ms;--dy:28px">Quanto <em>você</em> e seus amigos combinam?</h1>
         <p class="hero-sub" style="--d:600ms">Envie o ZIP do seu Histórico Estendido e veja em stories o que você ouve, o que tem em comum com os amigos e quem leva cada rodada. É grátis e o histórico não sai do seu aparelho.</p>
         <div class="hero-ctas" style="--d:750ms;--dy:14px">
           <a class="btn btn-verde" href="app/">Abrir o app <span class="seta" aria-hidden="true">→</span></a>
@@ -55,28 +55,12 @@
         </div>
       </div>
 
-      <!-- O produto em 3 camadas: luz das capas (abstratas, do próprio projeto), placa de vidro e o story da Dupla
-           com o mesmo HTML/CSS do app. Nomes, números e capas de exemplo (o selo fica no rodapé). -->
-      <div class="palco" role="img" aria-label="Story da Dupla: Rafa e Lu têm 73% de escuta em comum.">
-        <div class="palco-luz" aria-hidden="true"><img src="app/fixtures/capas/capa-1.jpg" alt="" width="600" height="600"><img src="app/fixtures/capas/capa-4.jpg" alt="" width="600" height="600"><img src="app/fixtures/capas/capa-6.jpg" alt="" width="600" height="600"></div>
-        <div class="palco-placa" aria-hidden="true">
-          <div class="tocando-agora"><img src="app/fixtures/capas/capa-2.jpg" alt="" width="600" height="600"><span><b>My Kind of Woman</b><small>Mac DeMarco · trecho de 30 s</small></span><span class="eq"><i></i><i></i><i></i><i></i></span></div>
-        </div>
+      <!-- V2.0: a abertura da Dupla em dois tempos, com o mesmo HTML/CSS dos stories (gerado pelo app, nomes de exemplo).
+           A pergunta e as barras da logo girando; em 2,4 s (ou num clique) o campo violeta sobe com a resposta. -->
+      <div class="palco" role="img" aria-label="Story da Dupla: quanto Rafa e Lu combinam? 93% de escuta em comum, na mesma trilha.">
         <div class="mock frente" aria-hidden="true">
           <div class="st-barra vidro-ctrl"><span class="st-seg"><i></i></span><span class="st-seg"></span><span class="st-seg"></span><span class="st-seg"></span><span class="st-seg"></span><span class="st-seg"></span><span class="st-seg"></span></div>
-          <div class="st-controles"><span class="st-contador num">1/7</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
-          <div class="st-slot ativo"><section class="su-story ativo st s-abertura st-duo">
-            <div class="st-fundo"></div><div class="st-veu"></div>
-            <div class="st-conteudo">
-              <span class="entra st-kicker" style="--i:0">SyncUp · Dupla</span>
-              <div class="entra" style="--i:1"><div class="st-avatares foto"><span style="--foto:url(app/fixtures/capas/capa-7.jpg)">R</span><span style="--foto:url(app/fixtures/capas/capa-3.jpg)">L</span></div></div>
-              <div class="entra st-titulo menor st-quebra" style="--i:2"><span class="st-a">Rafa</span> + <span class="st-b">Lu</span></div>
-              <div class="entra st-cartao st-vidro" style="--i:3"><svg class="st-afinador" viewBox="0 0 200 118" style="--ang:-24.3deg"><line class="longo" x1="10.0" y1="100.0" x2="24.0" y2="100.0"/><line x1="11.1" y1="85.9" x2="19.0" y2="87.2"/><line x1="14.4" y1="72.2" x2="22.0" y2="74.7"/><line x1="19.8" y1="59.1" x2="26.9" y2="62.8"/><line x1="27.2" y1="47.1" x2="33.7" y2="51.8"/><line class="longo" x1="36.4" y1="36.4" x2="46.3" y2="46.3"/><line x1="47.1" y1="27.2" x2="51.8" y2="33.7"/><line x1="59.1" y1="19.8" x2="62.8" y2="26.9"/><line x1="72.2" y1="14.4" x2="74.7" y2="22.0"/><line class="centro" x1="85.9" y1="11.1" x2="87.2" y2="19.0"/><line class="centro" x1="100.0" y1="10.0" x2="100.0" y2="24.0"/><line class="centro" x1="114.1" y1="11.1" x2="112.8" y2="19.0"/><line x1="127.8" y1="14.4" x2="125.3" y2="22.0"/><line x1="140.9" y1="19.8" x2="137.2" y2="26.9"/><line x1="152.9" y1="27.2" x2="148.2" y2="33.7"/><line class="longo" x1="163.6" y1="36.4" x2="153.7" y2="46.3"/><line x1="172.8" y1="47.1" x2="166.3" y2="51.8"/><line x1="180.2" y1="59.1" x2="173.1" y2="62.8"/><line x1="185.6" y1="72.2" x2="178.0" y2="74.7"/><line x1="188.9" y1="85.9" x2="181.0" y2="87.2"/><line class="longo" x1="190.0" y1="100.0" x2="176.0" y2="100.0"/><line class="agulha" x1="100" y1="100" x2="100" y2="22"/><circle class="pivo" cx="100" cy="100" r="5"/><text x="100" y="116">A4 · 440 Hz</text></svg><div class="st-mega num">73%</div><span class="st-rotulo">de escuta em comum · −14 cents</span></div>
-              <p class="entra st-destaque" style="--i:4">Quase a mesma trilha.</p>
-              <div class="entra st-capinhas" style="--i:5"><img src="app/fixtures/capas/capa-2.jpg" alt="" width="600" height="600"><img src="app/fixtures/capas/capa-5.jpg" alt="" width="600" height="600"><img src="app/fixtures/capas/capa-8.jpg" alt="" width="600" height="600"><span><span class="num">251</span> artistas em comum · dez/2019 → out/2020</span></div>
-              <p class="entra st-nota" style="--i:6">Conta só o que vocês ouviram neste período.</p>
-            </div>
-          </section></div>
+          <div class="st-slot ativo"><section class="su-story ativo st s-abertura st-mundo mn-dois-tempos st-duo" data-faixa="alta"><div class="st-fundo" aria-hidden="true"></div><div class="st-veu" aria-hidden="true"></div><div class="st-conteudo"><div class="mn-campo" aria-hidden="true"></div><h2 class="mn-pergunta" style="--e: 1;">Quanto <span class="st-a">Rafa</span> e <span class="st-b">Lu</span> combinam?</h2><div class="mn-palco" aria-hidden="true"><div class="mn-grupo"><div class="mn-barra" style="--x: -25.5; --h: 55; --c: var(--logo-1);"><b style="--z: -4.40;"></b><b style="--z: -3.60;"></b><b style="--z: -2.80;"></b><b style="--z: -2.00;"></b><b style="--z: -1.20;"></b><b style="--z: -0.40;"></b><b style="--z: 0.40;"></b><b style="--z: 1.20;"></b><b style="--z: 2.00;"></b><b style="--z: 2.80;"></b><b style="--z: 3.60;"></b><b style="--z: 4.40;"></b></div><div class="mn-barra" style="--x: -8.5; --h: 100; --c: var(--logo-2);"><b style="--z: -4.40;"></b><b style="--z: -3.60;"></b><b style="--z: -2.80;"></b><b style="--z: -2.00;"></b><b style="--z: -1.20;"></b><b style="--z: -0.40;"></b><b style="--z: 0.40;"></b><b style="--z: 1.20;"></b><b style="--z: 2.00;"></b><b style="--z: 2.80;"></b><b style="--z: 3.60;"></b><b style="--z: 4.40;"></b></div><div class="mn-barra" style="--x: 8.5; --h: 40; --c: var(--logo-3);"><b style="--z: -4.40;"></b><b style="--z: -3.60;"></b><b style="--z: -2.80;"></b><b style="--z: -2.00;"></b><b style="--z: -1.20;"></b><b style="--z: -0.40;"></b><b style="--z: 0.40;"></b><b style="--z: 1.20;"></b><b style="--z: 2.00;"></b><b style="--z: 2.80;"></b><b style="--z: 3.60;"></b><b style="--z: 4.40;"></b></div><div class="mn-barra" style="--x: 25.5; --h: 75; --c: var(--logo-4);"><b style="--z: -4.40;"></b><b style="--z: -3.60;"></b><b style="--z: -2.80;"></b><b style="--z: -2.00;"></b><b style="--z: -1.20;"></b><b style="--z: -0.40;"></b><b style="--z: 0.40;"></b><b style="--z: 1.20;"></b><b style="--z: 2.00;"></b><b style="--z: 2.80;"></b><b style="--z: 3.60;"></b><b style="--z: 4.40;"></b></div></div></div><button type="button" class="mn-toque"><span>Toque para revelar</span></button><div class="mn-revela"><p class="mn-numero" data-digitos="2">93<small>%</small></p><p class="mn-rotulo">de escuta em comum · −3 cents</p><h3 class="mn-nomes" style="--e: 1;"><span class="st-a">Rafa</span> + <span class="st-b">Lu</span></h3><p class="mn-frase"><mark>Na mesma trilha.</mark> 251 artistas em comum · jan/2020 → fev/2021</p><p class="mn-nota">Conta só o que vocês ouviram neste período.</p></div></div></section></div>
         </div>
       </div>
     </div>
@@ -90,90 +74,42 @@
       <ol class="modos">
         <li class="modo modo-dupla">
           <div class="modo-texto">
-            <span class="modo-n num" aria-hidden="true">01</span>
+            <span class="modo-n num" aria-hidden="true"><small>faixa</small>01</span>
             <h3>Dupla</h3>
             <p>Duas pessoas, até oito stories: o quanto a escuta se parece, o que une vocês, quem apresenta o quê e os minutos em que ouviram a mesma música ao mesmo tempo.</p>
             <p class="modo-fatos">até 8 stories · pôster para o Instagram · playlist em comum</p>
           </div>
-          <div class="mock" aria-hidden="true">
-            <div class="st-slot ativo"><section class="su-story ativo st s-em_comum st-duo">
-              <div class="st-fundo"></div><div class="st-veu"></div>
-              <div class="st-conteudo">
-                <span class="entra st-kicker" style="--i:0">O que une vocês</span>
-                <div class="entra st-titulo menor" style="--i:1">251 artistas em comum</div>
-                <ol class="st-comuns">
-                  <li class="entra" style="--i:2"><b><img src="app/fixtures/capas/capa-2.jpg" alt="" width="600" height="600" loading="lazy" decoding="async">Mac DeMarco</b><div class="st-par"><small>Rafa</small><i class="st-barra-valor a" style="--valor:1;--i:2"></i><em class="num">412</em></div><div class="st-par"><small>Lu</small><i class="st-barra-valor b" style="--valor:.944;--i:2"></i><em class="num">389</em></div></li>
-                  <li class="entra" style="--i:3"><b><img src="app/fixtures/capas/capa-5.jpg" alt="" width="600" height="600" loading="lazy" decoding="async">Current Joys</b><div class="st-par"><small>Rafa</small><i class="st-barra-valor a" style="--valor:.721;--i:3"></i><em class="num">297</em></div><div class="st-par"><small>Lu</small><i class="st-barra-valor b" style="--valor:.286;--i:3"></i><em class="num">118</em></div></li>
-                  <li class="entra" style="--i:4"><b><img src="app/fixtures/capas/capa-8.jpg" alt="" width="600" height="600" loading="lazy" decoding="async">Slowdive</b><div class="st-par"><small>Rafa</small><i class="st-barra-valor a" style="--valor:.201;--i:4"></i><em class="num">83</em></div><div class="st-par"><small>Lu</small><i class="st-barra-valor b" style="--valor:.617;--i:4"></i><em class="num">254</em></div></li>
-                </ol>
-              </div>
-            </section></div>
-          </div>
+          <img class="modo-story" src="assets/stories/dupla.jpg" alt="Story da Dupla: 251 artistas em comum, com os plays de cada um." width="558" height="993" loading="lazy" decoding="async">
           <a class="modo-abrir" href="app/#dupla">Abrir a Dupla <span aria-hidden="true">→</span></a>
         </li>
         <li class="modo modo-wrapped">
           <div class="modo-texto">
-            <span class="modo-n num" aria-hidden="true">02</span>
+            <span class="modo-n num" aria-hidden="true"><small>faixa</small>02</span>
             <h3>Wrapped</h3>
             <p>A sua vida inteira no Spotify, em stories com capas e trilha, e um pôster para postar.</p>
             <p class="modo-fatos">vida toda · arquétipos · pôster 1080×1920</p>
           </div>
-          <div class="mock" aria-hidden="true">
-            <div class="st-slot ativo"><section class="su-story ativo st s-intro" style="--capa: 30 215 96">
-              <div class="st-fundo colagem"><img src="app/fixtures/capas/capa-1.jpg" alt="" width="600" height="600" loading="lazy" decoding="async"><img src="app/fixtures/capas/capa-4.jpg" alt="" width="600" height="600" loading="lazy" decoding="async"><img src="app/fixtures/capas/capa-6.jpg" alt="" width="600" height="600" loading="lazy" decoding="async"><img src="app/fixtures/capas/capa-2.jpg" alt="" width="600" height="600" loading="lazy" decoding="async"></div><div class="st-veu"></div>
-              <div class="st-conteudo">
-                <span class="entra st-kicker" style="--i:0">SyncUp Wrapped · vida toda</span>
-                <div class="entra st-titulo" style="--i:1">Rafa,<br>sua vida no Spotify</div>
-                <p class="entra st-sub" style="--i:2">dez/2019 → out/2025</p>
-                <div class="entra st-cartao st-vidro" style="--i:3"><div class="st-mega num">1.764</div><span class="st-rotulo">horas de música</span></div>
-                <p class="entra" style="--i:4">Isso dá <strong>73,5 dias inteiros</strong> sem parar.</p>
-              </div>
-            </section></div>
-          </div>
+          <img class="modo-story" src="assets/stories/wrapped.jpg" alt="Story do Wrapped: o artista da vida, com 361 horas juntos." width="558" height="993" loading="lazy" decoding="async">
           <a class="modo-abrir" href="app/#wrapped">Abrir o Wrapped <span aria-hidden="true">→</span></a>
         </li>
         <li class="modo modo-batalha">
           <div class="modo-texto">
-            <span class="modo-n num" aria-hidden="true">03</span>
+            <span class="modo-n num" aria-hidden="true"><small>faixa</small>03</span>
             <h3>Batalha</h3>
             <p>De 3 a 6 pessoas disputam rodadas com os números do período: pódio, medalhas e pôster.</p>
             <p class="modo-fatos">até 10 rodadas · medalhas · pôster</p>
           </div>
-          <div class="mock" aria-hidden="true">
-            <div class="st-slot ativo"><section class="su-story ativo st s-podio sb" style="--capa: 30 215 96">
-              <div class="st-fundo"></div><div class="st-veu"></div>
-              <div class="st-conteudo">
-                <span class="entra st-kicker" style="--i:0">Quem levou</span>
-                <div class="entra st-titulo sb-vence" style="--i:1">Rafa</div>
-                <ol class="sb-podio">
-                  <li class="p2" style="--lut:#c4b7ff;--k:1"><span class="sb-avatar">L</span><b class="sb-nome">Lu</b><span class="sb-medalhas"><span class="sb-med ouro" aria-hidden="true"><i></i>2</span><span class="sb-med prata" aria-hidden="true"><i></i>3</span><span class="sb-med bronze" aria-hidden="true"><i></i>2</span></span><span class="sb-bloco"><span>2º</span></span></li>
-                  <li class="p1" style="--lut:#1ed760;--k:2"><span class="sb-avatar">R</span><b class="sb-nome">Rafa</b><small class="sb-titulo">Trator de Plays</small><span class="sb-medalhas"><span class="sb-med ouro" aria-hidden="true"><i></i>4</span><span class="sb-med prata" aria-hidden="true"><i></i>1</span><span class="sb-med bronze" aria-hidden="true"><i></i>2</span></span><span class="sb-bloco"><span>1º</span></span></li>
-                  <li class="p3" style="--lut:#f573a0;--k:0"><span class="sb-avatar">T</span><b class="sb-nome">Teo</b><span class="sb-medalhas"><span class="sb-med ouro" aria-hidden="true"><i></i>1</span><span class="sb-med prata" aria-hidden="true"><i></i>3</span><span class="sb-med bronze" aria-hidden="true"><i></i>3</span></span><span class="sb-bloco"><span>3º</span></span></li>
-                </ol>
-              </div>
-            </section></div>
-          </div>
+          <img class="modo-story" src="assets/stories/batalha.jpg" alt="Story da Batalha: o pódio, com Lu em primeiro." width="558" height="993" loading="lazy" decoding="async">
           <a class="modo-abrir" href="app/#batalha">Abrir a Batalha <span aria-hidden="true">→</span></a>
         </li>
         <li class="modo modo-match">
           <div class="modo-texto">
-            <span class="modo-n num" aria-hidden="true">04</span>
+            <span class="modo-n num" aria-hidden="true"><small>faixa</small>04</span>
             <h3>Match</h3>
             <p>De 2 a 16 pessoas, por ZIP ou convite: os duetos que mais combinam, em stories com som e pôster.</p>
             <p class="modo-fatos">convite por código · duetos e trio · pôster</p>
           </div>
-          <div class="mock" aria-hidden="true">
-            <div class="st-slot ativo"><section class="su-story ativo st s-par-0 sm" style="--capa: 245 115 160">
-              <div class="st-fundo"></div><div class="st-veu"></div>
-              <div class="st-conteudo">
-                <span class="entra st-kicker" style="--i:0">Dueto nº 1</span>
-                <h3 class="entra dueto-nomes st-titulo menor" style="--i:1"><span style="color:#1ed760">Rafa</span><span class="dueto-x"> × </span><span style="color:#c4b7ff">Lu</span></h3>
-                <div class="entra sm-linhas" style="--i:2"><div class="sm-linha"><p class="sm-nota"><span class="st-mega num">18,4%</span><span class="sm-nivel">Alta compatibilidade</span></p>
-                  <div class="faixas" style="--j:.12;--ca:#1ed760;--cb:#c4b7ff"><i class="faixa-a"></i><i class="faixa-b"></i><i class="faixa-comum"></i></div><p class="faixas-legenda">Artistas em comum</p></div></div>
-                <p class="entra sm-refrao" style="--i:3"><span>Refrão em comum</span> Current Joys · Slowdive</p>
-              </div>
-            </section></div>
-          </div>
+          <img class="modo-story" src="assets/stories/match.jpg" alt="Story do Match: o dueto mais afinado, Lu e Nina, com 18,1%." width="558" height="993" loading="lazy" decoding="async">
           <a class="modo-abrir" href="app/#match">Abrir o Match <span aria-hidden="true">→</span></a>
         </li>
       </ol>
@@ -231,25 +167,22 @@
           </div>
         </div>
         <ol class="jornada-passos">
-          <li><span class="modo-n num" aria-hidden="true">01</span><h3>Você solta o ZIP</h3><p>O arquivo que o Spotify manda por e-mail, inteiro. Não precisa extrair nada.</p>
+          <li><h3>Você solta o ZIP</h3><p>O arquivo que o Spotify manda por e-mail, inteiro. Não precisa extrair nada.</p>
             <ul class="jornada-arquivos" aria-label="Exemplo de partes dentro do ZIP">
               <li><span>Streaming_History_Audio_2019-2021_0.json</span><span class="num">12,1 MB</span></li>
               <li><span>Streaming_History_Audio_2021-2023_1.json</span><span class="num">11,8 MB</span></li>
               <li><span>Streaming_History_Audio_2023-2025_2.json</span><span class="num">9,6 MB</span></li>
               <li class="jornada-mais"><span>+ 3 partes e os podcasts, que ficam de fora</span></li>
             </ul></li>
-          <li><span class="modo-n num" aria-hidden="true">02</span><h3>O navegador lê, aqui</h3><p>Um Web Worker abre o ZIP no seu aparelho e mostra o período e o total de reproduções antes de qualquer conta. Nada vai para um servidor.</p>
+          <li><h3>O navegador lê, aqui</h3><p>Um Web Worker abre o ZIP no seu aparelho e mostra o período e o total de reproduções antes de qualquer conta. Nada vai para um servidor.</p>
             <ol class="jornada-etapas">
               <li>Abre o ZIP sem extrair</li>
               <li>Lê as 6 partes</li>
               <li>Tira podcasts e plays de menos de 30 s</li>
               <li><span><b class="num">300.412</b> reproduções prontas</span></li>
             </ol></li>
-          <li><span class="modo-n num" aria-hidden="true">03</span><h3>Os stories saem prontos</h3><p>Num celular intermediário, 300 mil reproduções viram stories em cerca de 2,4 s.</p>
-            <ul class="jornada-stories" aria-label="Alguns stories do Wrapped">
-              <li>Sua vida em música</li><li>A primeira música</li><li>Artista do coração</li><li>Top artistas</li><li>Top músicas</li>
-              <li>Ano a ano</li><li>O dia recorde</li><li>Seu relógio</li><li>Hábitos</li><li>Seu arquétipo</li><li>Pôster</li>
-            </ul></li>
+          <li><h3>Os stories saem prontos</h3><p>Num celular intermediário, 300 mil reproduções viram stories em cerca de 2,4 s.</p>
+            <p class="jornada-frase">Da primeira música ao seu arquétipo: dez stories e um pôster no fim.</p></li>
         </ol>
       </div>
     </div>
@@ -258,16 +191,13 @@
   <section class="respiro" aria-labelledby="respiro-titulo">
     <div class="shell">
       <h2 id="respiro-titulo" class="respiro-titulo">Nenhum servidor.<br><em>O seu histórico não sai daqui.</em></h2>
-      <a class="btn btn-verde" href="app/">Abrir o app <span class="seta" aria-hidden="true">→</span></a>
     </div>
   </section>
 
   <section class="numeros" aria-label="O SyncUp em números">
     <div class="shell">
       <div class="colunas numeros-lista">
-        <div><span class="numeros-rotulo">Servidores com os seus dados</span><b class="numeros-valor num">0</b><p>Tudo roda no navegador: o ZIP, as contas, os stories e o pôster.</p></div>
-        <div><span class="numeros-rotulo">Para montar o Wrapped</span><b class="numeros-valor num">2,4 s</b><p>Medido num Redmi Note 15, com um histórico de 300 mil reproduções.</p></div>
-        <div><span class="numeros-rotulo">Do histórico lido</span><b class="numeros-valor num">100%</b><p>O Histórico Estendido inteiro, de todos os anos, até 50 MB por pessoa.</p></div>
+        <div><span class="numeros-rotulo">Para montar o Wrapped</span><b class="numeros-valor num" data-contar="2.4" data-casas="1" data-sufixo=" s">2,4 s</b><p>Medido num Redmi Note 15, com um histórico de 300 mil reproduções.</p></div>
       </div>
     </div>
   </section>
@@ -293,9 +223,9 @@
     <div class="shell">
       <h2 id="privacidade-titulo" class="titulo-secao" style="margin-top:1.25rem">Seus dados ficam com você</h2>
       <div class="colunas pilares">
-        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><h3>Fica no seu aparelho</h3><p>Os históricos são lidos no próprio navegador e nunca vão para um servidor. Os arquivos saem da memória ao fechar a página. O que vem do Last.fm fica guardado neste navegador; depois de 7 dias sem uso, é apagado quando o app abrir de novo. No Wrapped, com um resultado na tela, “Apagar dados guardados” apaga na hora.</p></div>
-        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3c2.6 2.3 4 5.6 4 9s-1.4 6.7-4 9c-2.6-2.3-4-5.6-4-9s1.4-6.7 4-9zM3 12h18"/></svg><h3>O que vai para a internet</h3><p>Só para as capas e os trechos de áudio: códigos e nomes de músicas e artistas vão para o Spotify, o MusicBrainz e a Apple, com o seu IP. Quem usa o Last.fm envia a ele só o nome de usuário. <a href="https://github.com/Hazykiuu/SyncUp#privacidade" target="_blank" rel="noopener">Ver o que vai para cada um</a></p></div>
-        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><h3>Nunca é guardado</h3><p>O seu IP, o modelo do aparelho e qualquer senha: o SyncUp não pede login.</p></div>
+        <div><h3>Fica no seu aparelho</h3><p>Os históricos são lidos no próprio navegador e nunca vão para um servidor. Os arquivos saem da memória ao fechar a página. O que vem do Last.fm fica guardado neste navegador; depois de 7 dias sem uso, é apagado quando o app abrir de novo. No Wrapped, com um resultado na tela, “Apagar dados guardados” apaga na hora.</p></div>
+        <div><h3>O que vai para a internet</h3><p>Só para as capas e os trechos de áudio: códigos e nomes de músicas e artistas vão para o Spotify, o MusicBrainz e a Apple, com o seu IP. Quem usa o Last.fm envia a ele só o nome de usuário. <a href="https://github.com/Hazykiuu/SyncUp#privacidade" target="_blank" rel="noopener">Ver o que vai para cada um</a></p></div>
+        <div><h3>Nunca é guardado</h3><p>O seu IP, o modelo do aparelho e qualquer senha: o SyncUp não pede login.</p></div>
       </div>
     </div>
   </section>
@@ -308,7 +238,8 @@
       <div class="pauta" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <h2 class="titulo-secao">Peça hoje, compare amanhã</h2>
       <div class="lado">
-        <a class="btn btn-borda superficie" href="https://www.spotify.com/account/privacy/" target="_blank" rel="noopener">Pedir o histórico ao Spotify</a>
+        <a class="btn btn-verde" href="app/">Abrir o app <span class="seta" aria-hidden="true">→</span></a>
+        <a class="rodape-pedir" href="https://www.spotify.com/account/privacy/" target="_blank" rel="noopener">Pedir o histórico ao Spotify</a>
         <small>O ZIP costuma chegar em menos de 1 dia. Usa o Last.fm? Dá para começar agora, pelo nome de usuário.</small>
       </div>
     </div>
@@ -352,6 +283,18 @@
 <script type="importmap">{ "imports": { "lenis": "https://unpkg.com/lenis@1.3.23/dist/lenis.mjs" }, "integrity": { "https://unpkg.com/lenis@1.3.23/dist/lenis.mjs": "sha384-xylkEEpDr3EvGG7EcMjVwd2KO6iWkeN76L7WWTJ70HVO2+5aCxUG56HqwoCsW9+R" } }</script>
 <script type="module">
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Números grandes contam do zero quando a faixa aparece; com "menos movimento", já vêm prontos.
+if (!calmo) {
+  const fmt = (el, v) => { el.textContent = v.toLocaleString('pt-BR', { minimumFractionDigits: +(el.dataset.casas || 0), maximumFractionDigits: +(el.dataset.casas || 0) }) + (el.dataset.sufixo || ''); };
+  const vigia = new IntersectionObserver((es, obs) => es.forEach(({ isIntersecting, target: el }) => {
+    if (!isIntersecting) return;
+    obs.unobserve(el);
+    const alvo = +el.dataset.contar, t0 = performance.now();
+    const passo = (t) => { const k = Math.min(1, (t - t0) / 1200); fmt(el, alvo * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(passo); };
+    requestAnimationFrame(passo);
+  }), { threshold: .6 });
+  document.querySelectorAll('[data-contar]').forEach((el) => vigia.observe(el));
+}
 
 // Rolagem suave (Lenis, MIT); sem ela, a rolagem nativa continua funcionando.
 // Sem await: a página não espera o CDN; a Lenis entra quando chegar. O desvio é a altura do topo fixo.
@@ -368,6 +311,17 @@ if (!calmo) {
 
 // "Abrir o app": a navegação é a normal do navegador (se o app demorar, a página inicial continua inteira
 // na tela); só avisa o app para entrar subindo (app/index.html, estilo.css .entrando).
+// Abertura do topo em dois tempos (stories.css .mn-revelado): o relógio de 2,4 s só começa quando o story aparece na
+// tela (no celular ele fica abaixo da dobra); com menos movimento, revela direto. Clique: revela já; revelado, repete.
+const abertura = document.querySelector('.palco .mn-dois-tempos');
+if (abertura) {
+  let espera;
+  const revelar = () => { clearTimeout(espera); abertura.classList.add('mn-revelado'); };
+  const tocar = () => { abertura.classList.remove('mn-revelado'); clearTimeout(espera); espera = setTimeout(revelar, calmo ? 0 : 2400); };
+  new IntersectionObserver(([e], obs) => { if (e.isIntersecting) { tocar(); obs.disconnect(); } }, { threshold: .5 }).observe(abertura);
+  document.querySelector('.palco').addEventListener('click', () => (abertura.classList.contains('mn-revelado') ? tocar() : revelar()));
+}
+
 document.querySelectorAll('a[href="app/"]').forEach((a) => a.addEventListener('click', () => {
   try { sessionStorage.setItem('syncup-entrada', '1'); } catch { /* sem armazenamento: o app só não anima */ }
 }));

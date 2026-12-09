@@ -50,7 +50,7 @@ Funciona inteiro no navegador, sem conta, sem instalar e sem servidor próprio: 
 
 - Nome **SyncUp**; logo de 4 barras em degradê verde → violeta.
 - Cores de pessoa com papel fixo: verde para a pessoa A, lilás para a pessoa B, rosa para "juntos".
-- Nada de imitar o Spotify: sem player falso, sem a navegação dele, e o verde não é a cor da marca.
+- Nada de imitar o Spotify: sem player falso e sem a navegação dele. O verde fica como aceno ao Spotify, no papel de "você" (decisão do Carlos, 09/12/2026): começo da logo, pessoa A, botão principal e a palavra que fala com quem lê. Nunca como fundo, campo ou brilho.
 - Regras "sem cara de IA", decididas pelo Carlos e registradas em "SyncUp - Decisões" (seção App web) e no plano anti-slop da 1.21 (§4).
 - Voz direta e brincalhona, em pt-BR do dia a dia, sem tom de anúncio. Avisos honestos ficam visíveis: as métricas descrevem o recorte de escuta, não medem personalidade nem afinidade amorosa.
 - O Match é sobre duetos musicais, não namoro.

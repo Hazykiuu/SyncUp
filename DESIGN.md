@@ -13,6 +13,10 @@ colors:
   person-a-green-hover: "#3be477"
   person-b-lilac: "#c4b7ff"
   together-pink: "#f573a0"
+  campo-boa: "#4f1430"
+  campo-media: "#542514"
+  campo-baixa: "#1f2430"
+  campo-alta: "#2a1d63"
   battle-orange: "#ffa42b"
   medal-gold: "#f5c542"
   medal-silver: "#c9d1d9"
@@ -42,9 +46,8 @@ typography:
     lineHeight: 1.55
   label:
     fontFamily: "Figtree, system-ui, sans-serif"
-    fontSize: "0.8rem"
+    fontSize: "0.85rem"
     fontWeight: 700
-    letterSpacing: "0.06em"
 rounded:
   cover: "4px"
   field: "12px"
@@ -70,7 +73,7 @@ components:
   button-ghost:
     backgroundColor: "transparent"
     textColor: "{colors.text}"
-    rounded: "{rounded.pill}"
+    rounded: "{rounded.field}"
     padding: "0.875rem 1.5rem"
   card:
     backgroundColor: "{colors.surface-2}"
@@ -88,28 +91,30 @@ components:
     rounded: "{rounded.pill}"
     height: "44px"
   chip-selected:
-    backgroundColor: "{colors.person-a-green}"
+    backgroundColor: "{colors.text}"
     textColor: "#000000"
 ---
 
 # Design System: SyncUp
 
-<!-- Registro do visual da 1.28, feito antes da V2.0 com o impeccable document. Se a V2.0 trocar o visual, este arquivo é substituído pelo novo mundo visual. -->
+<!-- Registro do mundo visual da V2.0 (commits d02a555 a e0e7f95): faixas de campo, Verde É Você e anti-slop com tom musical. -->
 
 ## Overview
 
 **Creative North Star: "Encarte de disco"**
 
-O SyncUp se lê como o encarte de um álbum ouvido de fone, à noite, com os amigos. As capas dos discos são as protagonistas: aparecem nítidas e inteiras, e a cor delas tinge o fundo do story. Ao redor, tipografia pesada e apertada (Figtree 900, tracking negativo) faz o papel dos créditos do encarte, e fios finos separam as seções no lugar de caixas.
+O SyncUp se lê como o encarte de um álbum ouvido de fone, à noite, com os amigos. As capas dos discos são as protagonistas: aparecem nítidas e inteiras, e a cor delas tinge o fundo do story. Cada modo tem um campo chapado, como uma faixa de encarte: vinho, cobre, ardósia e violeta. Ao redor, tipografia pesada e apertada (Figtree 900, tracking negativo) faz o papel dos créditos do encarte, e fios finos separam as seções no lugar de caixas.
 
-O clima é noturno, caloroso e brincalhão. O exagero é bem-vindo, mas na dose certa: um momento grande por tela (o número gigante, a agulha do afinador, o pódio), com o resto calmo em volta. Tudo é escuro por padrão (`color-scheme: dark`), e a luz vem das capas e das cores de pessoa.
+O clima é noturno, caloroso e brincalhão. O exagero é bem-vindo, mas na dose certa: um momento grande por tela (o número gigante, a agulha do afinador, o pódio), com o resto calmo em volta. Tudo é escuro por padrão (`color-scheme: dark`). Não há luz ambiente nem brilho atrás das telas: a cor vem das capas, dos campos e das cores de pessoa.
 
-Anti-referências confirmadas: a interface do Spotify (player falso, navegação dele, verde como marca) e a "cara de IA" (degradê roxo genérico, grade de cartões iguais, vidro em tudo, emoji como ícone).
+Anti-referências confirmadas: a interface do Spotify (player falso, navegação dele, fundo ou brilho verde) e a "cara de IA" (degradê roxo genérico, grade de cartões iguais, vidro em tudo, emoji como ícone).
 
 **Key Characteristics:**
 - Capas nítidas como herói; o fundo do story herda a cor média da capa.
 - Tipografia display em peso 900, apertada, com `text-wrap: balance`; números sempre em `tabular-nums`.
 - Superfícies sólidas e escuras; vidro só no que flutua.
+- Campos chapados por modo, sem degradê; degradê só na logo e no fio da tracklist.
+- O que é música fica e fica claro (Lado A/B, faixas, tracklist); o padrão genérico sai.
 - Cores com papel fixo: cada pessoa tem a sua cor.
 - Um exagero por tela; movimento só com função.
 
@@ -118,14 +123,15 @@ Anti-referências confirmadas: a interface do Spotify (player falso, navegação
 Noite quase preta, com três cores de pessoa que carregam significado e nunca são decoração.
 
 ### Primary
-- **Verde Pessoa A** (`person-a-green`): a primeira pessoa de uma comparação, o botão principal, o foco do teclado e o selecionado. Não é a cor da marca. Ao passar o mouse, o botão clareia para `person-a-green-hover`.
+- **Verde Pessoa A** (`person-a-green`): a primeira pessoa de uma comparação, o botão principal, o foco do teclado e o selecionado. É o "você" (Verde É Você Rule), nunca um fundo. Ao passar o mouse, o botão clareia para `person-a-green-hover`.
 
 ### Secondary
 - **Lilás Pessoa B** (`person-b-lilac`): a segunda pessoa, sempre em par com o verde. Também fecha o degradê da logo.
 
 ### Tertiary
-- **Rosa Juntos** (`together-pink`): o que é dos dois (sintonia, Em sintonia, duetos do Match) e a tinta do modo Match.
-- **Laranja Batalha** (`battle-orange`): a tinta do modo Batalha.
+- **Rosa Juntos** (`together-pink`): o que é dos dois (sintonia, Em sintonia, duetos do Match).
+- **Laranja Batalha** (`battle-orange`): detalhes da Batalha dentro dos stories; não tinge mais a interface.
+- **Campos** (`--campo-boa` vinho `#4f1430` na Dupla, `--campo-media` cobre `#542514` no Wrapped, `--campo-baixa` ardósia `#1f2430` na Batalha, `--campo-alta` violeta `#2a1d63` no Match, em `site/estilo.css`): os fundos chapados dos stories, que também viram as faixas dos modos na landing, os números, a jornada e o topo de cada modo no app. Na landing, cada faixa tem um `--destaque` claro para número, fatos e link.
 - **Medalhas** (`medal-gold`, `medal-silver`, `medal-bronze`): só no pódio e no quadro de medalhas.
 
 ### Neutral
@@ -137,15 +143,17 @@ Noite quase preta, com três cores de pessoa que carregam significado e nunca s�
 ### Named Rules
 **The Cor de Pessoa Rule.** No app, verde é a pessoa A, lilás é a B e rosa é "juntos", em todos os modos, stories e pôsteres. Uma cor de pessoa nunca é usada só para enfeitar. Na landing, as cores da logo seguem a Logo Rule.
 
-**The Logo Rule.** O degradê verde → violeta nasce nas 4 barras da logo (`--logo-1..4`, feitas com `color-mix`) e quer dizer "você → a outra pessoa". Na landing, desde a 1.22, as 4 cores da logo dão cor aos modos, ao painel atrás do mock, ao respiro em degradê e aos números e passos. No app, degradê só com sentido: a cor da capa no fundo do story e a capa de playlist.
+**The Logo Rule.** O degradê verde → violeta nasce nas 4 barras da logo (`--logo-1..4`, feitas com `color-mix`) e quer dizer "você → a outra pessoa". Fora da logo, o único degradê decorativo é o fio da tracklist. A cor da capa no fundo do story continua, porque vem da música. Os modos, os números e a jornada da landing usam os campos (Faixas de Campo Rule), e o texto que antes era em degradê agora é verde chapado.
 
-**The Tinta Rule.** Cada modo tinge a interface pela variável `--tinta` (um trio RGB): verde na Dupla e no Wrapped, laranja na Batalha, rosa no Match.
+**The Verde É Você Rule.** O verde é o aceno ao Spotify e quer dizer "você": o começo da logo, a pessoa A, o botão principal e a palavra da frase que fala com quem lê ("Quanto **você** e seus amigos combinam?"). Fica em traço, texto e botão sobre o preto, e no foco; nunca vira fundo, campo de cor, brilho ou destaque genérico (decisão de 09/12/2026). Por isso a aba ativa, o alternador, a fila atual, a barra do trecho e os links "ponte" ficam em branco, não em verde.
+
+**The Faixas de Campo Rule.** Cada modo tem o seu campo (vinho na Dupla, cobre no Wrapped, ardósia na Batalha, violeta no Match), sempre chapado, como uma faixa de encarte. Saíram a `--tinta` e a luz ambiente: nenhum modo tinge a interface com brilho, só com a faixa do campo.
 
 ## Typography
 
 **Display Font:** Figtree (variável 300-900, arquivo local `site/assets/Figtree.ttf`), com fallback system-ui e sans-serif.
 **Body Font:** Figtree.
-**Label/Mono Font:** Figtree em caixa alta com espaçamento; monoespaçada só nas caixas de convite do Match.
+**Label/Mono Font:** Figtree em caixa normal; monoespaçada só nas caixas de convite do Match.
 
 **Character:** uma família só, que vai do corpo calmo em 400 até títulos em 900 apertados como letreiro de show. O contraste vem do peso e do tamanho, nunca de uma segunda fonte.
 
@@ -154,10 +162,12 @@ Noite quase preta, com três cores de pessoa que carregam significado e nunca s�
 - **Headline** (900, `clamp(2rem, 4.2vw, 3.2rem)`, lh 1.04, -.04em): títulos de seção e dos modos.
 - **Title** (800, 1.05-1.3rem, lh 1.3): títulos de cartão, de gráfico e de lista.
 - **Body** (400, 1rem, lh 1.55, `text-wrap: pretty`): textos corridos; o sub da landing vai até `clamp(1.05rem, 1.4vw, 1.25rem)`.
-- **Label** (700-800, .68-.8rem, .04-.14em, caixa alta): kickers, rótulos de número e selos.
+- **Label** (700, .85-.9rem, caixa normal, cor `--sub`): rótulos de seção, de número, de coluna e do palco. Caixa alta com espaçamento só na telemetria e nos selos que copiam o kicker dos stories.
 - **Story** (em `cqw`, relativo à largura do story): kicker 2.9cqw, título 10cqw, número gigante 19cqw, nome 12.5cqw em caixa alta, corpo 4.1cqw.
 
 ### Named Rules
+**The Rótulo Único Rule.** Todo rótulo usa um estilo só: caixa normal, .85-.9rem, peso 700, cor `--sub`. Nada de caixa alta espaçada em rótulo comum.
+
 **The Número Gigante Rule.** Os números são o exagero do SyncUp: peso 900, tracking -.04em, `tabular-nums`, e contando até o valor quando o movimento é permitido. Um por tela.
 
 ## Layout
@@ -168,7 +178,7 @@ O ponto de quebra principal é 900 px. Abaixo dele, a barra de modos fica embaix
 
 ## Elevation & Depth
 
-Um sistema híbrido. A profundidade vem principalmente de degraus tonais (Noite → Superfície 1 → Superfície 2) e de fios de 1 px. As sombras são curtas e escuras, e o vidro fosco é reservado ao que flutua sobre o conteúdo.
+Um sistema híbrido. A profundidade vem principalmente de degraus tonais (Noite → Superfície 1 → Superfície 2), das faixas chapadas de campo e de fios de 1 px. Não há luz ambiente, aura nem brilho atrás de painéis, stories ou resultado. As sombras são curtas e escuras, e o vidro fosco é reservado ao que flutua sobre o conteúdo.
 
 ### Shadow Vocabulary
 - **Superfície** (`inset 0 1px 0 rgb(255 255 255 / .06), 0 1px 3px rgb(0 0 0 / .45)`): cartões `.superficie`, com um fio de luz no topo e uma sombra rente.
@@ -184,20 +194,20 @@ Um sistema híbrido. A profundidade vem principalmente de degraus tonais (Noite 
 
 ## Shapes
 
-Cantos generosos e consistentes: 26 px (`card`) para cartões, painéis e o quadro dos stories, 12 px (`field`) para campos, área de soltar arquivo e itens da navegação, pílula para botões, chips e selos, e 4 px para capas pequenas. Os blocos do pódio são a exceção (18 px em cima, 6 px embaixo). Bordas sempre de 1 px. Os avatares são iniciais em círculo, nunca fotos.
+Cantos generosos e consistentes: 26 px (`card`) para cartões, faixas de campo, o topo dos modos e o quadro dos stories, 12 px (`field`) para campos, área de soltar arquivo, botão de contorno, abas e itens da navegação, pílula para o botão verde (exceções que seguem pílula: o dock, a barra de pessoas da Batalha, o alternador e as etiquetas dos rankings, o selo do deck e o marcador da barra de modos), e 4 px para capas pequenas. Os blocos do pódio são a exceção (18 px em cima, 6 px embaixo). Bordas sempre de 1 px. Os avatares são iniciais em círculo, nunca fotos.
 
 ## Components
 
 ### Buttons
-- **Shape:** pílula (`9999px`), com altura mínima de 44 px (3.2rem no app).
-- **Primary:** fundo verde e texto preto, .95rem/700. Opcionalmente leva uma `.seta`: um círculo preto de 2.4rem com a seta em verde.
-- **Hover / Focus:** só em `(hover: hover)`: escala 1.03, verde mais claro e a seta andando 2-3 px. Pressionado: escala .97 em .1s. Foco: contorno verde de 3 px, afastado 3 px.
-- **Ghost:** borda de 1 px em branco 25-28%, fundo transparente, e branco 6-8% ao passar o mouse.
+- **Shape:** o botão verde é pílula (`9999px`); o de contorno tem canto de 12 px. Altura mínima de 44 px (3.2rem no app).
+- **Primary:** fundo verde e texto preto, .95rem/700. Opcionalmente leva uma `.seta` solta, preta, sem círculo.
+- **Hover / Focus:** só em `(hover: hover)`: escala 1.03, verde mais claro e a seta andando 4 px para a direita. Pressionado: escala .97 em .1s. Foco: contorno verde de 3 px, afastado 3 px.
+- **Ghost (contorno):** canto de 12 px, borda de 1 px em branco 25-28%, fundo transparente, e branco 6-8% ao passar o mouse.
 - **Disabled:** opacidade .45, sem movimento.
 
 ### Chips
 - **Style:** pílula de 44 px, borda com o fio, texto Sub.
-- **State:** o selecionado fica verde com texto preto (ou lilás para a pessoa B, no alternador da Dupla). Pressionado: escala .97.
+- **State:** o selecionado fica branco com texto preto (o verde é só da pessoa A). Pressionado: escala .97.
 
 ### Cards / Containers
 - **Corner Style:** 26 px.
@@ -209,9 +219,22 @@ Cantos generosos e consistentes: 26 px (`card`) para cartões, painéis e o quad
 ### Inputs / Fields
 - **Style:** 44 px, raio de 12 px, fio de 1 px, fundo preto a 30%, texto 1rem.
 - **Focus:** borda verde e um anel verde de 3 px a 25%.
-- **Área de soltar (`.soltar`):** côncava (sombra interna) e raio de 12 px. Ao arrastar um arquivo por cima, ganha borda e anel na cor da pessoa; quando o arquivo está pronto, um brilho suave; com erro, borda rosa.
+- **Área de soltar (`.soltar`):** côncava (sombra interna), chapada e raio de 12 px. Ao arrastar um arquivo por cima, ganha borda e anel na cor da pessoa; com erro, borda rosa. Sem brilho nem degradê.
+
+### Cartões da Dupla
+Os dois lados são "Lado A" e "Lado B", com o avatar de iniciais, como os lados de um disco.
+
+### Abas do resultado
+Abas como lados de disco: só texto (800, cor Sub), e a ativa fica branca com um sulco de 2 px embaixo que cresce do meio.
+
+### Rankings
+Lidos como uma tracklist: a faixa 1 é maior (1.2rem/900), a barra só aparece no top 3 e o quadrado de iniciais é chapado.
+
+### Faixas da landing
+Os 4 modos ficam em faixas de campo com o story real ao lado, "faixa 01–04" em cima do número e a tracklist com ▶. Os números ficam numa faixa cobre, com o 2,4 s contando do zero. A jornada fica no campo violeta, sem numerais. O rodapé tem a pauta.
 
 ### Navigation
+- **Topo de cada modo no app:** faixa chapada no campo do modo, raio 26 px, com o tipo, o título e uma frase. Sem capa quadrada nem ícone.
 - **Barra de modos:** fundo `rgba(14,14,14,.82)` com vidro. No celular fica embaixo; o modo atual ganha uma pílula verde a 16% atrás do ícone. No PC é uma lateral de 15rem com itens de 44 px; o item atual fica com fundo branco a 10% e o ícone verde.
 - **Topo da landing:** pílula de vidro fixa, de 4rem.
 
@@ -219,9 +242,14 @@ Cantos generosos e consistentes: 26 px (`card`) para cartões, painéis e o quad
 Quadro 9:16 de raio 26 px. A cor média da capa vira um degradê radial no topo, coberto por um véu escuro que vai de 42% a 82%. O conteúdo vem em `cqw`, com um kicker, um título ou número gigante e cartões `.st-vidro` (borda branca a 16%, preto a 28%, sem blur). A barra de progresso fica no topo e os controles são círculos de 44 px. Cada elemento entra em escada (`--i × 90ms`), com a curva `--sai`.
 
 ### Dock
-Pílula flutuante de vidro, centrada sobre a barra de modos, com a capa da música atual, o botão de mudo, o progresso de 30 s e "Compartilhar pôster". Entra subindo 1.5rem em .25s.
+Pílula flutuante de vidro, centrada sobre a barra de modos, com a capa da música atual, o botão de mudo, o progresso de 30 s (em branco) e "Compartilhar pôster". Entra subindo 1.5rem em .25s.
 
 ## Do's and Don'ts
+
+### Named Rules
+**The Tom Musical Rule.** O que é música fica e fica mais claro: Lado A/B, "faixa 01–04", tracklist com ▶, pauta no rodapé, contagem do 2,4 s, abas como lado de disco, rankings com a faixa 1 maior. O padrão genérico de interface sai.
+
+**The Pílula É Verde Rule.** A pílula é a forma do botão verde. Botão de contorno tem canto de 12 px, a seta anda solta sem círculo e abas não são pílulas. Seguem pílula, como exceção listada em Shapes, só peças pequenas de controle (dock, alternador, etiquetas, selo, barra de pessoas, marcador da navegação); peça nova não entra na lista.
 
 ### Do:
 - **Do** usar a curva `--sai` (`cubic-bezier(.16,1,.3,1)`) em entradas, stories e transições de tela, e animar só `transform` e `opacity`.
@@ -229,12 +257,15 @@ Pílula flutuante de vidro, centrada sobre a barra de modos, com a capa da músi
 - **Do** respeitar `prefers-reduced-motion` (sem animação, valor final direto), `prefers-reduced-transparency` (vidro sólido), `prefers-contrast: more` e `forced-colors`.
 - **Do** manter os alvos de toque com pelo menos 44 px e o contraste do texto com pelo menos 4,5:1.
 - **Do** usar fios de 1 px para separar seções editoriais, no lugar de grades de caixas.
+- **Do** pôr cada modo no seu campo chapado.
 
 ### Don't:
 - **Don't** pôr blur, texto ou véu sobre capas do Spotify.
 - **Don't** usar `backdrop-filter` em cartões ou em qualquer coisa que não flutue.
-- **Don't** imitar o Spotify: nada de player falso, de "Início/Buscar/Biblioteca" ou de verde como cor da marca.
+- **Don't** imitar o Spotify: nada de player falso, de "Início/Buscar/Biblioteca" ou de fundo, campo ou brilho verde.
 - **Don't** usar degradê roxo ou índigo genérico, grade de cartões iguais ou emoji como ícone.
 - **Don't** usar o cinza `#71717A`.
 - **Don't** fazer quicar nada além da agulha do afinador.
 - **Don't** juntar vários exageros na mesma tela: um momento grande, e o resto calmo.
+- **Don't** pôr luz ambiente, aura, brilho ou degradê decorativo atrás de painéis e stories.
+- **Don't** usar rótulo em caixa alta, pílula fora do botão verde (e das exceções de Shapes), seta em círculo ou trio de ícone + título.

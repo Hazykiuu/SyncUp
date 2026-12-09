@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-09T09:21:37-03:00",
+  "generatedAt": "2026-12-09T10:13:24-03:00",
   "title": "Design System: SyncUp",
   "extensions": {
     "colorMeta": {
@@ -148,6 +148,11 @@
         "section": "colors"
       },
       {
+        "name": "The Verde É Você Rule",
+        "body": "O verde é o aceno ao Spotify e quer dizer \"você\": o começo da logo, a pessoa A, o botão principal e a palavra da frase que fala com quem lê (\"Quanto **você** e seus amigos combinam?\"). Fica em traço, texto e botão sobre o preto; nunca vira fundo, campo de cor ou brilho (decisão de 09/12/2026).",
+        "section": "colors"
+      },
+      {
         "name": "The Tinta Rule",
         "body": "Cada modo tinge a interface pela variável `--tinta` (um trio RGB): verde na Dupla e no Wrapped, laranja na Batalha, rosa no Match.",
         "section": "colors"
@@ -178,7 +183,7 @@
     "donts": [
       "Don't pôr blur, texto ou véu sobre capas do Spotify.",
       "Don't usar `backdrop-filter` em cartões ou em qualquer coisa que não flutue.",
-      "Don't imitar o Spotify: nada de player falso, de \"Início/Buscar/Biblioteca\" ou de verde como cor da marca.",
+      "Don't imitar o Spotify: nada de player falso, de \"Início/Buscar/Biblioteca\" ou de fundo, campo ou brilho verde.",
       "Don't usar degradê roxo ou índigo genérico, grade de cartões iguais ou emoji como ícone.",
       "Don't usar o cinza `#71717A`.",
       "Don't fazer quicar nada além da agulha do afinador.",

@@ -419,15 +419,17 @@ export async function desenharPosterBatalha(b) {
 
   let yy = 360;
   if (!geral) {
-    // Degraus: pílulas de 150 px, quem empata no placar fica à mesma altura; sombra lateral como o chanfro do CSS.
+    // Degraus: pílulas de 150 px, quem empata no placar fica à mesma altura; lateral em camadas como no story.
     const w = 150, gap = 110, base = 860, altura = { 1: 360, 2: 280, 3: 210 };
     const cols = [1, 0, 2].filter((n) => n < ordem.length);
     const x0 = (L - (3 * w + 2 * gap)) / 2;
     cols.forEach((n) => {
       const coluna = [1, 0, 2].indexOf(n), l = b.lutadores[ordem[n]], h = altura[pos[n]];
       const x = x0 + coluna * (w + gap), y = base - h;
+      for (let k = 12; k > 0; k--) { // extrusão: cópias mais escuras atrás, como as camadas da pílula 3D do story
+        retangulo(ctx, x + k * 2.4, y - k * 1.1, w, h, w / 2); ctx.fillStyle = l.cor; ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.fill();
+      }
       retangulo(ctx, x, y, w, h, w / 2); ctx.fillStyle = l.cor; ctx.fill();
-      ctx.save(); ctx.clip(); ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(x + w - 22, y, 22, h); ctx.restore();
       ctx.font = FONTE(900, 52); ctx.fillStyle = TINTA; ctx.textAlign = 'center'; ctx.fillText(`${pos[n]}º`, x + w / 2, y + 92);
       ctx.font = FONTE(800, 38); ctx.fillStyle = l.cor; ctx.fillText(cortar(ctx, l.nome, w + gap - 20), x + w / 2, y - 26);
       ctx.textAlign = 'left';

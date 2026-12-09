@@ -74,20 +74,15 @@ a.nav-item:active svg { scale: .92; }
   .gr-trilho-t { border: 1px solid CanvasText; } .gr-trilho-t s { background: CanvasText; }
 }
 
-/* Cascata (1.18): uma luz só no topo de cada modo, com a cor do modo (--tinta) e uma segunda com sentido
-   (--tinta-2: na Dupla, o violeta da pessoa B). Só radiais indo a transparente, sem máscara nem blur: some sem borda.
-   Cresce para a esquerda, por baixo da barra lateral fixa (z 60), e nunca para a direita: sem rolagem lateral.
-   Sem isolation nem z-index no corpo, para não criar um contexto de empilhamento novo. */
-.app-corpo { position: relative; --tinta-2: var(--tinta); }
-.app-corpo::before { content: ''; position: absolute; z-index: -1; top: -6rem; left: 0; right: 0; height: 42rem; pointer-events: none; /* sobe por trás do topo do celular: sem linha entre o topo e o corpo */
-  background:
-    radial-gradient(70% 90% at 34% -14%, rgb(var(--tinta) / .5), rgb(var(--tinta) / .18) 42%, rgb(var(--tinta) / .05) 70%, transparent 92%),
-    radial-gradient(50% 75% at 92% -18%, rgb(var(--tinta-2) / .28), rgb(var(--tinta-2) / .10) 50%, transparent 88%); }
-@media (min-width: 900px) { .app-corpo::before { left: calc(-1 * var(--lateral)); } }
-.app-corpo[data-modo="dupla"] { --tinta-2: 196 183 255; }
-.app-corpo[data-modo="batalha"] { --tinta-2: 245 115 160; }
-.app-corpo[data-modo="match"] { --tinta-2: 255 164 200; }
-.app-cabeca { position: relative; display: flex; flex-direction: row; align-items: flex-end; gap: var(--e5); padding-block: 2rem 2.5rem; }
+.app-corpo { position: relative; } /* V2.0: sem a luz colorida no topo (Verde É Você: verde nunca é fundo) */
+/* V2.0: o topo de cada modo é uma faixa chapada no campo do modo, como na página inicial (nunca verde: Verde É Você). */
+.app-cabeca { position: relative; display: flex; flex-direction: row; align-items: flex-end; gap: var(--e5); margin-block: 1.5rem 2rem;
+  padding: clamp(1.5rem, 4vw, 2.75rem); border-radius: var(--r-cartao); background: var(--campo, var(--campo-boa)); }
+.app-corpo[data-modo="wrapped"] { --campo: var(--campo-media); }
+.app-corpo[data-modo="batalha"] { --campo: var(--campo-baixa); }
+.app-corpo[data-modo="match"] { --campo: var(--campo-alta); }
+.app-cabeca .app-tipo, .app-cabeca .sub, .app-cabeca small { color: rgb(255 255 255 / .8); }
+@media (forced-colors: active) { .app-cabeca { border: 1px solid CanvasText; } }
 @media (min-width: 900px) { .app-cabeca { padding-block: 4rem 3rem; } }
 .app-cabeca h1 { text-wrap: balance; font-size: clamp(2.4rem, 7vw, 5rem); font-weight: 900; letter-spacing: -.045em; line-height: .95; }
 .app-cabeca .sub { max-width: 46ch; color: var(--sub); font-size: 1.05rem; line-height: 1.5; }
@@ -101,7 +96,6 @@ a.nav-item:active svg { scale: .92; }
 .pessoa.superficie { border-color: color-mix(in srgb, var(--cor) 45%, transparent); }
 .pessoa-topo { display: flex; align-items: center; gap: var(--e3); }
 .pessoa-topo h2 { font-size: 1.3rem; font-weight: 800; }
-.pessoa-topo .lado { font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--cor); }
 .avatar { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; font-weight: 900; color: #000; }
 .avatar.verde { background: var(--verde); } .avatar.roxo { background: var(--roxo); }
 /* Batalha: cada pessoa tem a sua cor (--lut, em batalha.js); texto sobre ela é preto. */
@@ -145,7 +139,7 @@ a.nav-item:active svg { scale: .92; }
 .rodada { display: grid; gap: var(--e3); padding-block: var(--e5); border-bottom: 1px solid var(--linha); }
 @media (min-width: 900px) { .rodada { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: var(--e6); align-items: start; }
   .rodada > h3, .rodada > .rodada-vence { grid-column: 1; } .rodada > .barras, .rodada > .selo-rodape { grid-column: 2; } .rodada > .barras { grid-row: 1 / span 2; } }
-.rodada h3 { font-size: .8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--sub); }
+.rodada h3 { font-size: .85rem; font-weight: 700; color: var(--sub); }
 .rodada-vence { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .4em; font-weight: 800; }
 .rodada-vence b { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
 .rodada-vence small { color: var(--sub); font-weight: 500; }
@@ -201,7 +195,7 @@ textarea.entrada { resize: vertical; }
 /* Deck de upload: um slot côncavo de vidro escuro (sombra por dentro, brilho fino no topo), sem borda tracejada.
    Arrastando por cima, acende na cor da pessoa; pronto, mostra período e plays com um brilho suave. */
 .soltar { display: flex; flex-direction: column; align-items: center; gap: var(--e3); text-align: center; border-radius: var(--r-campo); padding: var(--e5) var(--e4);
-  border: 1px solid var(--vidro-linha); background: linear-gradient(180deg, rgba(0, 0, 0, .38), rgba(255, 255, 255, .025));
+  border: 1px solid var(--vidro-linha); background: rgb(0 0 0 / .3);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 10px 24px -8px rgba(0, 0, 0, .6); transition: border-color .2s, box-shadow .2s; }
 .soltar.sobre { border-color: var(--cor); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 10px 24px -8px rgba(0, 0, 0, .6), 0 0 0 3px color-mix(in srgb, var(--cor) 22%, transparent); }
 .soltar.pronto { border-color: color-mix(in srgb, var(--cor) 55%, transparent);
@@ -269,21 +263,23 @@ textarea.entrada { resize: vertical; }
 .sub-abas button, .dp-alternador button { transition: background .15s, color .15s, border-color .15s, scale .1s ease-out; }
 .sub-abas button:active, .dp-alternador button:active { scale: .97; }
 @media (hover: hover) { .sub-abas button:not([aria-selected="true"]):hover, .dp-alternador button:not([aria-pressed="true"]):hover { color: var(--texto); border-color: rgba(255, 255, 255, .28); } }
-.sub-abas button { position: relative; flex: none; min-height: 44px; padding: 0 var(--e4); border-radius: var(--pilula); font-weight: 700; color: var(--sub); border: 1px solid var(--linha); }
-.sub-abas button[aria-selected="true"] { background: var(--verde); color: #000; border-color: var(--verde); }
+.sub-abas button { position: relative; flex: none; min-height: 44px; padding: 0 var(--e3); border-radius: var(--r-campo); font-weight: 800; color: var(--sub); border: 1px solid transparent; }
+.sub-abas button[aria-selected="true"] { color: var(--texto); }
 /* Aba escolhida com forma, não só cor: um traço embaixo do nome (borda, que o alto contraste mantém). */
-.sub-abas button[aria-selected="true"]::after { content: ''; position: absolute; inset: auto var(--e4) 7px; border-bottom: 2px solid currentColor; }
+/* Lado do disco: a aba ativa ganha o sulco embaixo, que cresce do meio. */
+.sub-abas button::after { content: ''; position: absolute; inset: auto var(--e3) 6px; border-bottom: 2px solid currentColor; scale: 0 1; transition: scale .25s cubic-bezier(.2, .8, .2, 1); }
+.sub-abas button[aria-selected="true"]::after { scale: 1 1; }
 .painel-aba { display: flex; flex-direction: column; gap: var(--e5); }
 .grade-2 { display: grid; gap: var(--vao); }
 @media (min-width: 900px) { .grade-2 { grid-template-columns: 1fr 1fr; } }
 .grade-3 { display: grid; gap: var(--vao); }
-@media (min-width: 900px) { .grade-3 { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 900px) { .grade-3 { grid-template-columns: repeat(3, 1fr); } .grade-3:has(> :only-child) { grid-template-columns: 1fr; } }
 .nota { color: var(--sub); font-size: .95rem; line-height: 1.5; }
 .conexao { border-radius: var(--r-cartao); padding: var(--pad-cartao); }
 .conexao h3 { font-size: 1.05rem; font-weight: 800; margin-bottom: .5rem; }
 .conexao p { color: var(--sub); line-height: 1.6; }
 .ponte { display: flex; flex-direction: column; gap: var(--e2); margin-top: .6rem; }
-.ponte a { color: var(--verde); text-decoration: underline; }
+.ponte a { color: var(--texto); text-decoration: underline; }
 .detalhe { border-radius: var(--r-cartao); padding: 0 var(--pad-cartao) var(--e4); }
 .detalhe summary { min-height: 52px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
 /* Gráficos da Dupla (prefixo gr-): HTML e um SVG pequeno, sem Plotly. Celular primeiro; a partir de 900 px
@@ -381,7 +377,7 @@ textarea.entrada { resize: vertical; }
 .dp-ranks { display: flex; flex-direction: column; gap: var(--vao); }
 .dp-alternador { display: flex; gap: var(--e2); }
 .dp-alternador button { flex: 1; min-width: 0; min-height: 44px; padding: 0 var(--e4); border-radius: var(--pilula); border: 1px solid var(--linha); color: var(--sub); font-weight: 700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.dp-alternador button[aria-pressed="true"] { color: #000; border-color: transparent; background: var(--verde); }
+.dp-alternador button[aria-pressed="true"] { color: #000; border-color: transparent; background: var(--texto); }
 .dp-alternador button.b[aria-pressed="true"] { background: var(--roxo); }
 @media (max-width: 899px) { .dp-ranks[data-quem="0"] .dp-lado-1, .dp-ranks[data-quem="1"] .dp-lado-0 { display: none; } }
 @media (min-width: 900px) { .dp-alternador { display: none; } }
@@ -417,6 +413,10 @@ textarea.entrada { resize: vertical; }
 /* Rankings (HTML do núcleo, estilo playlist) no vidro do app: capa tipográfica neutra (sem arco-íris de
    cores por nome) e sem o ▶ ao passar o mouse, que prometia tocar aqui; o link abre a busca no Spotify. */
 .resultado .su-tracklist-card { border-radius: var(--r-cartao); }
+/* Rankings como lado de um disco: a faixa 1 maior, a barra só no top 3, a capa de iniciais chapada (sem degradê). */
+.resultado .su-tracklist li:first-child .su-meta b { font-size: 1.2rem; font-weight: 900; letter-spacing: -.01em; }
+.resultado .su-tracklist li:nth-child(n+4) .su-mini { visibility: hidden; }
+.resultado .su-cover { background: var(--sup-2); color: var(--sub); }
 .resultado .su-cover { background: rgba(255, 255, 255, .08); color: var(--sub); }
 .resultado .su-playicon { display: none; }
 @media (hover: hover) and (pointer: fine) { .resultado .su-tracklist a:hover .su-num { opacity: 1; } }
@@ -474,17 +474,8 @@ html:active-view-transition-type(resultado)::view-transition-group(st-barra), ht
 .esq-cartao { height: 15rem; border-radius: var(--r-cartao); }
 @media (min-width: 900px) { .esqueleto { padding-left: calc(var(--e7) + 15rem); } }
 
-/* Luz ambiente: as duas cores vivas da capa ativa (stories/slides.js, luzAmbiente) iluminam o fundo atrás do vidro.
-   Duas camadas fixas (a = body::before, b = html::before): a cor nova pinta a camada escondida uma vez e a troca é
-   só de opacidade (1.22). Antes a cor herdada mudava a cada quadro no <html> inteiro e repintava a tela toda. */
-body::before, html::before { content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none; transition: opacity .6s ease;
-  background: radial-gradient(55% 45% at 12% 8%, color-mix(in srgb, var(--luz-1) 22%, transparent), transparent 70%),
-    radial-gradient(50% 50% at 92% 70%, color-mix(in srgb, var(--luz-2) 16%, transparent), transparent 70%); }
-body::before { --luz-1: var(--luz-a1, rgb(30 215 96)); --luz-2: var(--luz-a2, rgb(196 183 255)); }
-html::before { --luz-1: var(--luz-b1, rgb(30 215 96)); --luz-2: var(--luz-b2, rgb(196 183 255)); opacity: 0; }
-html[data-luz="b"]::before { opacity: 1; }
-html[data-luz="b"] body::before { opacity: 0; }
-@media (prefers-reduced-transparency: reduce) { body::before, html::before { display: none; } }
+/* V2.0: sem luz ambiente atrás do resultado (fundo chapado). shortcut: luzAmbiente (stories/slides.js) ainda grava
+   --luz-* e data-luz, que nada lê; apagar com o teste dela se a luz não voltar. */
 
 /* Dock dos stories (stories/dock.js): cápsula de vidro fixa na base enquanto o player está na tela.
    Fundo escuro ≥ 72%: a capa do story que passa por baixo não aparece borrada (regra do Spotify). */
@@ -530,31 +521,24 @@ html[data-luz="b"] body::before { opacity: 0; }
 .dueto-escala { color: var(--sub); font-size: .85rem; }
 .dueto-texto { display: grid; gap: var(--e1) var(--e4); max-width: 46rem; margin: 0; }
 @media (min-width: 640px) { .dueto-texto { grid-template-columns: minmax(8rem, 13rem) 1fr; } }
-.dueto-texto dt { font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--sub); padding-top: .25em; }
+.dueto-texto dt { font-size: .85rem; font-weight: 700; color: var(--sub); padding-top: .25em; }
 .dueto-texto dd { margin: 0 0 var(--e2); line-height: 1.5; text-wrap: pretty; }
 @media (min-width: 640px) { .dueto-texto dd + dd { grid-column: 2; } }
 .dueto-texto small, .dueto-de { color: var(--sub); }
 
 
-/* Cor de cada modo (--tinta): só para a cascata do topo. Página atual na barra: pílula sólida. */
-.app-corpo[data-modo="dupla"], .app-corpo[data-modo="wrapped"] { --tinta: 30 215 96; }
-.app-corpo[data-modo="batalha"] { --tinta: 255 164 43; }
-.app-corpo[data-modo="match"] { --tinta: 245 115 160; }
+/* Página atual na barra: pílula sólida. */
 @media (max-width: 899px) { .nav-item[aria-current="page"] { background: none; } }
 @media (prefers-contrast: more) { .nav-item[aria-current="page"] { background: var(--texto); color: #000; } }
 
 /* Cara de Spotify (1.17): o topo de cada modo é a capa de uma playlist. Faixa de cor do modo descendo do alto,
-   a "capa" (o ícone do modo num quadrado com degradê), o tipo e o título enorme e apertado. */
+   o tipo e o título enorme e apertado (a capa quadrada saiu na V2.0). */
 .app-cabeca-texto { display: flex; flex-direction: column; gap: var(--e3); min-width: 0; }
 .app-tipo { font-size: .8rem; font-weight: 700; letter-spacing: .02em; color: var(--sub); }
-.app-capa { display: none; flex: none; place-items: center; width: clamp(8rem, 14vw, 12rem); aspect-ratio: 1; border-radius: var(--r-campo); color: #000;
-  background: linear-gradient(135deg, rgb(var(--tinta)), color-mix(in srgb, rgb(var(--tinta)) 45%, #000)); box-shadow: 0 16px 48px -8px rgb(0 0 0 / .6); }
-.app-capa svg { width: 46%; height: auto; stroke-width: 1.6; }
-@media (min-width: 640px) { .app-capa { display: grid; } }
 /* Dock como a barra "tocando agora": uma linha de progresso dos 30 s do trecho na base da cápsula.
    shortcut: anima 30 s a partir da troca de música, sem ler o tempo do <audio>; ler o currentTime se o trecho vier mais curto. */
 .dock-progresso { position: absolute; left: 1.5rem; right: 1.5rem; bottom: 3px; height: 3px; border-radius: 2px; background: rgb(255 255 255 / .15); pointer-events: none; }
-.dock-progresso i { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--verde); transform-origin: left; animation: dock-trecho 30s linear forwards; }
+.dock-progresso i { display: block; height: 100%; width: 100%; border-radius: inherit; background: #fff; transform-origin: left; animation: dock-trecho 30s linear forwards; }
 .dock-progresso.parado i { animation-play-state: paused; }
 @keyframes dock-trecho { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .dock-progresso { display: none; } }
@@ -575,17 +559,17 @@ html[data-luz="b"] body::before { opacity: 0; }
   .palco-lado .compartilhar .acoes .btn { width: 100%; justify-content: center; text-wrap: balance; text-align: center; }
   .palco-lado .som-stories { margin: 0; }
 }
-.palco-rotulo { margin-bottom: var(--e2); font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
+.palco-rotulo { margin-bottom: var(--e2); font-size: .85rem; font-weight: 700; color: var(--sub); }
 .palco-fila ol { display: grid; gap: 2px; }
 .palco-fila button { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); align-items: center; gap: var(--e2); width: 100%; min-height: 44px; padding: 0 var(--e2);
   border-radius: var(--r-campo); color: var(--sub); text-align: left; font-weight: 700; cursor: pointer; transition: background .15s, color .15s; }
 @media (hover: hover) and (pointer: fine) { .palco-fila button:hover { background: rgb(255 255 255 / .07); color: var(--texto); } }
-.palco-fila button.atual { color: var(--verde); background: rgb(255 255 255 / .05); }
+.palco-fila button.atual { color: var(--texto); background: rgb(255 255 255 / .1); }
 .palco-fila button:focus-visible { outline: 2px solid var(--verde); outline-offset: 1px; }
 .palco-n { justify-self: center; font-variant-numeric: tabular-nums; font-size: .9rem; }
 .palco-titulo { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .palco-capa { width: 100%; aspect-ratio: 1; border-radius: var(--r-campo); object-fit: cover; box-shadow: 0 16px 40px -12px rgb(0 0 0 / .7); }
-.palco-capa.vazia { display: grid; place-items: center; color: rgb(var(--tinta, 30 215 96)); background: radial-gradient(90% 90% at 30% 20%, rgb(var(--tinta, 30 215 96) / .35), transparent 70%), var(--sup-2); }
+.palco-capa.vazia { display: grid; place-items: center; color: rgb(255 255 255 / .7); background: var(--campo, var(--sup-2)); }
 .palco-capa.vazia .ic { width: 30%; height: auto; }
 .palco-faixa { display: grid; gap: 2px; min-width: 0; }
 .palco-faixa b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 1.15rem; font-weight: 900; letter-spacing: -.02em; }
@@ -638,7 +622,7 @@ body.sintonizado .vivo .logo i { animation-delay: -1.4s; }
 
 /* Aurômetro (aurometro.js): easter egg do Wrapped, tela cheia de phonk. Cor chapada: preto, violeta, dourado.
    O pulso segue um phonk a ~130 bpm (--bpm: .46 s). */
-.aurometro { --bpm: .46s; position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: #0c0b10; color: #fff; text-align: center; }
+.aurometro { --bpm: .46s; position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: #ff2bd6; color: #fff; text-align: center; }
 .aurometro::backdrop { background: #0c0b10; }
 .aurometro-letreiro { position: absolute; left: -5%; width: 110%; padding: .5rem 0; overflow: hidden; white-space: nowrap; background: #ffd23f; color: #0c0b10; font-size: clamp(1.1rem, 3vw, 1.7rem); font-weight: 900; font-style: italic; rotate: -3deg; top: 1.2rem; }
 .aurometro-letreiro.volta { top: auto; bottom: 1.2rem; rotate: 3deg; background: #2a1d63; color: #ffd23f; }
@@ -670,7 +654,7 @@ body.sintonizado .vivo .logo i { animation-delay: -1.4s; }
    até .56 s (1,8 por segundo, abaixo de 2; a WCAG 2.3.1 pede menos de 3). Durante a introdução, não pisca.
    O giro de cores (hue-rotate) é contínuo, sem salto: não conta como piscada. */
 @media (prefers-reduced-motion: no-preference) {
-  .aurometro { animation: aura-fundo var(--pisca) steps(1) infinite, aura-arco-iris calc(var(--bpm) * 8) linear infinite; }
+  .aurometro { animation: aura-fundo var(--pisca) steps(1) infinite, aura-arco-iris calc(var(--bpm) * 4) linear infinite; }
   .aurometro-letreiro span { animation: aura-letreiro 6s linear infinite; }
   .aurometro-letreiro.volta span { animation-direction: reverse; }
   .aurometro-letreiro { animation: aura-letreiro-cor var(--pisca) steps(1) infinite; }
@@ -682,7 +666,7 @@ body.sintonizado .vivo .logo i { animation-delay: -1.4s; }
   .aurometro-pontos b { animation: aura-batida var(--bpm) cubic-bezier(.2, .8, .2, 1) infinite; }
   .aurometro-barra i.on { animation: aura-pulso var(--bpm) ease-out infinite; }
 }
-@keyframes aura-fundo { 0% { background: #0c0b10; } 50% { background: #2a1d63; } }
+@keyframes aura-fundo { 0% { background: #ff2bd6; } 50% { background: #00e5ff; } }
 @keyframes aura-letreiro { to { translate: -50% 0; } }
 @keyframes aura-letreiro-cor { 0% { background: #ffd23f; color: #0c0b10; } 50% { background: #0c0b10; color: #ffd23f; } }
 @keyframes aura-pulso { 0% { scale: 1.18; } 100% { scale: 1; } }
@@ -713,3 +697,26 @@ body.sintonizado .vivo .logo i { animation-delay: -1.4s; }
 }
 @keyframes aura-surge { from { opacity: 0; translate: 0 .8rem; } }
 @keyframes aura-carrega { from { scale: 0 1; } }
+/* Fundo elétrico (magenta e ciano): o texto vai em "adesivos" pretos para continuar legível. */
+.aurometro h2, .aurometro-pontos b { text-shadow: .2rem .2rem 0 #0c0b10, -.12rem -.12rem 0 #ff2bd6, .34rem .34rem 0 #00e5ff; }
+.aurometro-pontos, .aurometro-veredito, .aurometro-aviso, .aurometro-faixa { padding: .2rem .7rem; border-radius: .5rem; background: #0c0b10; }
+.aurometro-acoes .btn-borda { background: #0c0b10; }
+.aurometro-barra i { background: rgb(12 11 16 / .45); }
+/* "+aura" voando e o six seven. */
+.aurometro-voando { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.aurometro-voando span { position: absolute; bottom: 12%; translate: -50% 0; padding: .2rem .6rem; border-radius: .4rem; background: #0c0b10; color: #c6ff00; font-size: clamp(1rem, 2.6vw, 1.5rem); font-weight: 900; font-style: italic; white-space: nowrap; animation: aura-voa 1.8s ease-out both; }
+.aurometro-67 { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 1rem; pointer-events: none; }
+.aurometro-67 b { padding: .3rem 1rem; background: #c6ff00; color: #0c0b10; font-size: clamp(2.2rem, 11vw, 9rem); font-weight: 900; font-style: italic; line-height: 1; white-space: nowrap; rotate: -6deg; box-shadow: .5rem .5rem 0 #0c0b10; }
+.aurometro-67 .mao { font-size: clamp(2rem, 10vw, 7rem); }
+@media (prefers-reduced-motion: no-preference) {
+  .aurometro-67 { animation: aura-some 2.6s ease-in both; }
+  .aurometro-67 .mao { animation: aura-mao calc(var(--bpm) / 1.5) ease-in-out infinite alternate; }
+  .aurometro-67 .mao:last-child { animation-delay: calc(var(--bpm) / -1.5); }
+  .aurometro-centro { animation: aura-tremor calc(var(--bpm) / 2) linear infinite, aura-derrete calc(var(--bpm) * 4) ease-in-out infinite; }
+  .aurometro-caveira.grande { animation: aura-pulso var(--bpm) cubic-bezier(.2, .8, .2, 1) infinite, aura-giro calc(var(--bpm) * 8) linear infinite; }
+}
+@media (prefers-reduced-motion: reduce) { .aurometro-voando { display: none; } .aurometro-67 { display: none; } }
+@keyframes aura-voa { from { opacity: 0; transform: translateY(0) rotate(-8deg) scale(.6); } 15% { opacity: 1; } to { opacity: 0; transform: translateY(-60vh) rotate(10deg) scale(1.3); } }
+@keyframes aura-mao { from { translate: 0 -2rem; } to { translate: 0 2rem; } }
+@keyframes aura-some { 0%, 70% { opacity: 1; } to { opacity: 0; } }
+@keyframes aura-derrete { 0%, 100% { transform: skew(0, 0) scale(1); } 25% { transform: skew(4deg, -2deg) scale(1.03); } 75% { transform: skew(-4deg, 2deg) scale(.98); } }

@@ -183,6 +183,8 @@ section[id] { scroll-margin-top: 6rem; }
 .modo-abrir { grid-area: link; width: fit-content; min-height: 44px; display: inline-flex; align-items: center; gap: .4em; font-weight: 800; color: var(--destaque); }
 @media (hover: hover) and (pointer: fine) { .modo-abrir:hover { text-decoration: underline; text-underline-offset: .2em; } }
 .modo-n { font-size: clamp(3rem, 7vw, 5rem); font-weight: 900; line-height: .9; color: var(--destaque); }
+/* Cada modo é uma faixa do disco: "faixa" pequeno em cima do número. */
+.modo-n small { display: block; margin-bottom: .35rem; font-size: .9rem; font-weight: 800; letter-spacing: 0; }
 .modo h3 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 900; letter-spacing: -.035em; line-height: 1; }
 .modo p { max-width: 34rem; font-size: 1.05rem; line-height: 1.55; color: rgb(255 255 255 / .82); }
 .modo .modo-fatos { font-size: .95rem; font-weight: 700; color: var(--destaque); }
@@ -254,7 +256,6 @@ section[id] { scroll-margin-top: 6rem; }
 
 /* Privacidade: três pilares em colunas tipográficas, separados por linhas finas (sem caixas). */
 .privacidade { position: relative; isolation: isolate; overflow-x: clip; padding-block: 5rem; }
-.pilares > div:nth-child(2) svg { color: var(--logo-2); } .pilares > div:nth-child(3) svg { color: var(--logo-4); }
 .colunas { margin-top: 2.5rem; display: grid; }
 .pilares > div, .numeros-lista > div { padding-block: 1.75rem; border-top: 1px solid var(--linha); }
 @media (min-width: 1024px) {
@@ -262,8 +263,7 @@ section[id] { scroll-margin-top: 6rem; }
   .pilares > div, .numeros-lista > div { padding: 0 2rem; border-top: 0; border-left: 1px solid var(--linha); }
   .pilares > div:first-child, .numeros-lista > div:first-child { padding-left: 0; border-left: 0; }
 }
-.colunas svg { font-size: 1.4rem; color: var(--verde); }
-.colunas h3 { margin: .9rem 0 .5rem; font-size: 1.2rem; font-weight: 800; }
+.colunas h3 { margin: 0 0 .5rem; font-size: 1.2rem; font-weight: 800; }
 .colunas p { font-size: 1rem; line-height: 1.55; color: var(--sub); }
 .colunas p a { color: var(--texto); font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
 
@@ -293,7 +293,7 @@ section[id] { scroll-margin-top: 6rem; }
 /* Cada passo pega uma barra da logo, como no "Como usar". */
 .jornada-passos > li:nth-child(1) { --cor-passo: var(--logo-1); } .jornada-passos > li:nth-child(2) { --cor-passo: var(--logo-2); } .jornada-passos > li:nth-child(3) { --cor-passo: var(--logo-4); }
 /* Detalhes do app embaixo de cada passo: as partes do ZIP, o que o Worker faz e os stories que saem. */
-.jornada-arquivos, .jornada-etapas, .jornada-stories { margin-top: 1rem; max-width: 30rem; }
+.jornada-arquivos, .jornada-etapas { margin-top: 1rem; max-width: 30rem; }
 .jornada-arquivos { display: grid; gap: .4rem; }
 .jornada-arquivos li { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem .9rem; border-radius: var(--r-campo, 12px); background: rgba(255, 255, 255, .05); font-size: .85rem; }
 .jornada-arquivos li span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -303,8 +303,7 @@ section[id] { scroll-margin-top: 6rem; }
 .jornada-etapas li { display: flex; align-items: center; gap: .7rem; font-size: .95rem; color: var(--sub); }
 .jornada-etapas li::before { content: ''; flex: none; width: .55rem; height: .55rem; border-radius: 50%; background: var(--cor-passo); box-shadow: 0 0 0 4px color-mix(in srgb, var(--cor-passo) 20%, transparent); }
 .jornada-etapas b { color: var(--texto); }
-.jornada-stories { display: flex; flex-wrap: wrap; gap: .45rem; }
-.jornada-stories li { padding: .35rem .8rem; border-radius: var(--pilula); border: 1px solid color-mix(in srgb, var(--cor-passo) 35%, transparent); background: color-mix(in srgb, var(--cor-passo) 10%, transparent); font-size: .82rem; font-weight: 700; color: var(--sub); }
+.jornada-frase { margin-top: 1rem; font-weight: 700; color: var(--texto); }
 /* Telas do app no mock: cabeçalho do cartão, botão, progresso da leitura e a barra dos stories. */
 .jt-app { align-content: space-between; justify-items: stretch; padding: 9cqw 8cqw; }
 .jt-cabeca { display: flex; align-items: center; gap: 3cqw; font-size: 6.5cqw; text-align: left; }
@@ -363,6 +362,9 @@ section[id] { scroll-margin-top: 6rem; }
 .numeros-rotulo { font-size: .9rem; font-weight: 700; color: rgb(255 255 255 / .8); }
 .numeros-valor { font-size: clamp(4rem, 10vw, 7.5rem); font-weight: 900; line-height: .9; color: #f6efe2; font-variant-numeric: tabular-nums; }
 .numeros-lista > div:first-child { border-top: 0; padding-top: 0; }
+.numeros .colunas { grid-template-columns: 1fr; }
+@media (min-width: 768px) { .numeros-lista > div { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "rot rot" "val txt"; column-gap: 2.5rem; align-items: end; }
+  .numeros-rotulo { grid-area: rot; } .numeros-valor { grid-area: val; } .numeros-lista p { grid-area: txt; } }
 .numeros-lista p { max-width: 24rem; line-height: 1.55; color: rgb(255 255 255 / .82); }
 
 /* Rodapé */
@@ -387,8 +389,9 @@ section[id] { scroll-margin-top: 6rem; }
 .rodape-cta { --lado-cta: min(24rem, 100%); }
 .rodape-cta .lado { display: flex; flex-direction: column; gap: .9rem; align-items: flex-start; width: var(--lado-cta); }
 .rodape-cta .lado small { font-size: .9rem; color: var(--sub); }
-/* Fundo opaco: a pauta passa por trás do botão sem aparecer através dele. */
-.rodape-cta .lado .btn { background: var(--bg); }
+/* O fecho: o botão verde abre o app ("você") e o pedido ao Spotify vira link. */
+.rodape-pedir { min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; color: var(--texto); text-decoration: underline; text-underline-offset: .2em; text-decoration-color: var(--linha); }
+@media (hover: hover) and (pointer: fine) { .rodape-pedir:hover { text-decoration-color: currentColor; } }
 .cols { display: grid; gap: 3rem; padding-block: 4rem; }
 @media (min-width: 768px) { .cols { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1024px) { .cols { grid-template-columns: 2fr 1fr 1fr; } }

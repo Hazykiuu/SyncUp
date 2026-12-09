@@ -170,7 +170,6 @@ function App() {
     <main id="principal" class="app-corpo" data-modo=${modo}>
       <div class="shell">
         <div class="app-cabeca">
-          <div class="app-capa" aria-hidden="true">${MODOS.find(([id]) => id === modo)[2]}</div>
           <div class="app-cabeca-texto">
             <span class="app-tipo">Modo · ${MODOS.find(([id]) => id === modo)[1]}</span>
             <h1>${CABECA[modo][0]}</h1>

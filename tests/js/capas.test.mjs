@@ -47,7 +47,7 @@ test('capa da faixa pelo oEmbed, com cache na segunda vez', async () => {
 
 test('foto do artista: MusicBrainz → Spotify, conferindo o nome nas duas pontas', async () => {
   const { fetch } = falso([mbBusca('Legião Urbana'), mbLinks, oembedArtista('Legião Urbana')]);
-  const b = criarBuscador({ fetch, esperar, cache: cacheMemoria() });
+  const b = criarBuscador({ fetch, esperar, cache: cacheMemoria(), agora: () => 0 }); // relógio parado: a espera não depende da lentidão da máquina
   assert.deepEqual(await b.artista('LEGIAO URBANA'), { url: 'https://i.scdn.co/image/foto', link: `https://open.spotify.com/artist/${ARTISTA}` });
   // O MusicBrainz espera ~1,1 s entre as duas consultas.
   assert.ok(esperas.some((ms) => ms >= 1000));

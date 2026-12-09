@@ -77,15 +77,15 @@ export function cacheMemoria() {
 }
 
 // Limite de concorrência: no máximo `n` tarefas ao mesmo tempo, com espaço mínimo entre os inícios.
-export function limitador(n, espaco, esperar) {
+export function limitador(n, espaco, esperar, agora = Date.now) {
   let ativos = 0, ultimo = -Infinity;
   const fila = [];
   const proximo = () => {
     if (ativos >= n || !fila.length) return;
     ativos++;
     const { tarefa, ok, falha } = fila.shift();
-    const atraso = Math.max(0, ultimo + espaco - Date.now());
-    ultimo = Date.now() + atraso;
+    const atraso = Math.max(0, ultimo + espaco - agora());
+    ultimo = agora() + atraso;
     (atraso ? esperar(atraso) : Promise.resolve())
       .then(tarefa).then(ok, falha)
       .finally(() => { ativos--; proximo(); });
@@ -96,7 +96,7 @@ export function limitador(n, espaco, esperar) {
 export function criarBuscador({ fetch = globalThis.fetch.bind(globalThis), esperar = (ms) => new Promise((r) => setTimeout(r, ms)), cache = cacheIndexedDB(), agora = Date.now } = {}) {
   cache.limpar(agora() - VALIDADE);
   const spotify = limitador(PARALELO, 0, esperar);
-  const musicbrainz = limitador(1, INTERVALO_MB, esperar);
+  const musicbrainz = limitador(1, INTERVALO_MB, esperar, agora);
 
   // 429/503: espera dobrando (2 s, 4 s, 8 s). Se continuar recusando, erro: segue sem imagem
   // agora, mas não grava "não achou" no cache (tenta de novo na próxima vez).

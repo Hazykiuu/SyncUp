@@ -1,6 +1,6 @@
 [project]
 name = "syncup"
-version = "1.28.0"
+version = "2.1.0"
 description = "Histórico do Spotify e do Last.fm no navegador: Wrapped, Dupla, Match e Batalha."
 readme = "README.md"
 license = { text = "MIT" }

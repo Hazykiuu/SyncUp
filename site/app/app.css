@@ -74,19 +74,7 @@ a.nav-item:active svg { scale: .92; }
   .gr-trilho-t { border: 1px solid CanvasText; } .gr-trilho-t s { background: CanvasText; }
 }
 
-/* Cascata (1.18): uma luz só no topo de cada modo, com a cor do modo (--tinta) e uma segunda com sentido
-   (--tinta-2: na Dupla, o violeta da pessoa B). Só radiais indo a transparente, sem máscara nem blur: some sem borda.
-   Cresce para a esquerda, por baixo da barra lateral fixa (z 60), e nunca para a direita: sem rolagem lateral.
-   Sem isolation nem z-index no corpo, para não criar um contexto de empilhamento novo. */
-.app-corpo { position: relative; --tinta-2: var(--tinta); }
-.app-corpo::before { content: ''; position: absolute; z-index: -1; top: -6rem; left: 0; right: 0; height: 42rem; pointer-events: none; /* sobe por trás do topo do celular: sem linha entre o topo e o corpo */
-  background:
-    radial-gradient(70% 90% at 34% -14%, rgb(var(--tinta) / .5), rgb(var(--tinta) / .18) 42%, rgb(var(--tinta) / .05) 70%, transparent 92%),
-    radial-gradient(50% 75% at 92% -18%, rgb(var(--tinta-2) / .28), rgb(var(--tinta-2) / .10) 50%, transparent 88%); }
-@media (min-width: 900px) { .app-corpo::before { left: calc(-1 * var(--lateral)); } }
-.app-corpo[data-modo="dupla"] { --tinta-2: 196 183 255; }
-.app-corpo[data-modo="batalha"] { --tinta-2: 245 115 160; }
-.app-corpo[data-modo="match"] { --tinta-2: 255 164 200; }
+.app-corpo { position: relative; } /* V2.0: sem a luz colorida no topo (Verde É Você: verde nunca é fundo) */
 .app-cabeca { position: relative; display: flex; flex-direction: row; align-items: flex-end; gap: var(--e5); padding-block: 2rem 2.5rem; }
 @media (min-width: 900px) { .app-cabeca { padding-block: 4rem 3rem; } }
 .app-cabeca h1 { text-wrap: balance; font-size: clamp(2.4rem, 7vw, 5rem); font-weight: 900; letter-spacing: -.045em; line-height: .95; }

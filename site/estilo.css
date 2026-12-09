@@ -17,6 +17,8 @@ html { -webkit-tap-highlight-color: transparent; }
   --linha: rgba(255, 255, 255, .1);
   /* Cor com sentido fixo: verde = pessoa A, violeta = pessoa B, rosa = os dois juntos. */
   --verde: #1ed760; --roxo: #c4b7ff; --rosa: #f573a0;
+  /* V2.0: o preto e os 4 campos de cor dos stories, para a landing e o app usarem também (nunca verde: Verde É Você). */
+  --mn-tinta: #0c0b10; --campo-baixa: #1f2430; --campo-media: #542514; --campo-boa: #4f1430; --campo-alta: #2a1d63;
   /* As 4 barras da logo (1.24): verde → lilás, "você → a outra pessoa". A página inicial tira a cor daqui. */
   --logo-1: var(--verde); --logo-2: color-mix(in srgb, var(--verde), var(--roxo) 33%);
   --logo-3: color-mix(in srgb, var(--verde), var(--roxo) 67%); --logo-4: var(--roxo);
@@ -178,10 +180,6 @@ section[id] { scroll-margin-top: 6rem; }
    uma linha de fatos em texto corrido, o mock vivo e o link. No PC o mock alterna de lado; no celular a ordem é
    fixa: número e título, texto, fatos, mock e link. */
 .recursos { position: relative; isolation: isolate; overflow-x: clip; padding-block: 6rem; }
-/* Aura verde no começo dos modos (a barra 1 da logo); fica atrás de tudo e não rola para o lado. */
-.recursos::before { content: ''; position: absolute; inset: 0 0 auto; height: 70rem; z-index: -1; pointer-events: none;
-  background: radial-gradient(48rem 32rem at 8% 12rem, color-mix(in srgb, var(--logo-1) 10%, transparent), transparent 70%);
-  mask-image: linear-gradient(transparent, #000 14rem); }
 .recursos .cabeca { display: flex; flex-direction: column; gap: 1.25rem; margin-bottom: 2rem; }
 .modos { border-top: 1px solid var(--linha); }
 .modo { --cor-modo: var(--logo-1); display: grid; grid-template-areas: "texto" "mock" "link"; gap: 1.25rem; padding-block: clamp(2.5rem, 6vw, 4.5rem); border-bottom: 1px solid var(--linha); }
@@ -270,8 +268,6 @@ section[id] { scroll-margin-top: 6rem; }
 
 /* Privacidade: três pilares em colunas tipográficas, separados por linhas finas (sem caixas). */
 .privacidade { position: relative; isolation: isolate; overflow-x: clip; padding-block: 5rem; }
-.privacidade::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(40rem 22rem at 88% 55%, color-mix(in srgb, var(--logo-4) 10%, transparent), transparent 70%); }
 .pilares > div:nth-child(2) svg { color: var(--logo-2); } .pilares > div:nth-child(3) svg { color: var(--logo-4); }
 .colunas { margin-top: 2.5rem; display: grid; }
 .pilares > div, .numeros-lista > div { padding-block: 1.75rem; border-top: 1px solid var(--linha); }
@@ -372,15 +368,10 @@ section[id] { scroll-margin-top: 6rem; }
 }
 
 /* Respiro (1.22): uma frase grande e o botão, com espaço em volta. Sem imagem e sem caixa. */
-.respiro { display: grid; align-items: center; min-height: 85vh; padding-block: 4rem; border-block: 1px solid var(--linha);
-  background: radial-gradient(36rem 20rem at 6% 70%, color-mix(in srgb, var(--logo-1) 9%, transparent), transparent 70%),
-    radial-gradient(36rem 20rem at 94% 30%, color-mix(in srgb, var(--logo-4) 9%, transparent), transparent 70%); }
+.respiro { display: grid; align-items: center; min-height: 85vh; padding-block: 4rem; border-block: 1px solid var(--linha); }
 .respiro .shell { display: grid; justify-items: start; gap: 2.5rem; width: 100%; }
 .respiro-titulo { font-size: clamp(2.6rem, 7.5vw, 6.5rem); font-weight: 900; letter-spacing: -.045em; line-height: .98; text-wrap: balance; }
-.respiro-titulo em { font-style: normal; color: var(--logo-2); }
-@supports (background-clip: text) {
-  .respiro-titulo em { color: transparent; background: linear-gradient(90deg, var(--logo-1), var(--logo-2) 40%, var(--logo-4)); background-clip: text; }
-}
+.respiro-titulo em { font-style: normal; color: var(--verde); } /* Verde É Você: "o seu histórico" */
 
 /* Números (1.22): três medidas reais em colunas com fios, como os pilares da privacidade. */
 .numeros { padding-block: 4rem 0; }

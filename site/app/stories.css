@@ -465,10 +465,10 @@
    as 4 barras da logo são o personagem. Preto de respiro nos stories de dados; violeta com dourado só na revelação.
    Contrato: .impeccable/surfaces/site-app-js-stories.md. */
 .st-mundo { --sai: cubic-bezier(.22, 1, .36, 1); --mn-tinta: #0c0b10; --mn-sintonia: #24101c; --mn-campo: #2a1d63; --mn-destaque: #ffd23f; --salta: cubic-bezier(.34, 1.56, .64, 1); }
-.st-mundo[data-faixa="baixa"] { --mn-campo: #1f2430; --mn-destaque: #ffffff; }
-.st-mundo[data-faixa="media"] { --mn-campo: #542514; --mn-destaque: #f6efe2; }
-.st-mundo[data-faixa="boa"] { --mn-campo: #4f1430; --mn-destaque: #faafc9; }
-.st-mundo[data-faixa="alta"] { --mn-campo: #2a1d63; --mn-destaque: #ffd23f; }
+.st-mundo[data-faixa="baixa"] { --mn-campo: var(--campo-baixa); --mn-destaque: #ffffff; }
+.st-mundo[data-faixa="media"] { --mn-campo: var(--campo-media); --mn-destaque: #f6efe2; }
+.st-mundo[data-faixa="boa"] { --mn-campo: var(--campo-boa); --mn-destaque: #faafc9; }
+.st-mundo[data-faixa="alta"] { --mn-campo: var(--campo-alta); --mn-destaque: #ffd23f; }
 .st-player .st.su-story.st-mundo { background: var(--mn-tinta); }
 .st-player .st.su-story.st-mundo:is(.s-sintonia, .s-sintonia_musica, .mn-suspense-ameixa, .sb.s-afinada) { background: var(--mn-sintonia); }
 .st-player .st.su-story.st-mundo.s-poster[data-faixa] { background: var(--mn-campo); }

@@ -3,12 +3,14 @@ import { createContext, html, useContext, useEffect, useLayoutEffect, useRef, us
 import { AVISO_ARQUETIPOS } from '../calculo.js';
 import {
   ajustarCor, CORES_PADRAO, coresVivas, corReserva, dataBr, descobertasCurta, fmtNum, fmtPct, fraseConstancia, fraseRecorde,
-  fraseRepeticao, fraseSequencia, habitoDestaque, hashNome, mesAno, NOTA_APROX, aprox,
+  fraseRepeticao, fraseSequencia, habitoDestaque, hashNome, mesAno, NOTA_APROX, aprox, eras, VEREDITO_ERAS,
 } from './logica.js';
 
 // Capas que já chegaram (Map chave → { url, link }), ou null com as capas desligadas.
 // Vêm do Spotify: pelas regras dele, a capa aparece nítida e inteira, sem blur nem texto por cima.
 export const CapasCtx = createContext(null);
+// Gêneros dos artistas pela IA (Map nome → gênero | null), ou null enquanto não chegam ou com a IA desligada.
+export const GenerosCtx = createContext(null);
 export const chaveCapa = (item, tipo) => (tipo === 'faixa' ? item?.uri && `t:${item.uri}` : item?.nome && `a:${item.nome}`);
 // Capas de teste locais (?capas=teste), para treinar o layout sem rede.
 const CAPAS_TESTE = new URLSearchParams(location.search).get('capas') === 'teste';
@@ -443,6 +445,32 @@ export function Arquetipo({ d, ativo, i }) {
     </div>`} />`;
 }
 
+// Eras do gosto em dois tempos: "Seu gosto mudou?" no preto e, na revelação, o veredito e a linha do tempo das eras.
+// Os gêneros chegam da IA depois: enquanto o story está na tela ele não troca (fica com o que tinha ao abrir).
+const FAIXA_VEREDITO = { fiel: 'baixa', mudou: 'alta', camaleao: 'alta' };
+const periodo = (e) => (e.de === e.ate ? String(e.de) : `${e.de}–${String(e.ate).slice(2)}`);
+export function Eras({ d, ativo, i }) {
+  const vivo = useContext(GenerosCtx);
+  const foto = useRef(vivo);
+  if (!ativo) foto.current = vivo;
+  const { lista, veredito } = eras(d.anos, foto.current || undefined);
+  const v = VEREDITO_ERAS[veredito], bloco = useRef(null);
+  useCaberCaixa(bloco, [d, lista.length]);
+  return html`<${Revelacao} tipo="eras" classe="mn-eras-slide" faixa=${FAIXA_VEREDITO[veredito]} i=${i} ativo=${ativo}
+    deps=${[]} pergunta="Seu gosto mudou?"
+    revela=${() => html`<div ref=${bloco} class="mn-eras-bloco">
+      <span class="mn-kicker">Suas eras</span>
+      <h3 class="mn-titulo">${v.titulo}</h3>
+      <p class="mn-frase-forte">${v.frase(lista)}</p>
+      ${lista.length > 1 && html`<ol class="mn-eras">${lista.map((e, k) => html`
+        <li class="mn-era" style=${{ '--k': k, '--c': `var(--logo-${(k % 4) + 1})` }}>
+          <span class="mn-era-anos">${periodo(e)}</span>
+          <span class="mn-era-nome"><b>${e.tipo === 'genero' ? e.rotulo : `a era ${e.rotulo}`}</b>${e.artistas.length ? html`<small>${e.artistas.join(' · ')}</small>` : ''}</span>
+        </li>`)}</ol>`}
+      ${lista.some((e) => e.tipo === 'genero') && html`<p class="mn-nota">Gêneros estimados por IA a partir dos seus artistas mais ouvidos.</p>`}
+    </div>`} />`;
+}
+
 // Tamanho da fonte (cqw) pelo comprimento do texto: até `folga` caracteres usa o máximo; depois encolhe até o mínimo.
 // O texto ainda quebra a linha se precisar (nunca é cortado).
 const tamanho = (texto, max, min, folga) => `${Math.max(min, Math.min(max, (max * folga) / Math.max(folga, [...texto].length)))}cqw`;
@@ -506,6 +534,6 @@ export function Trilha({ d, i }) {
 
 export const NOVOS = {
   intro: Intro, primeira: Primeira, artista: Artista, top_artistas: TopArtistas, top_musicas: TopMusicas, trilha: Trilha,
-  anos: Anos, descobertas: Descobertas, recorde: Recorde, relogio: RelogioSlide, maratona: Maratona,
+  anos: Anos, eras: Eras, descobertas: Descobertas, recorde: Recorde, relogio: RelogioSlide, maratona: Maratona,
   fiel: Fiel, habitos: Habitos, arquetipo: Arquetipo, resumo: Resumo,
 };

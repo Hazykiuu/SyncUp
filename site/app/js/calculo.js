@@ -156,9 +156,11 @@ export function calcularWrapped(c, nome, fuso = '') {
   const artistaVida = topArtistas[0];
 
   // Anos: volume, líderes (top 5 por ano) e descobertas.
-  const top5Ano = new Map(), liderMusica = new Map(), novos = new Map();
+  const top5Ano = new Map(), top10Ano = new Map(), liderMusica = new Map(), novos = new Map();
   for (const [a, mapa] of porAnoArtista) {
-    top5Ano.set(a, [...mapa].sort(([x, p], [y, q]) => q - p || compararTexto(x, y)).slice(0, 5));
+    const top10 = [...mapa].sort(([x, p], [y, q]) => q - p || compararTexto(x, y)).slice(0, 10);
+    top10Ano.set(a, top10); // eras do gosto: o gênero do ano sai dos 10 mais ouvidos
+    top5Ano.set(a, top10.slice(0, 5));
     let lider = null; // uma passada basta: só o primeiro do ano interessa
     for (const [id, p] of porAnoMusica.get(a)) {
       const cand = { ...musicas[id], plays: p };
@@ -172,6 +174,7 @@ export function calcularWrapped(c, nome, fuso = '') {
     horas: minutosAno.get(a) / 60,
     plays: playsAno.get(a) || 0,
     top_artistas: (top5Ano.get(a) || []).slice(0, 3).map(([art, p]) => item(art, p)),
+    top_artistas_era: (top10Ano.get(a) || []).map(([art, p]) => item(art, p)),
     top_musica: liderMusica.get(a) || null,
     novos_artistas: novos.get(a) || 0,
   }));
@@ -316,6 +319,7 @@ export function trilha(d) {
     top_artistas: lista(...d.top_artistas.slice(1, 3).map((a) => artista(a.nome))),
     top_musicas: lista(...tops),
     anos: lista(d.anos.length ? musica(d.anos[0].top_musica) : null),
+    eras: lista(ultimo ? musica(ultimo.top_musica) : null),
     descobertas: lista(ultimo && ultimo.top_artistas.length ? artista(ultimo.top_artistas[0].nome) : null),
     recorde: lista(musica(d.repeticao_dia), artista(d.artista_dia_recorde)),
     fiel: lista(artista(d.fiel.nome)),

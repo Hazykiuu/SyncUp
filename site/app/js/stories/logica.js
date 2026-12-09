@@ -153,12 +153,65 @@ export function tiposDoWrapped(d, { capas = false } = {}) {
     'top_artistas', 'top_musicas',
     capas && d.top_musicas.length >= 9 && 'trilha', // mosaico de capas: só com as capas ligadas
     variosAnos && 'anos',
+    variosAnos && 'eras', // eras do gosto: suspense e revelação no mesmo story
     d.quantidade_artistas >= 10 && 'descobertas', // com 1 ano só, entra a versão curta
     'recorde', 'relogio', 'maratona', 'fiel',
     temHabitos && 'habitos',
     'arquetipo', 'resumo', // arquétipo: suspense e revelação no mesmo story
   ].filter(Boolean);
 }
+
+/* ---------- Eras do gosto ---------- */
+// Artistas que decidem as eras (os 10 de cada ano), dos mais ouvidos para os menos: é a ordem do pedido à IA.
+export function artistasDasEras(anos) {
+  const soma = new Map();
+  for (const a of anos) for (const x of a.top_artistas_era || []) soma.set(x.nome, (soma.get(x.nome) || 0) + x.plays);
+  return [...soma].sort(([x, p], [y, q]) => q - p || (x < y ? -1 : x > y ? 1 : 0)).map(([nome]) => nome);
+}
+
+export const COBERTURA_MINIMA = 0.5; // abaixo disso o ano não tem gênero confiável e fica com o artista nº 1
+
+// Cada ano ganha um rótulo: o gênero mais tocado entre os seus 10 artistas (pesado pelos plays) ou, sem gênero
+// suficiente, o artista nº 1. Anos seguidos com o mesmo rótulo viram uma era. generoDe: Map nome → gênero | null.
+export function eras(anos, generoDe = new Map()) {
+  const lista = [];
+  for (const a of anos) {
+    const top = a.top_artistas_era || [];
+    if (!top.length) continue;
+    const total = top.reduce((s, x) => s + x.plays, 0) || 1;
+    const porGenero = new Map();
+    let comGenero = 0;
+    for (const x of top) {
+      const g = generoDe.get(x.nome);
+      if (g) { porGenero.set(g, (porGenero.get(g) || 0) + x.plays); comGenero += x.plays; }
+    }
+    const [genero] = [...porGenero].sort(([x, p], [y, q]) => q - p || (x < y ? -1 : 1))[0] || [];
+    const tipo = genero && comGenero / total >= COBERTURA_MINIMA ? 'genero' : 'artista';
+    const rotulo = tipo === 'genero' ? genero : top[0].nome;
+    const anterior = lista.at(-1);
+    if (anterior && anterior.tipo === tipo && anterior.rotulo === rotulo && anterior.ate === a.ano - 1) {
+      anterior.ate = a.ano;
+      anterior.horas += a.horas || 0;
+      for (const x of top) anterior.plays.set(x.nome, (anterior.plays.get(x.nome) || 0) + x.plays);
+    } else {
+      lista.push({ de: a.ano, ate: a.ano, tipo, rotulo, horas: a.horas || 0, plays: new Map(top.map((x) => [x.nome, x.plays])) });
+    }
+  }
+  const prontas = lista.map(({ plays, ...e }) => ({
+    ...e,
+    // O rosto da era: os mais ouvidos dela, sem o próprio rótulo (na era de um artista, os seguintes).
+    artistas: [...plays].sort(([, p], [, q]) => q - p).map(([n]) => n).filter((n) => n !== e.rotulo).slice(0, 2),
+  }));
+  const veredito = prontas.length <= 1 ? 'fiel' : prontas.length <= 3 ? 'mudou' : 'camaleao';
+  return { lista: prontas, veredito };
+}
+
+const nomeEra = (e) => (e.tipo === 'genero' ? e.rotulo : `a era ${e.rotulo}`);
+export const VEREDITO_ERAS = {
+  fiel: { titulo: 'Fiel ao mesmo som', frase: (l) => `Desde ${l[0].de}, é ${nomeEra(l[0])}.` },
+  mudou: { titulo: 'Seu gosto mudou', frase: (l) => `${l.length} eras: de ${l[0].rotulo} a ${l.at(-1).rotulo}.` },
+  camaleao: { titulo: 'Camaleão musical', frase: (l) => `${l.length} eras em ${l.at(-1).ate - l[0].de + 1} anos. Nada te prende.` },
+};
 
 /* ---------- Frases dinâmicas (texto aprovado no design; neutras em gênero) ---------- */
 export function fraseRecorde(horas) {

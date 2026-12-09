@@ -75,7 +75,7 @@ def test_menos_movimento_troca_direto(nova_pagina, site_url):
 
 
 REVELACOES = {
-    'wrapped': ['intro', 'artista', 'recorde', 'arquetipo'],
+    'wrapped': ['intro', 'artista', 'eras', 'recorde', 'arquetipo'],
     'match': ['dueto'],
     'batalha': ['medalhas'],
 }

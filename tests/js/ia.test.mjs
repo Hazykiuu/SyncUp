@@ -77,3 +77,13 @@ test('no máximo 40 por pedido; sem endereço configurado, nenhum pedido sai', a
   assert.equal(sem.pedidos.length, 0);
   assert.equal(g.get('Matuê'), null);
 });
+
+test('quem o modelo pulou não vai para o cache; Desconhecido em qualquer caixa não vira gênero', async () => {
+  const cache = cacheMemoria();
+  const p = proxy([resposta(200, { generos: [{ artista: 'A', genero: ' Desconhecido ', confianca: 'alta' }] })]);
+  const g = await ia(p, { cache }).generos(['A', 'B']);
+  assert.equal(g.get('A'), null);
+  assert.equal(g.get('B'), null);
+  assert.equal((await cache.ler(chaveArtista('A'))).valor, null);
+  assert.equal(await cache.ler(chaveArtista('B')), undefined);
+});

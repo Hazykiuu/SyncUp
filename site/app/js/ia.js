@@ -57,9 +57,9 @@ export function criarIA({ fetch = globalThis.fetch?.bind(globalThis), cache = ca
         const porNome = new Map(lista.filter((x) => typeof x?.artista === 'string').map((x) => [x.artista, x]));
         for (const nome of pedir40) {
           const x = porNome.get(nome);
-          const genero = x && x.confianca === 'alta' && typeof x.genero === 'string' && x.genero !== 'desconhecido'
-            ? x.genero.trim().toLowerCase().slice(0, 40) || null
-            : null;
+          if (!x) continue; // o modelo pulou este: fica sem gênero agora, sem ir para o cache
+          const texto = typeof x.genero === 'string' ? x.genero.trim().toLowerCase().slice(0, 40) : '';
+          const genero = x.confianca === 'alta' && texto && texto !== 'desconhecido' ? texto : null;
           resultado.set(nome, genero);
           // Sem gênero também fica guardado (o artista não vai ficar conhecido amanhã); falha de rede, não.
           await cache.gravar(chaveArtista(nome), { valor: genero, quando: agora() });

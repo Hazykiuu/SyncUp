@@ -139,7 +139,7 @@ a.nav-item:active svg { scale: .92; }
 .rodada { display: grid; gap: var(--e3); padding-block: var(--e5); border-bottom: 1px solid var(--linha); }
 @media (min-width: 900px) { .rodada { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: var(--e6); align-items: start; }
   .rodada > h3, .rodada > .rodada-vence { grid-column: 1; } .rodada > .barras, .rodada > .selo-rodape { grid-column: 2; } .rodada > .barras { grid-row: 1 / span 2; } }
-.rodada h3 { font-size: .8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--sub); }
+.rodada h3 { font-size: .85rem; font-weight: 700; color: var(--sub); }
 .rodada-vence { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .4em; font-weight: 800; }
 .rodada-vence b { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
 .rodada-vence small { color: var(--sub); font-weight: 500; }
@@ -263,10 +263,12 @@ textarea.entrada { resize: vertical; }
 .sub-abas button, .dp-alternador button { transition: background .15s, color .15s, border-color .15s, scale .1s ease-out; }
 .sub-abas button:active, .dp-alternador button:active { scale: .97; }
 @media (hover: hover) { .sub-abas button:not([aria-selected="true"]):hover, .dp-alternador button:not([aria-pressed="true"]):hover { color: var(--texto); border-color: rgba(255, 255, 255, .28); } }
-.sub-abas button { position: relative; flex: none; min-height: 44px; padding: 0 var(--e4); border-radius: var(--pilula); font-weight: 700; color: var(--sub); border: 1px solid var(--linha); }
-.sub-abas button[aria-selected="true"] { background: var(--texto); color: #000; border-color: var(--texto); }
+.sub-abas button { position: relative; flex: none; min-height: 44px; padding: 0 var(--e3); border-radius: var(--r-campo); font-weight: 800; color: var(--sub); border: 1px solid transparent; }
+.sub-abas button[aria-selected="true"] { color: var(--texto); }
 /* Aba escolhida com forma, não só cor: um traço embaixo do nome (borda, que o alto contraste mantém). */
-.sub-abas button[aria-selected="true"]::after { content: ''; position: absolute; inset: auto var(--e4) 7px; border-bottom: 2px solid currentColor; }
+/* Lado do disco: a aba ativa ganha o sulco embaixo, que cresce do meio. */
+.sub-abas button::after { content: ''; position: absolute; inset: auto var(--e3) 6px; border-bottom: 2px solid currentColor; scale: 0 1; transition: scale .25s cubic-bezier(.2, .8, .2, 1); }
+.sub-abas button[aria-selected="true"]::after { scale: 1 1; }
 .painel-aba { display: flex; flex-direction: column; gap: var(--e5); }
 .grade-2 { display: grid; gap: var(--vao); }
 @media (min-width: 900px) { .grade-2 { grid-template-columns: 1fr 1fr; } }
@@ -515,7 +517,7 @@ html:active-view-transition-type(resultado)::view-transition-group(st-barra), ht
 .dueto-escala { color: var(--sub); font-size: .85rem; }
 .dueto-texto { display: grid; gap: var(--e1) var(--e4); max-width: 46rem; margin: 0; }
 @media (min-width: 640px) { .dueto-texto { grid-template-columns: minmax(8rem, 13rem) 1fr; } }
-.dueto-texto dt { font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--sub); padding-top: .25em; }
+.dueto-texto dt { font-size: .85rem; font-weight: 700; color: var(--sub); padding-top: .25em; }
 .dueto-texto dd { margin: 0 0 var(--e2); line-height: 1.5; text-wrap: pretty; }
 @media (min-width: 640px) { .dueto-texto dd + dd { grid-column: 2; } }
 .dueto-texto small, .dueto-de { color: var(--sub); }
@@ -553,7 +555,7 @@ html:active-view-transition-type(resultado)::view-transition-group(st-barra), ht
   .palco-lado .compartilhar .acoes .btn { width: 100%; justify-content: center; text-wrap: balance; text-align: center; }
   .palco-lado .som-stories { margin: 0; }
 }
-.palco-rotulo { margin-bottom: var(--e2); font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
+.palco-rotulo { margin-bottom: var(--e2); font-size: .85rem; font-weight: 700; color: var(--sub); }
 .palco-fila ol { display: grid; gap: 2px; }
 .palco-fila button { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); align-items: center; gap: var(--e2); width: 100%; min-height: 44px; padding: 0 var(--e2);
   border-radius: var(--r-campo); color: var(--sub); text-align: left; font-weight: 700; cursor: pointer; transition: background .15s, color .15s; }

@@ -110,6 +110,12 @@ export function Barras3D({ alturas }) {
     </div>`)}</div></div>`;
 }
 
+// Pílula 3D parada (degraus do pódio, colunas do Wrapped): a mesma pilha de camadas das Barras3D, dentro de um elemento
+// .mn-pilula, que pinta a cor por --pc. Menos camadas que a logo, porque são várias na tela.
+export function Camadas({ n = 8 }) {
+  return html`<span class="mn-p3d" aria-hidden="true">${Array.from({ length: n }, (_, z) => html`<b style=${{ '--z': (z - (n - 1) / 2).toFixed(1) }}></b>`)}</span>`;
+}
+
 // Encolhe o texto (--e) até caber na própria caixa: nomes longos na pergunta e na revelação.
 export function useCaberCaixa(ref, deps) {
   useLayoutEffect(() => {
@@ -283,7 +289,7 @@ export function Descobertas({ d, ativo, i }) {
     ${varios ? html`
       <p class="mn-texto">Seu ano mais curioso foi <strong>${curioso.ano}</strong>, com ${fmtNum(curioso.novos_artistas)} artistas novos.</p>
       <div class="mn-desc-colunas">${d.anos.map((a, k) => html`<div class=${a.ano === curioso.ano ? 'mn-pico' : ''} style=${{ '--k': k, '--c': `var(--logo-${(k % 4) + 1})` }}>
-        <em>${fmtNum(a.novos_artistas)}</em><span class="mn-coluna"><i style=${{ '--valor': (a.novos_artistas / maior).toFixed(4) }}></i></span><small>${String(a.ano).slice(2)}</small></div>`)}</div>` : html`
+        <em>${fmtNum(a.novos_artistas)}</em><span class="mn-coluna"><i class="mn-pilula" style=${{ '--valor': (a.novos_artistas / maior).toFixed(4) }}><${Camadas} n=${6} /></i></span><small>${String(a.ano).slice(2)}</small></div>`)}</div>` : html`
       <p class="mn-texto">1 artista novo a cada <strong>${fmtNum(curta.n)} plays</strong>.</p>
       <p class="mn-frase-forte">${curta.frase}</p>`}
   <//>`;

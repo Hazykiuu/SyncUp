@@ -4,7 +4,7 @@
 import { html, useRef } from 'preact-htm';
 import { TEMA } from '../batalha-temas.js';
 import { acesas, fmtNum, NOTA_APROX, piso } from './logica.js';
-import { Barras3D, Contador, Entra, LOGO, Revelacao, Slide, useCaber, useCaberCaixa } from './slides.js';
+import { Barras3D, Camadas, Contador, Entra, LOGO, Revelacao, Slide, useCaber, useCaberCaixa } from './slides.js';
 
 const SELOS = { 'por-um-triz': 'Por um triz', massacre: 'Massacre' };
 const MEDALHAS = [['ouro', 'ouro', 'ouros'], ['prata', 'prata', 'pratas'], ['bronze', 'bronze', 'bronzes']];
@@ -172,7 +172,7 @@ function Podio({ b, i }) {
       <span class="mn-poster-kicker">${campeoes.length === 1 ? 'Quem levou' : campeoes.length === 2 ? 'Empate no topo' : 'Empate geral'}</span>
       ${!geral && html`<ol class="sb-degraus" aria-label="Pódio">${[1, 0, 2].filter((n) => n < ordem.length).map((n) => {
         const l = b.lutadores[ordem[n]];
-        return html`<li class=${`p${pos[n]}`} style=${{ '--lut': l.cor, '--k': 2 - n }}><b>${l.nome}</b><i><span>${pos[n]}º</span></i></li>`;
+        return html`<li class=${`p${pos[n]}`} style=${{ '--lut': l.cor, '--k': 2 - n }}><b>${l.nome}</b><i class="mn-pilula"><${Camadas} /><span>${pos[n]}º</span></i></li>`;
       })}</ol>`}
       <h2 class="mn-poster-nomes sb-campeao" data-n=${campeoes.length}>${nomes}</h2>
       <p class="mn-poster-frase">${b.titulo && !geral && html`<mark>${b.titulo}</mark>`} <span>${geral ? 'Todos com ' : ''}${textoMedalhas(campeoes[0].medalhas)}</span></p>

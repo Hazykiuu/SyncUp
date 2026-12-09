@@ -53,6 +53,7 @@ Histórico: a Pista de baile + Videokê foi prototipada e recusada ("cara de bar
 - **Batalha no mundo novo (08/12, aprovada por capturas, commits `2bd130b`, `51c3b6c`, `4942c64`, `80be320`):** todos os stories em `.st-mundo`.
   - *Abertura* igual à do Match ("N na arena", logo 3D, elenco nas cores).
   - *Rodadas* no preto: tema pequeno, vencedor gigante na cor da pessoa, número grande, carimbo inclinado ("Por um triz", "Massacre"), os 11 desenhos mantidos e recoloridos (a pista virou pílula 3D) e rodapé com fio. `useCaber` encolhe tudo com 6 pessoas de nome longo; a folga de baixo é um `::after`, porque o `scrollHeight` não conta o padding de baixo.
+  - **Pílulas paradas em camadas (09/12):** os degraus do *Pódio* e as colunas das *Descobertas* do Wrapped usam `<Camadas>` (slides.js) dentro de um `.mn-pilula`: a mesma pilha em `translateZ` das `Barras3D`, com as camadas do meio escurecidas por `color-mix` (sem `filter`), ~8 camadas, cor por `--pc` e profundidade por `--pz`. No pôster PNG, a lateral é uma extrusão (cópias escuras atrás). As outras pílulas ainda usam o chanfro em sombra.
   - *Dupla afinada* no ameixa `#24101c` (sem vidro) e *quadro de medalhas* em encarte `01…` com uma bolinha por medalha.
   - Suspense "Quem levou a Batalha?" antes do quadro (que já entrega o placar).
   - *Pódio* e PNG (`desenharPosterBatalha`) no visual "Capa do disco", violeta + dourado: degraus em pílula na cor de cada um, campeão gigante, título no carimbo, placar `01–03` e a dupla mais afinada.

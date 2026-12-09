@@ -1,7 +1,10 @@
 // Mede o story ativo da Batalha (page.evaluate): termina as animações e devolve { tipo, problemas }.
 // Problema: peça fora da moldura (.su-story), peça sob o contador (acima do fim de .st-controles),
 // conteúdo que transborda para baixo, número cortado (scrollWidth > clientWidth).
-(() => {
+(async () => {
+  // Dois quadros antes de medir: o useCaber reajusta no ResizeObserver depois da troca de story (antes da pintura,
+  // então a pessoa não vê), e medir no meio pegava o tamanho antigo de vez em quando.
+  await new Promise((pronto) => requestAnimationFrame(() => requestAnimationFrame(pronto)));
   for (const a of document.getAnimations()) { try { a.finish(); } catch { /* animação infinita */ } }
   const slot = document.querySelector('#resultado-batalha .st-slot.ativo');
   const sec = slot.querySelector('.su-story');

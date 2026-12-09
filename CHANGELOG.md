@@ -2,6 +2,15 @@
 
 ## [Não lançado]
 
+O visual novo dos stories chega à página inicial e ao app.
+
+### Mudado
+- **Página inicial:** o topo pergunta "Quanto você e seus amigos combinam?" e mostra a abertura da Dupla em dois tempos. Os 4 modos aparecem em faixas de cor com o story de verdade de cada um, numerados como faixas de um disco. O "2,4 s" conta até o valor quando aparece na tela. A privacidade é dita uma vez, sem repetir, e o fim da página tem "Abrir o app".
+- **App:** o topo de cada modo vira uma faixa de cor do modo. Junto de "Capas e som" fica escrito, em cada modo, o que sai do aparelho quando a caixa está ligada. Na Dupla, os cartões viram "Lado A" e "Lado B". As abas do resultado viram lados de disco. Nos rankings, a primeira faixa fica maior e a barra aparece só no top 3.
+- **O verde é você:** o verde fica na logo, na pessoa A, no botão principal e no foco. Saem os brilhos coloridos do fundo, a luz atrás do resultado e o verde usado como destaque genérico.
+- **Pódio da Batalha e colunas do Wrapped** em camadas 3D, como as barras da logo.
+- **Aurômetro:** toca a playlist de aura e tem mais aura.
+
 ## [2.0.0] — 2026-12-09
 
 Os stories dos 4 modos ganham um visual novo, e o SyncUp passa a ser só o site e o app no navegador.

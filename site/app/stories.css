@@ -788,10 +788,104 @@
 .st-mundo.s-trilha .st-conteudo { gap: 3cqw; padding-bottom: 8cqw; }
 .mn-mosaico .st-capa { border-radius: 1.2cqw; }
 
-.st-slot.ativo :is(.s-primeira, .s-top_artistas, .s-top_musicas, .s-trilha) .st-conteudo > * { animation: mn-entra-curto .46s var(--sai) both; }
-.st-slot.ativo :is(.s-primeira, .s-top_artistas, .s-top_musicas, .s-trilha) .st-conteudo > :nth-child(2) { animation-delay: 90ms; }
-.st-slot.ativo :is(.s-primeira, .s-top_artistas, .s-top_musicas, .s-trilha) .st-conteudo > :nth-child(3) { animation-delay: 180ms; }
-.st-slot.ativo :is(.s-primeira, .s-top_artistas, .s-top_musicas, .s-trilha) .st-conteudo > :nth-child(n+4) { animation-delay: 260ms; }
+.st-slot.ativo .s-primeira .st-conteudo > * { animation: mn-entra-curto .46s var(--sai) both; }
+.st-slot.ativo .s-primeira .st-conteudo > :nth-child(2) { animation-delay: 90ms; }
+.st-slot.ativo .s-primeira .st-conteudo > :nth-child(3) { animation-delay: 180ms; }
+.st-slot.ativo .s-primeira .st-conteudo > :nth-child(n+4) { animation-delay: 260ms; }
+/* V2.4: três stories com movimento (ideias do motionsites, no estilo do SyncUp: campos chapados, cores da logo).
+   Tudo roda só no story ativo, congela com o story pausado e fica no quadro final com "menos movimento". */
+
+@media (prefers-reduced-motion: no-preference) {
+  .st-slot.ativo :is(.mn-discos, .mn-desfile-top, .mn-trilha) :is(.mn-kicker, .mn-titulo, .mn-titulo-xl) { animation: mn-entra-curto .46s var(--sai) both; }
+}
+
+/* Top músicas: a parede de discos. */
+.st-player .st.su-story.st-mundo.mn-discos { background: radial-gradient(70% 34% at 28% 34%, rgb(var(--capa) / .38), transparent 75%), var(--mn-tinta); }
+.st-mundo.mn-discos .st-conteudo { gap: 2.4cqw; padding-top: 21cqw; padding-bottom: 5cqw; }
+.mn-discos .mn-titulo-xl { font-size: 14cqw; }
+.mn-discos .st-marca { margin-top: auto; }
+.mn-disco-um { position: relative; width: 34cqw; height: 34cqw; margin: 1cqw 0 0; }
+.mn-disco-capa { position: relative; width: 100%; height: 100%; font-size: 14cqw; border-radius: 1cqw; box-shadow: 0 4cqw 10cqw rgb(0 0 0 / .6); }
+.mn-vinil { position: absolute; top: 1.5cqw; left: 1.5cqw; width: 31cqw; height: 31cqw; border-radius: 50%; translate: 19cqw 0;
+  background: repeating-radial-gradient(circle, #0c0c0c 0 .9cqw, #1b1b1b .9cqw 1.15cqw); }
+.mn-vinil::before { content: ''; position: absolute; inset: 11.5cqw; border-radius: 50%;
+  background: radial-gradient(circle, #0c0b10 0 .7cqw, transparent .8cqw), var(--rotulo, linear-gradient(var(--logo-2), var(--logo-2))) center / cover; }
+.mn-vinil::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(135deg, rgb(255 255 255 / .1), transparent 40%, rgb(255 255 255 / .05) 60%, transparent); }
+.mn-discos-lista { list-style: none; margin: 1cqw 0 0; padding: 0; display: grid; gap: 1.6cqw; max-width: 92%; }
+.mn-discos-lista li { display: grid; grid-template-columns: 6cqw minmax(0, 1fr) auto; align-items: baseline; gap: 2.4cqw; }
+.mn-disco-meta { display: flex; gap: 1.6cqw; align-items: baseline; min-width: 0; overflow: hidden; white-space: nowrap; }
+.mn-disco-meta b { font-size: 4.2cqw; font-weight: 900; letter-spacing: -.02em; color: #fff; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; max-width: 68%; }
+.mn-disco-meta small { font-size: 3cqw; font-weight: 700; color: rgb(255 255 255 / .62); overflow: hidden; text-overflow: ellipsis; flex: 1 1 0; }
+.mn-discos-lista li:first-child .mn-disco-meta b { font-size: 5.2cqw; }
+.mn-discos-lista em { font-style: normal; font-size: 3.4cqw; font-weight: 900; font-variant-numeric: tabular-nums; color: #fff; }
+/* A estante: lombadas em pílula nas cores da logo e as outras quatro capas encostadas, sobre um tampo de 1 fio. */
+.mn-estante { display: flex; align-items: flex-end; gap: .9cqw; height: 18cqw; margin-top: 2cqw; padding: 0 1cqw; border-bottom: 1.2cqw solid rgb(255 255 255 / .14); }
+.mn-lombada { width: 2.6cqw; height: calc(var(--h) * 1%); border-radius: 1cqw 1cqw .3cqw .3cqw; background: var(--c); opacity: .9; transform-origin: bottom; }
+.mn-lombada:nth-child(3n) { opacity: .55; }
+.mn-estante-capa { flex: none; width: 13cqw; height: 13cqw; rotate: -6deg; transform-origin: bottom left; }
+.mn-estante-capa:nth-of-type(even) { rotate: 4deg; }
+.mn-estante-capa .st-capa { width: 100%; height: 100%; font-size: 5.6cqw; border-radius: .8cqw; }
+@media (prefers-reduced-motion: no-preference) {
+  .st-slot.ativo .mn-disco-capa { animation: mn-chega-capa .8s var(--sai) both; }
+  .st-slot.ativo .mn-vinil { will-change: transform; animation: mn-sai-disco .9s var(--sai) .7s both, mn-gira-disco 1.8s linear infinite; }
+  .st-slot.ativo .mn-lombada { animation: mn-sobe-lombada .5s var(--salta) both; animation-delay: calc(300ms + var(--k) * 40ms); }
+  .st-slot.ativo .mn-estante-capa { animation: mn-chega-capa .7s var(--sai) both; animation-delay: calc(500ms + var(--k) * 110ms); }
+  .st-slot.ativo .mn-discos-lista li { animation: mn-entra-curto .44s var(--sai) both; animation-delay: calc(900ms + var(--k) * 70ms); }
+}
+@keyframes mn-chega-capa { from { opacity: 0; transform: translateX(70cqw) rotate(10deg); } }
+@keyframes mn-sai-disco { from { translate: 0 0; } }
+@keyframes mn-gira-disco { to { rotate: 1turn; } }
+@keyframes mn-sobe-lombada { from { transform: scaleY(0); } }
+
+/* Top artistas: o palco. Cada artista fica ~1,6 s (o 5º primeiro); o 1º chega por último e fica. */
+.st-mundo.mn-desfile-top .st-conteudo { gap: 3cqw; padding-top: 21cqw; padding-bottom: 6cqw; }
+.mn-desfile-top .mn-titulo-xl { font-size: 14cqw; }
+.mn-desfile { position: relative; height: 68cqw; margin: 0 -6cqw; overflow: hidden; }
+.mn-desfile-item { position: absolute; inset: 0; display: grid; place-items: center; background: var(--c); }
+.mn-desfile-nome { position: absolute; inset: auto auto 50% 50%; translate: -50% 50%; width: max-content; font-size: 19cqw; line-height: .82; font-weight: 900; letter-spacing: -.05em;
+  text-transform: uppercase; white-space: nowrap; color: var(--mn-tinta); }
+.mn-desfile-foto { position: relative; width: 42cqw; height: 42cqw; font-size: 20cqw; border-radius: 50%; box-shadow: 0 5cqw 12cqw rgb(0 0 0 / .45); }
+.mn-desfile-pos { position: absolute; left: 6cqw; bottom: 4cqw; font-size: 8cqw; font-weight: 900; color: var(--mn-tinta); }
+.mn-desfile-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.4cqw; }
+.mn-desfile-lista li { display: grid; grid-template-columns: 6cqw minmax(0, 1fr) auto; align-items: baseline; gap: 2.4cqw; }
+.mn-desfile-lista b { font-size: 4.4cqw; font-weight: 900; color: #fff; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mn-desfile-lista li:first-child b { font-size: 5.4cqw; }
+.mn-desfile-lista em { font-style: normal; font-size: 3.4cqw; font-weight: 900; font-variant-numeric: tabular-nums; color: #fff; }
+/* Sem animação (e com "menos movimento"): só o 1º no palco. */
+.mn-desfile-item:not(.fica) { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .st-slot.ativo .mn-desfile-item:not(.fica) { visibility: visible; animation: mn-desfile-passa 1.6s var(--sai) both; animation-delay: calc(var(--k) * 1.45s); }
+  .st-slot.ativo .mn-desfile-item.fica { animation: mn-desfile-entra .7s var(--sai) both; animation-delay: calc(var(--k) * 1.45s); }
+  .st-slot.ativo .mn-desfile-item .mn-desfile-nome { animation: mn-desfile-nome 1.6s var(--sai) both; animation-delay: calc(var(--k) * 1.45s); }
+  .st-slot.ativo .mn-desfile-item.fica .mn-desfile-nome { animation: mn-desfile-nome-fica .8s var(--sai) both; animation-delay: calc(var(--k) * 1.45s); }
+  .st-slot.ativo .mn-desfile-lista li { animation: mn-entra-curto .44s var(--sai) both; animation-delay: calc(6.2s + var(--k) * 70ms); }
+}
+/* O campo entra de baixo como uma cortina; o nome desliza mais rápido que a foto (a sensação de camadas do Smoothie Slider). */
+@keyframes mn-desfile-passa { 0% { transform: translateY(100%); } 18%, 82% { transform: none; } 100% { transform: translateY(-100%); } }
+@keyframes mn-desfile-entra { from { transform: translateY(100%); } }
+@keyframes mn-desfile-nome { 0% { transform: translateX(60%); } 20% { transform: translateX(0); } 80% { transform: translateX(-4%); } 100% { transform: translateX(-60%); } }
+@keyframes mn-desfile-nome-fica { from { transform: translateX(60%); } }
+
+/* Sua trilha: as capas giram num anel 3D por ~2,6 s e pousam no mosaico (a 1ª no 2×2). */
+.mn-trilha .mn-mosaico { --cel: 21.6cqw; perspective: 160cqw; transform-style: preserve-3d; }
+.mn-anel-capa { display: block; --s: .9; }
+.mn-anel-capa.n1 { --s: .42; }
+.mn-anel-capa.n1 { grid-column: span 2; grid-row: span 2; }
+.mn-anel-capa .st-capa { width: 100%; height: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .st-slot.ativo .mn-anel-capa { backface-visibility: hidden;
+    animation: mn-anel 2.6s linear both, mn-pousa .9s var(--sai) 2.6s forwards; animation-delay: 0s, calc(2.6s + var(--k) * 50ms); }
+  .st-slot.ativo .mn-trilha :is(.mn-fio, .st-trilha-lista) { animation: mn-entra-curto .5s var(--sai) both; animation-delay: 3.4s; }
+}
+@keyframes mn-anel {
+  from { transform: translate(calc(var(--dx) * var(--cel) * -1), calc(var(--dy) * var(--cel) * -1)) rotateY(var(--a)) translateZ(30cqw) scale(var(--s)); }
+  to { transform: translate(calc(var(--dx) * var(--cel) * -1), calc(var(--dy) * var(--cel) * -1)) rotateY(calc(var(--a) + 240deg)) translateZ(30cqw) scale(var(--s)); }
+}
+@keyframes mn-pousa {
+  from { transform: translate(calc(var(--dx) * var(--cel) * -1), calc(var(--dy) * var(--cel) * -1)) rotateY(calc(var(--a) + 240deg)) translateZ(30cqw) scale(var(--s)); }
+  to { transform: none; }
+}
+.st-player.pausado .st-slot.ativo :is(.mn-discos, .mn-desfile-top, .mn-trilha) * { animation-play-state: paused; }
 .st-slot.ativo .mn-rank-item { animation: mn-entra-curto .44s var(--sai) both; animation-delay: calc(200ms + var(--k) * 70ms); }
 .st-slot.ativo .mn-rank-trilho i { animation: mn-cresce .7s var(--sai) both; animation-delay: calc(300ms + var(--k) * 70ms); }
 @media (prefers-reduced-motion: reduce) {

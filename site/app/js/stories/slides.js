@@ -238,34 +238,43 @@ export function Primeira({ d, i }) {
   <//>`;
 }
 
-// V2.0: top 5 como encarte (01–05, fios de 1 px), capa nítida e pílula 3D na cor de uma barra da logo.
-function Ranking({ itens, tipo, nome, sub, valor }) {
-  const maximo = itens[0]?.plays || 1;
-  return html`<ol class="mn-ranking">${itens.map((m, k) => html`
-    <li class="mn-rank-item" style=${{ '--k': k, '--c': `var(--logo-${(k % 4) + 1})` }}>
-      <span class="mn-rank-num">0${k + 1}</span>
-      <${Capa} item=${m} tipo=${tipo} classe="mn-rank-capa" />
-      <span class="mn-rank-meta"><b>${nome(m)}</b><small>${sub(m)}</small>
-        <span class="mn-rank-trilho"><i style=${{ '--valor': (m.plays / maximo).toFixed(4) }}></i></span></span>
-      <em>${valor(m)}</em>
-    </li>`)}</ol>`;
-}
-
+// V2.4 (ideia do Smoothie Slider): o top 5 de artistas passa um por um, do 5º ao 1º, com o nome gigante atrás da foto
+// e o campo trocando de cor; o 1º fica. A lista de texto embaixo continua (é o que o leitor de tela lê).
 export function TopArtistas({ d, i }) {
-  const capa = d.top_artistas.map((a) => useCapa(a, 'artista')?.url).find(doSpotify);
-  return html`<${Slide} tipo="top_artistas" classe="st-mundo" i=${i} capa=${capa}>
+  const top = d.top_artistas.slice(0, 5), capa = top.map((a) => useCapa(a, 'artista')?.url).find(doSpotify);
+  const ordem = [...top].reverse(); // do 5º ao 1º: o 1º chega por último e fica
+  return html`<${Slide} tipo="top_artistas" classe="st-mundo mn-desfile-top" i=${i} capa=${capa}>
     <span class="mn-kicker">Seu top 5 de todos os tempos</span>
     <h3 class="mn-titulo-xl">Artistas</h3>
-    <${Ranking} itens=${d.top_artistas} tipo="artista" nome=${(a) => a.nome} sub=${(a) => `${fmtNum(a.plays)} plays`} valor=${(a) => `${aprox(d.aproximado)}${fmtNum(a.horas)} h`} />
+    <div class="mn-desfile" aria-hidden="true">${ordem.map((a, k) => html`
+      <div class=${`mn-desfile-item${k === ordem.length - 1 ? ' fica' : ''}`} style=${{ '--k': k, '--c': `var(--logo-${((top.length - 1 - k) % 4) + 1})` }}>
+        <span class="mn-desfile-nome">${a.nome}</span>
+        <${Capa} item=${a} tipo="artista" classe="mn-desfile-foto" />
+        <span class="mn-desfile-pos">${top.length - k}º</span>
+      </div>`)}</div>
+    <ol class="mn-desfile-lista">${top.map((a, k) => html`<li style=${{ '--k': k }}><span class="mn-rank-num">0${k + 1}</span><b>${a.nome}</b><em>${aprox(d.aproximado)}${fmtNum(a.horas)} h</em></li>`)}</ol>
   <//>`;
 }
 
+// V2.4 (ideia do Record Wall, no estilo do SyncUp): as capas chegam correndo, a nº 1 fica grande e o vinil sai de trás
+// dela e gira enquanto o story toca; embaixo, a estante com as lombadas nas cores da logo e as outras quatro capas.
+const LOMBADAS = [62, 80, 70, 88, 58, 76, 92, 66];
 export function TopMusicas({ d, i }) {
   const top = d.top_musicas.slice(0, 5), capa = top.map((m) => useCapa(m, 'faixa')?.url).find(doSpotify);
-  return html`<${Slide} tipo="top_musicas" classe="st-mundo" i=${i} capa=${capa}>
+  const [um, ...resto] = top, rotulo = useCapa(um, 'faixa')?.url;
+  return html`<${Slide} tipo="top_musicas" classe="st-mundo mn-discos" i=${i} capa=${capa}>
     <span class="mn-kicker">As que mais tocaram</span>
     <h3 class="mn-titulo-xl">Músicas</h3>
-    <${Ranking} itens=${top} tipo="faixa" nome=${(m) => m.nome} sub=${(m) => m.artista} valor=${(m) => `${fmtNum(m.plays)}×`} />
+    <div class="mn-disco-um" aria-hidden="true">
+      <span class="mn-vinil" style=${rotulo ? { '--rotulo': `url("${rotulo}")` } : undefined}></span>
+      <${Capa} item=${um} tipo="faixa" classe="mn-disco-capa" />
+    </div>
+    <ol class="mn-discos-lista">${top.map((m, k) => html`
+      <li style=${{ '--k': k }}><span class="mn-rank-num">0${k + 1}</span><span class="mn-disco-meta"><b>${m.nome}</b><small>${m.artista}</small></span><em>${fmtNum(m.plays)}×</em></li>`)}</ol>
+    <div class="mn-estante" aria-hidden="true">
+      ${LOMBADAS.map((h, k) => html`<i class="mn-lombada" style=${{ '--h': h, '--k': k, '--c': `var(--logo-${(k % 4) + 1})` }}></i>`)}
+      ${resto.map((m, k) => html`<span class="mn-estante-capa" style=${{ '--k': k }}><${Capa} item=${m} tipo="faixa" /></span>`)}
+    </div>
   <//>`;
 }
 
@@ -527,12 +536,17 @@ export function Resumo({ d, ativo, i }) {
 
 // Só com as capas ligadas: as 9 mais tocadas como uma capa de playlist.
 // V2.0: mosaico das 9 mais tocadas, capas nítidas sem moldura de vidro.
+// V2.4 (ideia do Card Story): as capas entram girando num anel 3D e pousam no mosaico de sempre.
+// --dx/--dy: de cada célula do mosaico (4 colunas, a 1ª ocupando 2×2) até o centro dele, em células.
+const CELULAS = [[-1, -0.5], [0.5, -1], [1.5, -1], [0.5, 0], [1.5, 0], [-1.5, 1], [-0.5, 1], [0.5, 1], [1.5, 1]];
 export function Trilha({ d, i }) {
   const musicas = d.top_musicas.slice(0, 9), capa = musicas.map((m) => useCapa(m, 'faixa')?.url).find(doSpotify);
-  return html`<${Slide} tipo="trilha" classe="st-mundo" i=${i} capa=${capa}>
+  const passo = 360 / musicas.length;
+  return html`<${Slide} tipo="trilha" classe="st-mundo mn-trilha" i=${i} capa=${capa}>
     <span class="mn-kicker">Sua trilha</span>
     <h3 class="mn-titulo">As 9 que mais tocaram na sua vida</h3>
-    <div class="st-mosaico mn-mosaico">${musicas.map((m, k) => html`<${Capa} item=${m} tipo="faixa" classe=${k ? '' : 'n1'} />`)}</div>
+    <div class="st-mosaico mn-mosaico">${musicas.map((m, k) => html`<span class=${`mn-anel-capa${k ? '' : ' n1'}`}
+      style=${{ '--a': `${k * passo}deg`, '--dx': CELULAS[k][0], '--dy': CELULAS[k][1], '--k': k }}><${Capa} item=${m} tipo="faixa" classe=${k ? '' : 'n1'} /></span>`)}</div>
     <p class="mn-fio">A mais ouvida: <strong>${musicas[0].nome}</strong> · ${musicas[0].artista} · ${fmtNum(musicas[0].plays)} plays</p>
     <ol class="st-trilha-lista">${musicas.slice(1).map((m, k) => html`<li><span>${k + 2}</span><b>${m.nome}</b><small>${m.artista}</small></li>`)}</ol>
   <//>`;

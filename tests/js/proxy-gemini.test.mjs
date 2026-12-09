@@ -1,0 +1,87 @@
+// Proxy do Gemini (worker/gemini.js) com fetch falso: sem rede e sem chave de verdade. Rodar: node --test tests/js
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { atender } from '../../worker/gemini.js';
+
+const SITE = 'https://hazykiuu.github.io';
+const env = { GEMINI_CHAVE: 'chave-falsa' };
+const pedido = (corpo, { origem = SITE, metodo = 'POST', rota = '/generos' } = {}) =>
+  new Request(`https://syncup-ia.exemplo.workers.dev${rota}`, {
+    method: metodo,
+    headers: { Origin: origem, 'Content-Type': 'application/json' },
+    body: metodo === 'POST' ? (typeof corpo === 'string' ? corpo : JSON.stringify(corpo)) : undefined,
+  });
+
+function gemini(lista, status = 200) {
+  const chamadas = [];
+  const buscar = async (url, opcoes) => {
+    chamadas.push({ url, opcoes });
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(lista) }] } }] }), { status });
+  };
+  return { buscar, chamadas };
+}
+
+test('origem de fora do SyncUp: 403, sem chamar o Gemini', async () => {
+  const g = gemini([]);
+  const r = await atender(pedido({ artistas: ['Matuê'] }, { origem: 'https://outro.site' }), env, g.buscar);
+  assert.equal(r.status, 403);
+  assert.equal(g.chamadas.length, 0);
+});
+
+test('preflight do navegador libera só a origem do site', async () => {
+  const r = await atender(pedido(null, { metodo: 'OPTIONS' }), env, gemini([]).buscar);
+  assert.equal(r.status, 204);
+  assert.equal(r.headers.get('Access-Control-Allow-Origin'), SITE);
+});
+
+test('rota desconhecida, corpo grande e lista inválida são recusados', async () => {
+  const g = gemini([]);
+  assert.equal((await atender(pedido({ artistas: ['x'] }, { rota: '/qualquer' }), env, g.buscar)).status, 404);
+  assert.equal((await atender(pedido({ artistas: ['a'.repeat(9000)] }), env, g.buscar)).status, 413);
+  assert.equal((await atender(pedido({ artistas: [] }), env, g.buscar)).status, 400);
+  assert.equal((await atender(pedido({ artistas: Array(41).fill('a') }), env, g.buscar)).status, 400);
+  assert.equal((await atender(pedido('não é json'), env, g.buscar)).status, 400);
+  assert.equal(g.chamadas.length, 0);
+});
+
+test('monta o pedido ao Gemini aqui dentro e devolve só os artistas perguntados', async () => {
+  const g = gemini([
+    { artista: 'Matuê', genero: 'Trap', confianca: 'alta' },
+    { artista: 'Matuê', genero: 'rap', confianca: 'alta' },
+    { artista: 'Inventado pelo modelo', genero: 'pop', confianca: 'alta' },
+  ]);
+  const r = await atender(pedido({ artistas: ['Matuê'] }), env, g.buscar);
+  assert.equal(r.status, 200);
+  assert.deepEqual(await r.json(), { generos: [{ artista: 'Matuê', genero: 'trap', confianca: 'alta' }] });
+  const [{ url, opcoes }] = g.chamadas;
+  assert.match(url, /generativelanguage\.googleapis\.com\/.*:generateContent$/);
+  assert.equal(opcoes.headers['x-goog-api-key'], 'chave-falsa');
+  const corpo = JSON.parse(opcoes.body);
+  assert.equal(corpo.generationConfig.thinkingConfig.thinkingLevel, 'minimal');
+  assert.match(corpo.contents[0].parts[0].text, /Matuê/);
+});
+
+test('503 e 429 do Gemini passam adiante (o site cai no plano B); outros erros viram 502', async () => {
+  for (const [deles, nosso] of [[503, 503], [429, 429], [400, 502]]) {
+    const r = await atender(pedido({ artistas: ['Matuê'] }), env, gemini([], deles).buscar);
+    assert.equal(r.status, nosso);
+  }
+});
+
+test('limite por IP, quando a ligação existe', async () => {
+  const r = await atender(pedido({ artistas: ['Matuê'] }), { ...env, LIMITE: { limit: async () => ({ success: false }) } }, gemini([]).buscar);
+  assert.equal(r.status, 429);
+});
+
+test('sem a chave configurada: 503, sem chamar o Gemini', async () => {
+  const g = gemini([]);
+  assert.equal((await atender(pedido({ artistas: ['Matuê'] }), {}, g.buscar)).status, 503);
+  assert.equal(g.chamadas.length, 0);
+});
+
+test('Gemini fora do ar: timeout vira 504, outro erro de rede vira 502', async () => {
+  const falha = (nome) => async () => { const e = new Error(nome); e.name = nome; throw e; };
+  assert.equal((await atender(pedido({ artistas: ['Matuê'] }), env, falha('TimeoutError'))).status, 504);
+  assert.equal((await atender(pedido({ artistas: ['Matuê'] }), env, falha('TypeError'))).status, 502);
+});

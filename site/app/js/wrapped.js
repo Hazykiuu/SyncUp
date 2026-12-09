@@ -4,6 +4,7 @@ import { HISTORICO_CURTO } from './calculo.js';
 import { html, useMemo, useRef, useState } from 'preact-htm';
 import { AVISO_ARQUETIPOS, formatarValor, REGRAS } from './calculo.js';
 import { criarBuscador } from './capas.js';
+import { criarIA } from './ia.js';
 import { chegar, chegarPouco, mostrarResultado } from './chegada.js';
 import { avisoPoster, compartilhar, desenharPoster, segundos } from './poster.js';
 import { Pessoa, Processando } from './envio.js';
@@ -14,8 +15,8 @@ import { ICONE, SomStories, destravarSom, TRILHA_EXEMPLO } from './som.js';
 import { MEDIR_FPS, Player } from './stories/player.js';
 import { Dock } from './stories/dock.js';
 import { Palco } from './stories/palco.js';
-import { capaLocal, CapasCtx, chaveCapa, Icone, NOVOS } from './stories/slides.js';
-import { tiposDoWrapped } from './stories/logica.js';
+import { capaLocal, CapasCtx, chaveCapa, GenerosCtx, Icone, NOVOS } from './stories/slides.js';
+import { artistasDasEras, tiposDoWrapped } from './stories/logica.js';
 import { rodarNoWorker } from './worker.js';
 
 const DEMO = 'Rafa'; // demo-wrapped.zip: o mesmo histórico de exemplo da Dupla
@@ -69,6 +70,7 @@ function marcarCapasLastfm(d, capas) {
 
 // Criado quando os stories ligam capas e som: antes disso nem o IndexedDB é aberto.
 let buscador = null;
+let ia = null; // gêneros pela IA (eras do gosto), criada ao ligar as capas
 
 export function Wrapped() {
   const [nome, setNome] = useState('');
@@ -78,6 +80,7 @@ export function Wrapped() {
   const [baixando, setBaixando] = useState(false);
   const [aviso, setAviso] = useState('');
   const [capas, setCapas] = useState(null); // null = desligadas; Map chave → { url, link }
+  const [generos, setGeneros] = useState(null); // null = sem IA (ainda); Map artista → gênero | null
   const stories = useRef(null);
   const rodada = useRef(0); // resultados de uma rodada antiga não entram na nova
   const ocupado = fase.tipo === 'processando';
@@ -91,6 +94,11 @@ export function Wrapped() {
     const minha = rodada.current;
     buscador ??= criarBuscador();
     setCapas(new Map());
+    // Eras do gosto: um pedido à IA com os artistas dos anos (o exemplo não vai: os artistas são inventados).
+    if (d.anos.length > 1) {
+      ia ??= criarIA();
+      ia.generos(artistasDasEras(d.anos)).then((g) => { if (minha === rodada.current) setGeneros(g); });
+    }
     for (const { item, tipo } of pedidos(d)) {
       (async () => {
         const daFaixa = (uri) => (uri.startsWith(LASTFM) ? { url: d.capasLastfm?.get(uri.slice(LASTFM.length)) } : buscador.faixa(uri));
@@ -117,6 +125,7 @@ export function Wrapped() {
       if (!r.dados.amostra_suficiente) throw new Error(HISTORICO_CURTO);
       rodada.current++;
       setCapas(null);
+      setGeneros(null);
       if (exemplo) r.trilha = TRILHA_EXEMPLO;
       else {
         const lastfm = arquivos.find((f) => f.lastfm)?.lastfm;
@@ -140,9 +149,10 @@ export function Wrapped() {
   // Guardado no navegador: endereços das capas e as escutas baixadas do Last.fm. Apaga tudo na hora.
   const apagarCapas = async () => {
     // Ação que não tem volta: confirma antes (a busca refaz tudo, mas leva tempo e usa a rede).
-    if (!confirm('Apagar as capas, as fotos e as escutas do Last.fm guardadas neste navegador? Na próxima vez elas serão buscadas de novo.')) return;
+    if (!confirm('Apagar as capas, as fotos, os gêneros e as escutas do Last.fm guardados neste navegador? Na próxima vez elas serão buscadas de novo.')) return;
     buscador ??= criarBuscador();
-    await Promise.all([buscador.apagarTudo(), armazemLastfm().apagarTudo()]);
+    ia ??= criarIA();
+    await Promise.all([buscador.apagarTudo(), ia.apagarTudo(), armazemLastfm().apagarTudo()]);
     setAviso('Dados guardados apagados deste navegador.');
   };
 
@@ -188,9 +198,9 @@ export function Wrapped() {
         ${MEDIR_FPS && html`<p class="nota">Montado em ${segundos(fase.ms)} s.</p>`}
         <${Dock} alvo=${stories} aoPoster=${png} ocupado=${baixando} comSom />
         <p class="nota">Dica: no último story, tire um print para postar nos stories e chamar os amigos para comparar.</p></div>`}>
-          <${CapasCtx.Provider} value=${capas}>
+          <${CapasCtx.Provider} value=${capas}><${GenerosCtx.Provider} value=${generos}>
             <${Player} key=${`${rodada.current}-${capas !== null}`} slides=${slides} rotulo=${`Wrapped de ${fase.r.nome}`} />
-          <//>
+          <//><//>
           ${fase.r.dados.avisos.map((a) => html`<p class="su-note">${a}</p>`)}
         <//>
         <details class="superficie detalhe"><summary>Como o arquétipo foi calculado</summary><${ArquetiposDetalhe} arquetipos=${fase.r.dados.arquetipos} /></details>

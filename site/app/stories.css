@@ -830,6 +830,19 @@
 .mn-ano { display: grid; grid-template-columns: 13cqw minmax(0, 1fr) auto; align-items: center; gap: 3cqw; padding: 2.4cqw 0;
   border-bottom: 1px solid rgb(255 255 255 / .14); opacity: .62; }
 .mn-ano.mn-pico { opacity: 1; }
+/* Eras do gosto: a linha do tempo das eras, uma por linha, com o fio da cor da barra da logo. */
+.mn-revela .mn-eras-bloco { top: 56cqw; bottom: 6cqw; display: flex; flex-direction: column; gap: calc(3cqw * var(--e, 1)); overflow: hidden; }
+.mn-eras-bloco .mn-frase-forte { font-size: calc(6.4cqw * var(--e, 1)); }
+.mn-eras { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid rgb(255 255 255 / .2); }
+.mn-era { display: grid; grid-template-columns: 21cqw minmax(0, 1fr); align-items: baseline; gap: 4cqw; padding: 2.6cqw 0 2.6cqw 3cqw;
+  border-bottom: 1px solid rgb(255 255 255 / .2); border-left: 1.4cqw solid var(--c); }
+.mn-era-anos { font-size: 4.2cqw; font-weight: 900; font-variant-numeric: tabular-nums; color: #fff; }
+.mn-era-nome { display: grid; gap: .6cqw; min-width: 0; }
+.mn-era-nome b { font-size: calc(5.6cqw * var(--e, 1)); line-height: 1.02; font-weight: 900; letter-spacing: -.02em; color: #fff; overflow-wrap: anywhere; }
+.mn-era-nome small { font-size: 3.4cqw; color: rgb(255 255 255 / .72); overflow-wrap: anywhere; }
+.mn-eras-slide .mn-frase-forte { color: var(--mn-destaque); }
+.st-slot.ativo .mn-revelado .mn-era { animation: mn-entra-curto .44s var(--sai) both; animation-delay: calc(200ms + var(--k) * 90ms); }
+@media (prefers-reduced-motion: reduce) { .st-slot.ativo .mn-revelado .mn-era { animation: none; } }
 .mn-ano-num { font-size: 4.6cqw; font-weight: 900; font-variant-numeric: tabular-nums; color: #fff; }
 .mn-ano em { font-style: normal; font-size: 3.6cqw; font-weight: 900; font-variant-numeric: tabular-nums; color: #fff; }
 

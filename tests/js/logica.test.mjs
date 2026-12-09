@@ -115,10 +115,11 @@ test('pôster: texto longo corta com reticências', async () => {
 test('slides condicionais', async () => {
   const { tiposDoWrapped } = await import('../../site/app/js/stories/logica.js');
   const base = { anos: [{}, {}], quantidade_artistas: 300, habitos: { pulos: 0.2 } };
-  assert.equal(tiposDoWrapped(base).length, 14);
+  assert.equal(tiposDoWrapped(base).length, 15);
+  assert.equal(tiposDoWrapped(base)[tiposDoWrapped(base).indexOf('anos') + 1], 'eras'); // eras logo depois do ano a ano
   assert.ok(!tiposDoWrapped(base).some((t) => t.startsWith('suspense_'))); // artista e arquétipo se revelam no próprio story
   const umAno = tiposDoWrapped({ ...base, anos: [{}] });
-  assert.ok(!umAno.includes('anos') && umAno.includes('descobertas'));
+  assert.ok(!umAno.includes('anos') && !umAno.includes('eras') && umAno.includes('descobertas'));
   assert.ok(!tiposDoWrapped({ ...base, quantidade_artistas: 5 }).includes('descobertas'));
   assert.ok(!tiposDoWrapped({ ...base, habitos: { pulos: null, offline: null } }).includes('habitos'));
   // "Sua trilha" só com as capas ligadas e pelo menos 9 músicas, logo depois do top músicas.
@@ -251,4 +252,36 @@ test('duplaJson e pedidosCapasDupla anexam uri/faixa e ordenam pedidos sem dupli
   assert.equal(pedidos[0].item.nome, 'Banda Comum');
   assert.equal(pedidos.at(-1).tipo, 'faixa');
   assert.equal(pedidos.at(-1).item.uri, 'spotify:track:AAAAAAAAAAAAAAAAAAAAAA');
+});
+
+test('eras do gosto: anos seguidos de mesmo gênero viram uma era, e o veredito conta as eras', async () => {
+  const { artistasDasEras, eras, VEREDITO_ERAS } = await import('../../site/app/js/stories/logica.js');
+  const ano = (a, artistas) => ({ ano: a, horas: 100, top_artistas_era: artistas.map(([nome, plays]) => ({ nome, plays })) });
+  const anos = [ano(2019, [['Matuê', 50], ['Veigh', 30]]), ano(2020, [['Matuê', 40], ['Kayblack', 20]]), ano(2021, [['Beach House', 60], ['Matuê', 5]])];
+  const g = new Map([['Matuê', 'trap'], ['Veigh', 'trap'], ['Kayblack', 'trap'], ['Beach House', 'dream pop']]);
+
+  const r = eras(anos, g);
+  assert.equal(r.veredito, 'mudou');
+  assert.deepEqual(r.lista.map((e) => [e.de, e.ate, e.tipo, e.rotulo, e.horas]), [[2019, 2020, 'genero', 'trap', 200], [2021, 2021, 'genero', 'dream pop', 100]]);
+  assert.deepEqual(r.lista[0].artistas, ['Matuê', 'Veigh']);
+  assert.equal(VEREDITO_ERAS.mudou.frase(r.lista), '2 eras: de trap a dream pop.');
+
+  // Sem IA: o artista nº 1 de cada ano, e o rosto da era não repete o rótulo.
+  const semIA = eras(anos);
+  assert.deepEqual(semIA.lista.map((e) => [e.tipo, e.rotulo]), [['artista', 'Matuê'], ['artista', 'Beach House']]);
+  assert.ok(!semIA.lista[0].artistas.includes('Matuê'));
+
+  // Menos da metade dos plays com gênero: o ano fica com o artista (não mistura as duas fontes).
+  const pouco = eras([ano(2022, [['Desconhecido', 70], ['Matuê', 30]])], g);
+  assert.deepEqual(pouco.lista.map((e) => [e.tipo, e.rotulo]), [['artista', 'Desconhecido']]);
+
+  // Um rótulo só: fiel. Quatro ou mais: camaleão. Ano pulado não emenda a era.
+  assert.equal(eras([anos[0], anos[1]], g).veredito, 'fiel');
+  assert.equal(VEREDITO_ERAS.fiel.frase(eras([anos[0], anos[1]], g).lista), 'Desde 2019, é trap.');
+  assert.equal(VEREDITO_ERAS.fiel.frase(eras([anos[0]]).lista), 'Desde 2019, é a era Matuê.');
+  const quatro = eras([ano(2018, [['A', 1]]), ano(2019, [['B', 1]]), ano(2020, [['C', 1]]), ano(2021, [['D', 1]])]);
+  assert.equal(quatro.veredito, 'camaleao');
+  assert.equal(eras([ano(2018, [['A', 1]]), ano(2020, [['A', 1]])]).lista.length, 2);
+
+  assert.deepEqual(artistasDasEras(anos), ['Matuê', 'Beach House', 'Veigh', 'Kayblack']);
 });

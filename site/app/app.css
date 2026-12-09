@@ -265,7 +265,7 @@ textarea.entrada { resize: vertical; }
 .sub-abas button:active, .dp-alternador button:active { scale: .97; }
 @media (hover: hover) { .sub-abas button:not([aria-selected="true"]):hover, .dp-alternador button:not([aria-pressed="true"]):hover { color: var(--texto); border-color: rgba(255, 255, 255, .28); } }
 .sub-abas button { position: relative; flex: none; min-height: 44px; padding: 0 var(--e4); border-radius: var(--pilula); font-weight: 700; color: var(--sub); border: 1px solid var(--linha); }
-.sub-abas button[aria-selected="true"] { background: var(--verde); color: #000; border-color: var(--verde); }
+.sub-abas button[aria-selected="true"] { background: var(--texto); color: #000; border-color: var(--texto); }
 /* Aba escolhida com forma, não só cor: um traço embaixo do nome (borda, que o alto contraste mantém). */
 .sub-abas button[aria-selected="true"]::after { content: ''; position: absolute; inset: auto var(--e4) 7px; border-bottom: 2px solid currentColor; }
 .painel-aba { display: flex; flex-direction: column; gap: var(--e5); }
@@ -278,7 +278,7 @@ textarea.entrada { resize: vertical; }
 .conexao h3 { font-size: 1.05rem; font-weight: 800; margin-bottom: .5rem; }
 .conexao p { color: var(--sub); line-height: 1.6; }
 .ponte { display: flex; flex-direction: column; gap: var(--e2); margin-top: .6rem; }
-.ponte a { color: var(--verde); text-decoration: underline; }
+.ponte a { color: var(--texto); text-decoration: underline; }
 .detalhe { border-radius: var(--r-cartao); padding: 0 var(--pad-cartao) var(--e4); }
 .detalhe summary { min-height: 52px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
 /* Gráficos da Dupla (prefixo gr-): HTML e um SVG pequeno, sem Plotly. Celular primeiro; a partir de 900 px
@@ -376,7 +376,7 @@ textarea.entrada { resize: vertical; }
 .dp-ranks { display: flex; flex-direction: column; gap: var(--vao); }
 .dp-alternador { display: flex; gap: var(--e2); }
 .dp-alternador button { flex: 1; min-width: 0; min-height: 44px; padding: 0 var(--e4); border-radius: var(--pilula); border: 1px solid var(--linha); color: var(--sub); font-weight: 700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.dp-alternador button[aria-pressed="true"] { color: #000; border-color: transparent; background: var(--verde); }
+.dp-alternador button[aria-pressed="true"] { color: #000; border-color: transparent; background: var(--texto); }
 .dp-alternador button.b[aria-pressed="true"] { background: var(--roxo); }
 @media (max-width: 899px) { .dp-ranks[data-quem="0"] .dp-lado-1, .dp-ranks[data-quem="1"] .dp-lado-0 { display: none; } }
 @media (min-width: 900px) { .dp-alternador { display: none; } }
@@ -469,17 +469,8 @@ html:active-view-transition-type(resultado)::view-transition-group(st-barra), ht
 .esq-cartao { height: 15rem; border-radius: var(--r-cartao); }
 @media (min-width: 900px) { .esqueleto { padding-left: calc(var(--e7) + 15rem); } }
 
-/* Luz ambiente: as duas cores vivas da capa ativa (stories/slides.js, luzAmbiente) iluminam o fundo atrás do vidro.
-   Duas camadas fixas (a = body::before, b = html::before): a cor nova pinta a camada escondida uma vez e a troca é
-   só de opacidade (1.22). Antes a cor herdada mudava a cada quadro no <html> inteiro e repintava a tela toda. */
-body::before, html::before { content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none; transition: opacity .6s ease;
-  background: radial-gradient(55% 45% at 12% 8%, color-mix(in srgb, var(--luz-1) 22%, transparent), transparent 70%),
-    radial-gradient(50% 50% at 92% 70%, color-mix(in srgb, var(--luz-2) 16%, transparent), transparent 70%); }
-body::before { --luz-1: var(--luz-a1, transparent); --luz-2: var(--luz-a2, transparent); }
-html::before { --luz-1: var(--luz-b1, transparent); --luz-2: var(--luz-b2, transparent); opacity: 0; }
-html[data-luz="b"]::before { opacity: 1; }
-html[data-luz="b"] body::before { opacity: 0; }
-@media (prefers-reduced-transparency: reduce) { body::before, html::before { display: none; } }
+/* V2.0: sem luz ambiente atrás do resultado (fundo chapado). shortcut: luzAmbiente (stories/slides.js) ainda grava
+   --luz-* e data-luz, que nada lê; apagar com o teste dela se a luz não voltar. */
 
 /* Dock dos stories (stories/dock.js): cápsula de vidro fixa na base enquanto o player está na tela.
    Fundo escuro ≥ 72%: a capa do story que passa por baixo não aparece borrada (regra do Spotify). */
@@ -531,10 +522,7 @@ html[data-luz="b"] body::before { opacity: 0; }
 .dueto-texto small, .dueto-de { color: var(--sub); }
 
 
-/* Cor de cada modo (--tinta): só para a cascata do topo. Página atual na barra: pílula sólida. */
-.app-corpo[data-modo="dupla"], .app-corpo[data-modo="wrapped"] { --tinta: 30 215 96; }
-.app-corpo[data-modo="batalha"] { --tinta: 255 164 43; }
-.app-corpo[data-modo="match"] { --tinta: 245 115 160; }
+/* Página atual na barra: pílula sólida. */
 @media (max-width: 899px) { .nav-item[aria-current="page"] { background: none; } }
 @media (prefers-contrast: more) { .nav-item[aria-current="page"] { background: var(--texto); color: #000; } }
 
@@ -545,7 +533,7 @@ html[data-luz="b"] body::before { opacity: 0; }
 /* Dock como a barra "tocando agora": uma linha de progresso dos 30 s do trecho na base da cápsula.
    shortcut: anima 30 s a partir da troca de música, sem ler o tempo do <audio>; ler o currentTime se o trecho vier mais curto. */
 .dock-progresso { position: absolute; left: 1.5rem; right: 1.5rem; bottom: 3px; height: 3px; border-radius: 2px; background: rgb(255 255 255 / .15); pointer-events: none; }
-.dock-progresso i { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--verde); transform-origin: left; animation: dock-trecho 30s linear forwards; }
+.dock-progresso i { display: block; height: 100%; width: 100%; border-radius: inherit; background: #fff; transform-origin: left; animation: dock-trecho 30s linear forwards; }
 .dock-progresso.parado i { animation-play-state: paused; }
 @keyframes dock-trecho { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .dock-progresso { display: none; } }
@@ -571,12 +559,12 @@ html[data-luz="b"] body::before { opacity: 0; }
 .palco-fila button { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); align-items: center; gap: var(--e2); width: 100%; min-height: 44px; padding: 0 var(--e2);
   border-radius: var(--r-campo); color: var(--sub); text-align: left; font-weight: 700; cursor: pointer; transition: background .15s, color .15s; }
 @media (hover: hover) and (pointer: fine) { .palco-fila button:hover { background: rgb(255 255 255 / .07); color: var(--texto); } }
-.palco-fila button.atual { color: var(--verde); background: rgb(255 255 255 / .05); }
+.palco-fila button.atual { color: var(--texto); background: rgb(255 255 255 / .1); }
 .palco-fila button:focus-visible { outline: 2px solid var(--verde); outline-offset: 1px; }
 .palco-n { justify-self: center; font-variant-numeric: tabular-nums; font-size: .9rem; }
 .palco-titulo { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .palco-capa { width: 100%; aspect-ratio: 1; border-radius: var(--r-campo); object-fit: cover; box-shadow: 0 16px 40px -12px rgb(0 0 0 / .7); }
-.palco-capa.vazia { display: grid; place-items: center; color: rgb(var(--tinta, 30 215 96)); background: radial-gradient(90% 90% at 30% 20%, rgb(var(--tinta, 30 215 96) / .35), transparent 70%), var(--sup-2); }
+.palco-capa.vazia { display: grid; place-items: center; color: rgb(255 255 255 / .7); background: var(--campo, var(--sup-2)); }
 .palco-capa.vazia .ic { width: 30%; height: auto; }
 .palco-faixa { display: grid; gap: 2px; min-width: 0; }
 .palco-faixa b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 1.15rem; font-weight: 900; letter-spacing: -.02em; }

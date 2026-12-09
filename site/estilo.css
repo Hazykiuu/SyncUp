@@ -411,8 +411,6 @@ section[id] { scroll-margin-top: 6rem; }
    dentro do mesmo elemento, sem segundo salto. backwards: ao terminar não fica transform, que prenderia os fixed. */
 /* 1.25: com movimento, quem traz o app é a chegada das ondas (app/app.css, js/sintonia.js); com "menos movimento", o app só aparece. */
 
-/* Cor do modo (--tinta): só na cascata do topo e nas capas de playlist, nunca nas superfícies. */
-:root { --tinta: 30 215 96; }
   -webkit-backdrop-filter: var(--vidro-blur); backdrop-filter: var(--vidro-blur); }
 
 /* O pódio fica na base do story; o título "Quem levou" no alto. */

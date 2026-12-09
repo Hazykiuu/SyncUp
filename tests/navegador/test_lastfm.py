@@ -8,7 +8,12 @@ from urllib.parse import parse_qs, urlparse
 import pytest
 from playwright.sync_api import expect
 
-pytestmark = [pytest.mark.navegador, pytest.mark.skip(reason='Last.fm desligado na tela desde 09/12/2026: a API passou a exigir o Pro (erro 33)')]
+pytestmark = [
+    pytest.mark.navegador,
+    pytest.mark.skip(
+        reason='Last.fm desligado na tela desde 09/12/2026: a API passou a exigir o Pro (erro 33)'
+    ),
+]
 
 AGORA = 1_763_500_000  # nov/2025
 CDN = 'https://lastfm.freetls.fastly.net/i/u/300x300'  # capas do álbum que vêm com cada escuta

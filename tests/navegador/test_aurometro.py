@@ -26,7 +26,7 @@ def test_codigo_no_wrapped_abre_o_aurometro_e_esc_fecha(page, site_url):
     expect(alerta).to_contain_text('fotossensibilidade')
     expect(alerta).to_be_hidden(timeout=9000)
     expect(dialogo.locator('.aurometro-pontos .sr-only')).to_have_text(re.compile(r'^\+\d'))
-    # O teste corta a rede: os trechos do iTunes não carregam e a tela diz isso em vez de ficar carregando.
+    # O teste corta a rede: os trechos do Spotify não carregam e a tela diz isso em vez de ficar carregando.
     expect(dialogo).to_contain_text('Sem som')
     page.keyboard.press('Escape')
     expect(dialogo).to_be_hidden()

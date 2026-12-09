@@ -166,8 +166,10 @@ export function Resultado({ r, exemplo = false }) {
   const paineis = [
     () => html`<${Rankings} nomes=${r.nomes} listas=${h.listas} />
       <div class="grade-3"><${Lista} titulo="Artistas em comum" itens=${r.conexoes.comuns} vazio="Nenhum artista aparece nos dois históricos neste período." />
-        <${Lista} titulo=${`Só ${a}`} itens=${r.conexoes.so_a} vazio=${`Todos os artistas de ${a} também aparecem para ${b}.`} />
-        <${Lista} titulo=${`Só ${b}`} itens=${r.conexoes.so_b} vazio=${`Todos os artistas de ${b} também aparecem para ${a}.`} /></div>
+        ${r.conexoes.so_a.length > 0 && html`<${Lista} titulo=${`Só ${a}`} itens=${r.conexoes.so_a} />`}
+        ${r.conexoes.so_b.length > 0 && html`<${Lista} titulo=${`Só ${b}`} itens=${r.conexoes.so_b} />`}</div>
+      ${!r.conexoes.so_a.length && html`<p class="nota">Todos os artistas de ${a} também aparecem para ${b}.</p>`}
+      ${!r.conexoes.so_b.length && html`<p class="nota">Todos os artistas de ${b} também aparecem para ${a}.</p>`}
       ${r.ponte.length > 0 && html`<div class="superficie conexao"><h3>Ponte musical</h3><p class="nota">Sugestões de artistas ausentes no recorte do outro. Não são descobertas comprovadas.</p>
         <ul class="ponte">${r.ponte.map((p) => html`<li>${p.de} → ${p.para}: <a href=${p.link} target="_blank" rel="noopener">${p.artista}</a> · ${p.plays.toLocaleString('pt-BR')} plays</li>`)}</ul></div>`}`,
     () => html`<${GraficosDupla} g=${g} nomes=${r.nomes} /><${Html} conteudo=${h.corrida} liga=${ligarCorrida} />`,

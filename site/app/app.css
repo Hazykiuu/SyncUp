@@ -273,7 +273,7 @@ textarea.entrada { resize: vertical; }
 .grade-2 { display: grid; gap: var(--vao); }
 @media (min-width: 900px) { .grade-2 { grid-template-columns: 1fr 1fr; } }
 .grade-3 { display: grid; gap: var(--vao); }
-@media (min-width: 900px) { .grade-3 { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 900px) { .grade-3 { grid-template-columns: repeat(3, 1fr); } .grade-3:has(> :only-child) { grid-template-columns: 1fr; } }
 .nota { color: var(--sub); font-size: .95rem; line-height: 1.5; }
 .conexao { border-radius: var(--r-cartao); padding: var(--pad-cartao); }
 .conexao h3 { font-size: 1.05rem; font-weight: 800; margin-bottom: .5rem; }
@@ -413,6 +413,10 @@ textarea.entrada { resize: vertical; }
 /* Rankings (HTML do núcleo, estilo playlist) no vidro do app: capa tipográfica neutra (sem arco-íris de
    cores por nome) e sem o ▶ ao passar o mouse, que prometia tocar aqui; o link abre a busca no Spotify. */
 .resultado .su-tracklist-card { border-radius: var(--r-cartao); }
+/* Rankings como lado de um disco: a faixa 1 maior, a barra só no top 3, a capa de iniciais chapada (sem degradê). */
+.resultado .su-tracklist li:first-child .su-meta b { font-size: 1.2rem; font-weight: 900; letter-spacing: -.01em; }
+.resultado .su-tracklist li:nth-child(n+4) .su-mini { visibility: hidden; }
+.resultado .su-cover { background: var(--sup-2); color: var(--sub); }
 .resultado .su-cover { background: rgba(255, 255, 255, .08); color: var(--sub); }
 .resultado .su-playicon { display: none; }
 @media (hover: hover) and (pointer: fine) { .resultado .su-tracklist a:hover .su-num { opacity: 1; } }

@@ -189,6 +189,8 @@
   </section>
 
   <section class="respiro" aria-labelledby="respiro-titulo">
+    <div class="respiro-anel" aria-hidden="true"><div class="respiro-giro"><img src="app/fixtures/capas/capa-1.jpg" alt="" loading="lazy" decoding="async" style="--i:0"><img src="app/fixtures/capas/capa-2.jpg" alt="" loading="lazy" decoding="async" style="--i:1"><img src="app/fixtures/capas/capa-3.jpg" alt="" loading="lazy" decoding="async" style="--i:2"><img src="app/fixtures/capas/capa-4.jpg" alt="" loading="lazy" decoding="async" style="--i:3"><img src="app/fixtures/capas/capa-5.jpg" alt="" loading="lazy" decoding="async" style="--i:4"><img src="app/fixtures/capas/capa-6.jpg" alt="" loading="lazy" decoding="async" style="--i:5"><img src="app/fixtures/capas/capa-7.jpg" alt="" loading="lazy" decoding="async" style="--i:6"><img src="app/fixtures/capas/capa-8.jpg" alt="" loading="lazy" decoding="async" style="--i:7"><img src="app/fixtures/capas/capa-1.jpg" alt="" loading="lazy" decoding="async" style="--i:8"><img src="app/fixtures/capas/capa-2.jpg" alt="" loading="lazy" decoding="async" style="--i:9"><img src="app/fixtures/capas/capa-3.jpg" alt="" loading="lazy" decoding="async" style="--i:10"><img src="app/fixtures/capas/capa-4.jpg" alt="" loading="lazy" decoding="async" style="--i:11"><img src="app/fixtures/capas/capa-5.jpg" alt="" loading="lazy" decoding="async" style="--i:12"><img src="app/fixtures/capas/capa-6.jpg" alt="" loading="lazy" decoding="async" style="--i:13"><img src="app/fixtures/capas/capa-7.jpg" alt="" loading="lazy" decoding="async" style="--i:14"><img src="app/fixtures/capas/capa-8.jpg" alt="" loading="lazy" decoding="async" style="--i:15"></div></div>
+    <p class="respiro-fonte" hidden><img src="app/marcas/spotify-logo-branco.svg" alt="Spotify." width="80" height="22"> Capas que o SyncUp já guardou no seu aparelho.</p>
     <div class="shell">
       <h2 id="respiro-titulo" class="respiro-titulo">Nenhum servidor.<br><em>O seu histórico não sai daqui.</em></h2>
     </div>
@@ -282,6 +284,42 @@
 
 <script type="importmap">{ "imports": { "lenis": "https://unpkg.com/lenis@1.3.23/dist/lenis.mjs" }, "integrity": { "https://unpkg.com/lenis@1.3.23/dist/lenis.mjs": "sha384-xylkEEpDr3EvGG7EcMjVwd2KO6iWkeN76L7WWTJ70HVO2+5aCxUG56HqwoCsW9+R" } }</script>
 <script type="module">
+// Anel de capas: se este aparelho já usou o SyncUp com "Capas e som", usa as capas do Spotify guardadas
+// no cache dele (IndexedDB syncup-capas, até 30 dias, como as regras do Spotify pedem). Senão, ficam as do exemplo.
+(() => {
+  const placas = [...document.querySelectorAll('.respiro-giro img')];
+  if (!placas.length || !('indexedDB' in window)) return;
+  // Fora da tela, o giro para (não disputa a GPU com a rolagem).
+  const anel = document.querySelector('.respiro-anel');
+  new IntersectionObserver(([e]) => anel.classList.toggle('parado', !e.isIntersecting)).observe(anel);
+  let pedido;
+  try { pedido = indexedDB.open('syncup-capas'); } catch { return; } // armazenamento bloqueado
+  pedido.onupgradeneeded = () => pedido.transaction.abort(); // nunca usou: não cria o banco
+  pedido.onerror = (e) => e.preventDefault(); // inclui o abort acima: fica o exemplo, sem ruído no console
+  pedido.onsuccess = () => {
+    const banco = pedido.result;
+    banco.onversionchange = () => banco.close(); // não trava uma migração do app em outra aba
+    if (!banco.objectStoreNames.contains('capas')) return banco.close();
+    const urls = new Set(), limite = Date.now() - 30 * 864e5;
+    const transacao = banco.transaction('capas');
+    transacao.onerror = (e) => { e.preventDefault(); banco.close(); };
+    const cursor = transacao.objectStore('capas').openCursor();
+    cursor.onsuccess = () => {
+      const c = cursor.result;
+      if (c && urls.size < placas.length) {
+        const { url, quando } = c.value || {};
+        if (quando > limite && /^https:\/\/([a-z0-9-]+\.)*(scdn\.co|spotifycdn\.com)\//.test(url || '')) urls.add(url);
+        return c.continue();
+      }
+      banco.close();
+      if (urls.size < 8) return; // poucas: o anel ficaria repetitivo
+      const lista = [...urls];
+      placas.forEach((img, i) => { img.src = lista[i % lista.length]; });
+      document.querySelector('.respiro-fonte').hidden = false;
+      anel.classList.add('reais'); // capa do Spotify sem véu nem máscara por cima
+    };
+  };
+})();
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Números grandes contam do zero quando a faixa aparece; com "menos movimento", já vêm prontos.
 if (!calmo) {

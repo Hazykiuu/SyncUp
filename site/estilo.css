@@ -353,6 +353,24 @@ section[id] { scroll-margin-top: 6rem; }
 .respiro .shell { display: grid; justify-items: start; gap: 2.5rem; width: 100%; }
 .respiro-titulo { font-size: clamp(2.6rem, 7.5vw, 6.5rem); font-weight: 900; letter-spacing: -.045em; line-height: .98; text-wrap: balance; }
 .respiro-titulo em { font-style: normal; color: var(--verde); } /* Verde É Você: "o seu histórico" */
+/* V2.5: anel de capas (ideia do túnel/esfera do motionsites). As 8 capas do exemplo, 16 placas num cilindro que gira devagar atrás do título. */
+.respiro { position: relative; overflow: hidden; isolation: isolate; }
+.respiro .shell { position: relative; z-index: 1; align-self: start; padding-top: 6vh; }
+.respiro-anel { --w: clamp(6.5rem, 14vw, 9rem); position: absolute; inset: 0; z-index: 0; display: grid; justify-items: center; align-items: end; padding-bottom: calc(var(--w) * .9 + 4vh); perspective: 1400px; pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); opacity: .45; }
+.respiro-giro { position: relative; width: var(--w); height: var(--w); transform-style: preserve-3d; transform: rotateX(-8deg) rotateY(0deg); }
+.respiro-giro img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: .6rem; backface-visibility: hidden;
+  transform: rotateY(calc(var(--i) * 22.5deg)) translateZ(calc(var(--w) * 2.6)); }
+@media (prefers-reduced-motion: no-preference) {
+  .respiro-giro { animation: respiro-gira 60s linear infinite; }
+}
+.respiro-anel.parado .respiro-giro { animation-play-state: paused; }
+.respiro-anel.reais { opacity: 1; mask-image: none; }
+.respiro-anel.reais img { border-radius: 4px; }
+@keyframes respiro-gira { to { transform: rotateX(-8deg) rotateY(-360deg); } }
+.respiro-fonte { position: absolute; z-index: 1; right: 1.5rem; bottom: 1.2rem; display: flex; align-items: center; gap: 1rem; margin: 0; font-size: .8rem; color: var(--sub); }
+.respiro-fonte[hidden] { display: none; }
+.respiro-fonte img { width: 80px; height: auto; }
 
 /* Números (1.22): três medidas reais em colunas com fios, como os pilares da privacidade. */
 /* V2.0: os números numa faixa chapada (campo cobre), como os modos; os valores no destaque do campo. */

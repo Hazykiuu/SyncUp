@@ -104,7 +104,7 @@ O SyncUp se lê como o encarte de um álbum ouvido de fone, à noite, com os ami
 
 O clima é noturno, caloroso e brincalhão. O exagero é bem-vindo, mas na dose certa: um momento grande por tela (o número gigante, a agulha do afinador, o pódio), com o resto calmo em volta. Tudo é escuro por padrão (`color-scheme: dark`), e a luz vem das capas e das cores de pessoa.
 
-Anti-referências confirmadas: a interface do Spotify (player falso, navegação dele, verde como marca) e a "cara de IA" (degradê roxo genérico, grade de cartões iguais, vidro em tudo, emoji como ícone).
+Anti-referências confirmadas: a interface do Spotify (player falso, navegação dele, fundo ou brilho verde) e a "cara de IA" (degradê roxo genérico, grade de cartões iguais, vidro em tudo, emoji como ícone).
 
 **Key Characteristics:**
 - Capas nítidas como herói; o fundo do story herda a cor média da capa.
@@ -118,7 +118,7 @@ Anti-referências confirmadas: a interface do Spotify (player falso, navegação
 Noite quase preta, com três cores de pessoa que carregam significado e nunca são decoração.
 
 ### Primary
-- **Verde Pessoa A** (`person-a-green`): a primeira pessoa de uma comparação, o botão principal, o foco do teclado e o selecionado. Não é a cor da marca. Ao passar o mouse, o botão clareia para `person-a-green-hover`.
+- **Verde Pessoa A** (`person-a-green`): a primeira pessoa de uma comparação, o botão principal, o foco do teclado e o selecionado. É o "você" (Verde É Você Rule), nunca um fundo. Ao passar o mouse, o botão clareia para `person-a-green-hover`.
 
 ### Secondary
 - **Lilás Pessoa B** (`person-b-lilac`): a segunda pessoa, sempre em par com o verde. Também fecha o degradê da logo.
@@ -138,6 +138,8 @@ Noite quase preta, com três cores de pessoa que carregam significado e nunca s�
 **The Cor de Pessoa Rule.** No app, verde é a pessoa A, lilás é a B e rosa é "juntos", em todos os modos, stories e pôsteres. Uma cor de pessoa nunca é usada só para enfeitar. Na landing, as cores da logo seguem a Logo Rule.
 
 **The Logo Rule.** O degradê verde → violeta nasce nas 4 barras da logo (`--logo-1..4`, feitas com `color-mix`) e quer dizer "você → a outra pessoa". Na landing, desde a 1.22, as 4 cores da logo dão cor aos modos, ao painel atrás do mock, ao respiro em degradê e aos números e passos. No app, degradê só com sentido: a cor da capa no fundo do story e a capa de playlist.
+
+**The Verde É Você Rule.** O verde é o aceno ao Spotify e quer dizer "você": o começo da logo, a pessoa A, o botão principal e a palavra da frase que fala com quem lê ("Quanto **você** e seus amigos combinam?"). Fica em traço, texto e botão sobre o preto; nunca vira fundo, campo de cor ou brilho (decisão de 09/12/2026).
 
 **The Tinta Rule.** Cada modo tinge a interface pela variável `--tinta` (um trio RGB): verde na Dupla e no Wrapped, laranja na Batalha, rosa no Match.
 
@@ -233,7 +235,7 @@ Pílula flutuante de vidro, centrada sobre a barra de modos, com a capa da músi
 ### Don't:
 - **Don't** pôr blur, texto ou véu sobre capas do Spotify.
 - **Don't** usar `backdrop-filter` em cartões ou em qualquer coisa que não flutue.
-- **Don't** imitar o Spotify: nada de player falso, de "Início/Buscar/Biblioteca" ou de verde como cor da marca.
+- **Don't** imitar o Spotify: nada de player falso, de "Início/Buscar/Biblioteca" ou de fundo, campo ou brilho verde.
 - **Don't** usar degradê roxo ou índigo genérico, grade de cartões iguais ou emoji como ícone.
 - **Don't** usar o cinza `#71717A`.
 - **Don't** fazer quicar nada além da agulha do afinador.

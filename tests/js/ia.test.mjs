@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { cacheMemoria } from '../../site/app/js/capas.js';
-import { chaveArtista, criarIA } from '../../site/app/js/ia.js';
+import { chaveArtista, criarIA, validarFrase } from '../../site/app/js/ia.js';
 
 const ENDERECO = 'https://syncup-ia.exemplo.workers.dev';
 const esperar = async () => {};
@@ -86,4 +86,31 @@ test('quem o modelo pulou não vai para o cache; Desconhecido em qualquer caixa 
   assert.equal(g.get('B'), null);
   assert.equal((await cache.ler(chaveArtista('A'))).valor, null);
   assert.equal(await cache.ler(chaveArtista('B')), undefined);
+});
+
+test('frase: troca P1/P2 pelos nomes e só aceita números que estão nos fatos', async () => {
+  const fatos = { pct: 42, comuns: ['21 Savage'] };
+  const nomes = ['Ana', 'Bia'];
+  assert.equal(validarFrase(' P1 e P2:  42% de 21 Savage. ', fatos, nomes), 'Ana e Bia: 42% de 21 Savage.');
+  assert.equal(validarFrase('P1 e P2 com 99% de sintonia.', fatos, nomes), null); // número inventado
+  assert.equal(validarFrase('P1, P2 e P3 no mesmo trap.', fatos, nomes), null);
+  assert.equal(validarFrase('Que dupla 🔥', fatos, nomes), null);
+  assert.equal(validarFrase('x'.repeat(141), fatos, nomes), null);
+  assert.equal(validarFrase(null, fatos, nomes), null);
+  const outros = { sintonia_pct: 24.6, minutos_ouvindo_juntos: 1234 };
+  assert.equal(validarFrase('P1 e P2: 24,6% e 1.234 min.', outros, nomes), 'Ana e Bia: 24,6% e 1.234 min.');
+  assert.equal(validarFrase('P1 e P2 em 23 faixas.', outros, nomes), null); // pedaço de 1234 não conta
+  assert.equal(validarFrase('p1 e P2 juntos.', outros, nomes), null);
+});
+
+test('frase: um pedido, guarda no cache a versão anônima e cai no plano B quando a frase não passa', async () => {
+  const p = proxy([resposta(200, { frase: 'P1 e P2 no mesmo trap.' }), resposta(200, { frase: 'P1 e P2: 100%.' })]);
+  const cache = cacheMemoria();
+  const a = ia(p, { cache });
+  assert.equal(await a.frase({ pct: 42 }, ['Ana', 'Bia']), 'Ana e Bia no mesmo trap.');
+  assert.equal(await a.frase({ pct: 42 }, ['Carla', 'Duda']), 'Carla e Duda no mesmo trap.'); // do cache
+  assert.equal(p.pedidos.length, 1);
+  assert.deepEqual(p.pedidos[0].corpo, { fatos: { pct: 42 } });
+  assert.equal(await a.frase({ pct: 7 }, ['Ana', 'Bia']), null); // "100" não está nos fatos
+  assert.equal(await ia(proxy([resposta(429, {})])).frase({ pct: 1 }, ['A', 'B']), null);
 });

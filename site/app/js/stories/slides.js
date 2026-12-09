@@ -11,6 +11,14 @@ import {
 export const CapasCtx = createContext(null);
 // Gêneros dos artistas pela IA (Map nome → gênero | null), ou null enquanto não chegam ou com a IA desligada.
 export const GenerosCtx = createContext(null);
+// Frase da IA para o fim da Dupla e do Match (texto já com os nomes), ou null: fica só a frase fixa.
+export const FraseCtx = createContext(null);
+// Valor que chega depois (da IA) sem trocar o story que está na tela: só atualiza quando ele não está ativo.
+export function useFixo(valor, ativo) {
+  const foto = useRef(valor);
+  if (!ativo) foto.current = valor;
+  return foto.current;
+}
 export const chaveCapa = (item, tipo) => (tipo === 'faixa' ? item?.uri && `t:${item.uri}` : item?.nome && `a:${item.nome}`);
 // Capas de teste locais (?capas=teste), para treinar o layout sem rede.
 const CAPAS_TESTE = new URLSearchParams(location.search).get('capas') === 'teste';
@@ -450,10 +458,8 @@ export function Arquetipo({ d, ativo, i }) {
 const FAIXA_VEREDITO = { fiel: 'baixa', mudou: 'alta', camaleao: 'alta' };
 const periodo = (e) => (e.de === e.ate ? String(e.de) : `${e.de}–${String(e.ate).slice(2)}`);
 export function Eras({ d, ativo, i }) {
-  const vivo = useContext(GenerosCtx);
-  const foto = useRef(vivo);
-  if (!ativo) foto.current = vivo;
-  const { lista, veredito } = eras(d.anos, foto.current || undefined);
+  const generos = useFixo(useContext(GenerosCtx), ativo);
+  const { lista, veredito } = eras(d.anos, generos || undefined);
   const v = VEREDITO_ERAS[veredito], bloco = useRef(null);
   useCaberCaixa(bloco, [d, lista.length]);
   return html`<${Revelacao} tipo="eras" classe="mn-eras-slide" faixa=${FAIXA_VEREDITO[veredito]} i=${i} ativo=${ativo}

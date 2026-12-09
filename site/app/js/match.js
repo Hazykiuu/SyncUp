@@ -240,6 +240,15 @@ export function duetos(r) {
 
 // O par formado de maior nota (em trio, o melhor dos três pares): o "dueto mais afinado" do pôster.
 // Empate: o que vem primeiro na lista de pares.
+// Fatos já calculados para a frase da IA no fim do Match (melhor par como P1 e P2).
+export function fatosMatch(r) {
+  const l = linhaDoPar(r, ...melhorPar(r));
+  const fatos = { nivel: l.nivel, sintonia_pct: l.pontuacao, total_artistas_em_comum: l.refrao.length };
+  const comuns = l.refrao.map((a) => String(a).trim().slice(0, 100)).filter(Boolean).slice(0, 3);
+  if (comuns.length) fatos.artistas_em_comum = comuns;
+  return fatos;
+}
+
 export function melhorPar(r) {
   let melhor = null;
   for (const g of r.pares) for (let a = 0; a < g.length; a++) for (let b = a + 1; b < g.length; b++) {

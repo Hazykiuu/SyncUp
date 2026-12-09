@@ -39,6 +39,57 @@ const ESQUEMA_GENEROS = {
   },
 };
 
+// Frase do fim da Dupla e do Match. As pessoas vêm como P1 e P2 (o site troca pelos nomes); os números saem dos fatos.
+const SISTEMA_FRASE = `Você escreve a frase final dos stories do SyncUp, um app que compara o histórico do Spotify de duas pessoas (P1 e P2).
+Escreva UMA frase em português do Brasil, com até 110 caracteres: direta, divertida, carinhosa, sem emoji, sem hashtag e sem aspas.
+Use só os fatos recebidos. Não invente artista, número, gênero ou fato. Se usar um número, copie-o exatamente dos fatos.
+Chame as pessoas só de P1 e P2, ou não as cite.`;
+const ESQUEMA_FRASE = { type: 'OBJECT', properties: { frase: { type: 'STRING' } }, required: ['frase'] };
+
+// Fatos: só as chaves que o site manda, cada uma com tipo e faixa (a rota não serve de Gemini livre).
+const texto = (v) => typeof v === 'string' && v.trim() !== '' && v.length <= MAX_NOME;
+const inteiro = (v) => Number.isInteger(v) && v >= 0 && v <= 1_000_000;
+const CHAVES_FATOS = {
+  nivel: (v) => texto(v) && v.length <= 40,
+  sintonia_pct: (v) => Number.isFinite(v) && v >= 0 && v <= 100,
+  total_artistas_em_comum: inteiro,
+  minutos_ouvindo_juntos: inteiro,
+  artistas_em_comum: (v) => Array.isArray(v) && v.length >= 1 && v.length <= 3 && v.every(texto),
+};
+const OBRIGATORIAS = ['nivel', 'sintonia_pct', 'total_artistas_em_comum'];
+function fatosValidos(dados) {
+  const fatos = dados?.fatos;
+  if (!fatos || typeof fatos !== 'object' || Array.isArray(fatos)) return null;
+  const pares = Object.entries(fatos);
+  if (!OBRIGATORIAS.every((k) => Object.hasOwn(fatos, k))) return null;
+  return pares.every(([k, v]) => Object.hasOwn(CHAVES_FATOS, k) && CHAVES_FATOS[k](v)) ? fatos : null;
+}
+
+async function perguntar(sistema, entrada, esquema, chave, buscar) {
+  const corpo = {
+    systemInstruction: { parts: [{ text: sistema }] },
+    contents: [{ parts: [{ text: entrada }] }],
+    generationConfig: { responseMimeType: 'application/json', responseSchema: esquema, thinkingConfig: { thinkingLevel: 'minimal' } },
+  };
+  const resp = await buscar(URL_GEMINI, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
+    body: JSON.stringify(corpo),
+    signal: AbortSignal.timeout(TEMPO_LIMITE_MS),
+  });
+  if (!resp.ok) return { status: resp.status === 429 || resp.status === 503 ? resp.status : 502 };
+  const dados = await resp.json().catch(() => null);
+  try { return { status: 200, valor: JSON.parse(dados?.candidates?.[0]?.content?.parts?.find((p) => !p.thought)?.text ?? '') }; }
+  catch { return { status: 502 }; }
+}
+
+async function perguntarFrase(fatos, chave, buscar) {
+  const r = await perguntar(SISTEMA_FRASE, `Fatos: ${JSON.stringify(fatos)}`, ESQUEMA_FRASE, chave, buscar);
+  if (r.status !== 200) return r;
+  const frase = typeof r.valor?.frase === 'string' ? r.valor.frase.replace(/\s+/g, ' ').trim() : '';
+  return frase && frase.length <= 160 ? { status: 200, corpo: { frase } } : { status: 502 };
+}
+
 function cabecalhos(origem) {
   return {
     'Access-Control-Allow-Origin': origem,
@@ -68,21 +119,9 @@ function artistasValidos(dados) {
 }
 
 async function perguntarGeneros(artistas, chave, buscar) {
-  const corpo = {
-    systemInstruction: { parts: [{ text: SISTEMA_GENEROS }] },
-    contents: [{ parts: [{ text: `Artistas: ${JSON.stringify(artistas)}` }] }],
-    generationConfig: { responseMimeType: 'application/json', responseSchema: ESQUEMA_GENEROS, thinkingConfig: { thinkingLevel: 'minimal' } },
-  };
-  const resp = await buscar(URL_GEMINI, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
-    body: JSON.stringify(corpo),
-    signal: AbortSignal.timeout(TEMPO_LIMITE_MS),
-  });
-  if (!resp.ok) return { status: resp.status === 429 || resp.status === 503 ? resp.status : 502 };
-  const dados = await resp.json().catch(() => null);
-  let lista;
-  try { lista = JSON.parse(dados?.candidates?.[0]?.content?.parts?.find((p) => !p.thought)?.text ?? ''); } catch { return { status: 502 }; }
+  const r = await perguntar(SISTEMA_GENEROS, `Artistas: ${JSON.stringify(artistas)}`, ESQUEMA_GENEROS, chave, buscar);
+  if (r.status !== 200) return r;
+  const lista = r.valor;
   if (!Array.isArray(lista)) return { status: 502 };
   // Só volta o que foi perguntado: o modelo não acrescenta artista nem muda o nome.
   const pedidos = new Set(artistas);
@@ -90,7 +129,7 @@ async function perguntarGeneros(artistas, chave, buscar) {
   const generos = lista
     .filter((x) => pedidos.has(x?.artista) && !vistos.has(x.artista) && vistos.add(x.artista) && typeof x.genero === 'string' && typeof x.confianca === 'string')
     .map((x) => ({ artista: x.artista, genero: x.genero.trim().toLowerCase().slice(0, 40), confianca: x.confianca }));
-  return { status: 200, generos };
+  return { status: 200, corpo: { generos } };
 }
 
 export async function atender(req, env, buscar = fetch) {
@@ -99,19 +138,21 @@ export async function atender(req, env, buscar = fetch) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cabecalhos(origem) });
   if (req.method !== 'POST') return json({ erro: 'método' }, 405, origem);
   const rota = new URL(req.url).pathname;
-  if (rota !== '/generos') return json({ erro: 'rota' }, 404, origem);
+  const ROTAS = { '/generos': [artistasValidos, perguntarGeneros], '/frase': [fatosValidos, perguntarFrase] };
+  if (!Object.hasOwn(ROTAS, rota)) return json({ erro: 'rota' }, 404, origem);
+  const [validar, perguntarRota] = ROTAS[rota];
   if (env.LIMITE) {
     const { success } = await env.LIMITE.limit({ key: req.headers.get('CF-Connecting-IP') ?? 'sem-ip' });
     if (!success) return json({ erro: 'limite' }, 429, origem);
   }
   const { grande, dados } = await lerCorpo(req);
   if (grande) return json({ erro: 'grande' }, 413, origem);
-  const artistas = artistasValidos(dados);
-  if (!artistas) return json({ erro: 'dados' }, 400, origem);
+  const entrada = validar(dados);
+  if (!entrada) return json({ erro: 'dados' }, 400, origem);
   if (!env.GEMINI_CHAVE) return json({ erro: 'sem chave' }, 503, origem);
   try {
-    const r = await perguntarGeneros(artistas, env.GEMINI_CHAVE, buscar);
-    return r.status === 200 ? json({ generos: r.generos }, 200, origem) : json({ erro: 'gemini' }, r.status, origem);
+    const r = await perguntarRota(entrada, env.GEMINI_CHAVE, buscar);
+    return r.status === 200 ? json(r.corpo, 200, origem) : json({ erro: 'gemini' }, r.status, origem);
   } catch (e) {
     return json({ erro: 'gemini' }, e?.name === 'TimeoutError' ? 504 : 502, origem);
   }

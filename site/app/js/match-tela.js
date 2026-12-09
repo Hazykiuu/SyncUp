@@ -4,9 +4,11 @@ import { CORES } from './batalha.js';
 import { chegarPouco, mostrarResultado } from './chegada.js';
 import { Pessoa, Processando } from './envio.js';
 import { Opcoes, PADRAO } from './opcoes.js';
-import { duetos, MAXIMO_PESSOAS, melhorPar, TOPO_DA_ESCALA, trilhaMatch } from './match.js';
+import { duetos, fatosMatch, MAXIMO_PESSOAS, melhorPar, TOPO_DA_ESCALA, trilhaMatch } from './match.js';
+import { iaDoApp } from './ia.js';
+import { FraseCtx } from './stories/slides.js';
 import { avisoPoster, compartilhar, desenharPosterMatch } from './poster.js';
-import { destravarSom, ICONE, SomStories, TRILHA_EXEMPLO } from './som.js';
+import { capasESom, destravarSom, ICONE, SomStories, TRILHA_EXEMPLO } from './som.js';
 import { Dock } from './stories/dock.js';
 import { Palco } from './stories/palco.js';
 import { Faixas, Nomes, slidesDoMatch } from './stories/match.js';
@@ -16,7 +18,7 @@ import { abrirWorker } from './worker.js';
 
 const SEM_RESPOSTA = 'o SyncUp parou de responder, provavelmente por falta de memória. Recarregue a página e tente com menos pessoas.';
 const DEMO = [['demo-wrapped.zip', 'Rafa'], ['demo-bruno.zip', 'Lu'], ['demo-carla.zip', 'Teo'], ['demo-davi.zip', 'Nina']];
-const NOTA_SOM = 'Para o som, o SyncUp envia à Apple (iTunes) os nomes dos artistas em comum de cada par, além do seu endereço IP. Os históricos e os nomes de vocês não saem do aparelho. Trechos: iTunes.';
+const NOTA_SOM = 'Para o som, o SyncUp envia à Apple (iTunes) os nomes dos artistas em comum de cada par, além do seu endereço IP. Para a frase final, o nível, a %, quantos artistas em comum (até 3 nomes) vão para a IA do Google (Gemini), por um servidor do SyncUp que não guarda nada, sem os nomes de vocês. Os históricos e os nomes de vocês não saem do aparelho. Trechos: iTunes.';
 const AVISO = 'O Match compara só os rankings de artistas e músicas. As faixas são provisórias.';
 const EXEMPLOS = ['Mari', 'Juca', 'Bel', 'Zé', 'Pri', 'Dani'];
 const cor = (i) => CORES[i % CORES.length];
@@ -53,6 +55,16 @@ function ResultadoMatch({ dados: { r, fontes, fora, exemplo } }) {
   const [aviso, setAviso] = useState('');
   const slides = useMemo(() => slidesDoMatch(r), [r]);
   const trilha = useMemo(() => (exemplo ? TRILHA_EXEMPLO : trilhaMatch(r)), [r, exemplo]);
+  // Frase da IA: só fora do exemplo e com o aviso de privacidade na tela (ele mora no SomStories, que só monta com trilha).
+  const [frase, setFrase] = useState(null);
+  const pedida = useRef(null), atual = useRef(r);
+  atual.current = r;
+  const pedirFrase = () => {
+    if (exemplo || !trilha.fila.length || pedida.current === r) return;
+    const meu = (pedida.current = r);
+    iaDoApp().frase(fatosMatch(r), melhorPar(r)).then((f) => { if (meu === atual.current) setFrase(f); });
+  };
+  useEffect(() => { setFrase(null); if (capasESom()) pedirFrase(); }, [r, exemplo]);
   const poster = async () => {
     setOcupado(true); setAviso('');
     try {
@@ -71,8 +83,8 @@ function ResultadoMatch({ dados: { r, fontes, fora, exemplo } }) {
       <button type="button" class="btn btn-borda superficie" onClick=${() => stories.current?.querySelector('.st-player')?.dispatchEvent(new Event('st-replay'))}>${ICONE.repetir}Ver de novo</button>
     </div>${aviso && html`<p ref=${chegarPouco} class="nota" role="status">${aviso}</p>`}
     <${Dock} alvo=${stories} aoPoster=${poster} ocupado=${ocupado} comSom=${!!trilha.fila.length} /></div>
-    ${trilha.fila.length > 0 && html`<${SomStories} key=${r} trilha=${trilha} alvo=${stories} nota=${NOTA_SOM} />`}`}>
-      <${Player} key=${r} slides=${slides} rotulo=${`Match de ${r.nomes.join(', ')}`} />
+    ${trilha.fila.length > 0 && html`<${SomStories} key=${r} trilha=${trilha} alvo=${stories} aoLigar=${pedirFrase} nota=${NOTA_SOM} />`}`}>
+      <${FraseCtx.Provider} value=${frase}><${Player} key=${r} slides=${slides} rotulo=${`Match de ${r.nomes.join(', ')}`} /><//>
     <//>
     <p class="batalha-resumo">Média dos pares: <b>${pct(r.pontuacao_media_pares)}</b>. Os pares somam a maior compatibilidade possível do grupo${r.nomes.length % 2 ? '; com número ímpar, uma pessoa entra no par onde mais combina e vira trio' : ''}.</p>
     <ul class="duetos">${duetos(r).map((d) => html`<${Dueto} d=${d} cor=${(n) => cores[n]} />`)}</ul>

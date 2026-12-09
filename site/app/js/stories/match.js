@@ -1,10 +1,10 @@
 // Stories do Match como duetos, desenhados a partir de duetos() (match.js), na moldura dos stories.
 // Ordem: abertura, um story por dupla (ou trio) formada e o dueto mais afinado por último (pôster).
-import { html, useRef } from 'preact-htm';
+import { html, useContext, useRef } from 'preact-htm';
 import { CORES } from '../batalha.js';
 import { duetos, faixaDoNivel, linhaDoPar, melhorPar } from '../match.js';
 import { fmtNum } from './logica.js';
-import { Barras3D, Contador, LOGO, Revelacao, Slide, useCaberCaixa } from './slides.js';
+import { Barras3D, Contador, FraseCtx, LOGO, Revelacao, Slide, useCaberCaixa, useFixo } from './slides.js';
 
 const ROSA = [245, 115, 160];
 export const LIMITE_STORY = 3; // refrão e Lado B nos stories e no pôster
@@ -67,8 +67,8 @@ function Grupo({ d, n, cor, ativo, i }) {
 // com o %, os nomes, o nível e o refrão em comum. As barras da revelação fazem o papel das barras do pôster.
 function Poster({ r, cor, ativo, i }) {
   const [x, y] = melhorPar(r);
-  const l = linhaDoPar(r, x, y), bloco = useRef(null);
-  useCaberCaixa(bloco, [r]);
+  const l = linhaDoPar(r, x, y), bloco = useRef(null), frase = useFixo(useContext(FraseCtx), ativo);
+  useCaberCaixa(bloco, [r, frase]);
   const refrao = l.refrao.slice(0, LIMITE_STORY);
   return html`<${Revelacao} tipo="dueto" classe="sm mn-match-poster" faixa=${faixaDoNivel(l.nivel)} i=${i} ativo=${ativo}
     deps=${[]} pergunta="Qual é o dueto mais afinado?"
@@ -78,6 +78,7 @@ function Poster({ r, cor, ativo, i }) {
         <p class="mn-poster-pct"><${Contador} valor=${l.pontuacao} casas=${1} ativo=${ativo && revelado} /><small>%</small></p>
         <${Nomes} nomes=${[x, y]} cor=${cor} tag="h3" classe="mn-poster-nomes" />
         <p class="mn-poster-frase"><mark>${l.nivel}</mark> <span>${l.refrao.length} ${l.refrao.length === 1 ? 'artista' : 'artistas'} em comum</span></p>
+        ${frase && html`<p class="mn-poster-ia">${frase}</p>`}
       </div>
       <div class="mn-poster-encarte">
         <span class="mn-poster-kicker">Refrão em comum</span>

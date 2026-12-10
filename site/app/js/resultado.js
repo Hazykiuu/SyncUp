@@ -76,7 +76,7 @@ function Medidas({ metricas }) {
 }
 
 // Ações embaixo dos stories: pôster em PNG (Canvas, no aparelho), playlist em CSV e "ver de novo".
-function Acoes({ d, csv, aoRepetir, alvo }) {
+function Acoes({ d, csv, lista, aoRepetir, alvo }) {
   const [ocupado, setOcupado] = useState('');
   const [aviso, setAviso] = useState('');
   const [erro, setErro] = useState('');
@@ -97,10 +97,15 @@ function Acoes({ d, csv, aoRepetir, alvo }) {
     Object.assign(document.createElement('a'), { href: url, download: 'SyncUp_playlist.csv' }).click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
+  const copiar = () => fazer('copiar', async () => {
+    try { await navigator.clipboard.writeText(lista); setAviso('Playlist copiada. É só colar na conversa.'); }
+    catch { setErro('o navegador não deixou copiar. Use a playlist em CSV.'); }
+  });
   return html`
     <div class="compartilhar"><div class="acoes">
       <button type="button" class="btn btn-verde" onClick=${poster} disabled=${!!ocupado}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" /></svg>${ocupado === 'poster' ? 'Gerando…' : 'Baixar pôster'}</button>
       <button type="button" class="btn btn-borda superficie" onClick=${playlist} disabled=${!!ocupado}>${ocupado === 'playlist' ? 'Gerando…' : 'Playlist comum · CSV'}</button>
+      ${lista && html`<button type="button" class="btn btn-borda superficie" onClick=${copiar} disabled=${!!ocupado}>Copiar playlist</button>`}
       <button type="button" class="btn btn-borda superficie" onClick=${aoRepetir}>${ICONE.repetir}Ver de novo</button><${SalvarStory} alvo=${alvo} />
     </div>
     ${aviso && html`<p ref=${chegarPouco} class="nota" role="status">${aviso}</p>`}
@@ -193,7 +198,7 @@ export function Resultado({ r, exemplo = false }) {
       <p class="periodo">${r.periodo}</p>
       <${Palco} alvo=${stories} slides=${slides} comSom=${!!r.dupla.trilha} lado=${html`
         ${r.dupla.trilha && html`<${SomStories} key=${r} trilha=${r.dupla.trilha} alvo=${stories} aoLigar=${() => ligarCapas(r.dupla, exemplo)} nota=${NOTA_DUPLA} />`}
-        <${Acoes} d=${r.dupla} csv=${r.csv} alvo=${stories} aoRepetir=${() => stories.current?.querySelector('.st-player')?.dispatchEvent(new Event('st-replay'))} />`}>
+        <${Acoes} d=${r.dupla} csv=${r.csv} lista=${r.lista} alvo=${stories} aoRepetir=${() => stories.current?.querySelector('.st-player')?.dispatchEvent(new Event('st-replay'))} />`}>
         <${CapasCtx.Provider} value=${capas}><${FraseCtx.Provider} value=${frase}>
           <${Player} key=${r} slides=${slides} rotulo=${`Dupla de ${a} e ${b}`} />
         <//><//>

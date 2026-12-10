@@ -301,3 +301,13 @@ test('duelo: só anos completos, rodadas e placar', async () => {
   const tipos = tiposDoWrapped(base);
   assert.equal(tipos[tipos.indexOf('eras') + 1], 'duelo');
 });
+
+test('playlist da dupla em texto: até 30 músicas, uma por linha', async () => {
+  const { textoPlaylist } = await import('../../site/app/js/dupla.js');
+  const playlist = Array.from({ length: 40 }, (_, k) => [`Artista ${k}`, `Música ${k}`, 1, 1, '']);
+  const linhas = textoPlaylist({ playlist }, ['Ana', 'Bia']).split('\n');
+  assert.equal(linhas[0], 'Nossa playlist em comum (Ana e Bia), pelo SyncUp:');
+  assert.equal(linhas[1], '1. Música 0 — Artista 0');
+  assert.equal(linhas.length, 31);
+  assert.equal(textoPlaylist({ playlist: [] }, ['Ana', 'Bia']), '');
+});

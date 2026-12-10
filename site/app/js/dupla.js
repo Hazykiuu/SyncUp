@@ -686,3 +686,8 @@ export function csvPlaylist(r) {
   const linhas = [['Artista', 'Música', 'Reproduções A', 'Reproduções B', 'Spotify'], ...r.playlist.map((l) => l.map(seguro))];
   return `﻿${linhas.map((l) => l.map(campo).join(';')).join('\r\n')}\r\n`;
 }
+
+// Playlist comum para colar numa conversa: "Música — Artista", uma por linha, as 30 que os dois mais ouviram.
+export const textoPlaylist = (r, nomes) => (r.playlist.length
+  ? [`Nossa playlist em comum (${nomes.join(' e ')}), pelo SyncUp:`, ...r.playlist.slice(0, 30).map(([artista, musica], k) => `${k + 1}. ${musica} — ${artista}`)].join('\n')
+  : '');

@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Adicionado
+
+- "Salvar este story": qualquer story vira uma imagem 1080×1920 (já revelado, com os números finais), para compartilhar ou baixar. Fica ao lado de "Baixar pôster" e no Dock, nos 4 modos. Nada sai do aparelho.
+
 ## [2.3.0] — 2026-12-10
 
 A IA chega à Batalha e ao arquétipo do Wrapped, sempre em uma linha curta de texto.

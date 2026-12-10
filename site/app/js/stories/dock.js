@@ -4,6 +4,7 @@
 import { html, useContext, useEffect, useState } from 'preact-htm';
 import { definirMudo, ICONE, useSom } from '../som.js';
 import { luzAmbiente } from './slides.js';
+import { SalvarStory } from './foto.js';
 import { TelaAtiva } from './player.js';
 
 // O player está pelo menos 30% visível? Fora disso o dock some (não cobre o resto da página).
@@ -50,6 +51,7 @@ export function Dock({ alvo, aoPoster, ocupado = false, comSom = false }) {
       ${comSom && html`
         <button type="button" class="dock-mudo" aria-pressed=${mudo} aria-label=${mudo ? 'Ligar o som' : 'Silenciar'}
           onClick=${() => definirMudo(!mudo)}>${mudo ? ICONE.mudo : ICONE.som}</button>`}
+      <${SalvarStory} alvo=${alvo} compacto />
       <button type="button" class="btn btn-verde dock-poster" onClick=${aoPoster} disabled=${ocupado}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" /></svg>
         ${ocupado ? 'Gerando…' : 'Baixar pôster'}</button>

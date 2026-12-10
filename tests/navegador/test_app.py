@@ -432,3 +432,18 @@ def test_painel_do_som_de_um_modo_nao_muda_o_de_outro(nova_pagina, site_url):
     pagina.wait_for_timeout(1_000)
     pagina.locator('.nav-item[href="#wrapped"]').click()
     expect(painel).to_have_text('Stories sem som')
+
+
+@pytest.mark.parametrize('modo', ['wrapped', 'dupla', 'batalha', 'match'])
+def test_salvar_este_story_baixa_png_1080x1920(page, site_url, modo):
+    player = _abrir_exemplo(page, site_url, modo)
+    player.focus()
+    player.press(' ')  # pausado no 1º story: as animações paradas no começo precisam ser terminadas
+    botao = page.get_by_role('button', name='Salvar este story').locator('visible=true').first
+    with page.expect_download(timeout=TEMPO) as baixou:
+        botao.click()
+    png = Path(baixou.value.path()).read_bytes()
+    assert png[:8] == b'\x89PNG\r\n\x1a\n'
+    largura, altura = int.from_bytes(png[16:20], 'big'), int.from_bytes(png[20:24], 'big')
+    assert largura == 1080 and abs(altura - 1920) <= 2, (largura, altura)
+    assert re.fullmatch(r'syncup-story-[\w-]+\.png', baixou.value.suggested_filename)

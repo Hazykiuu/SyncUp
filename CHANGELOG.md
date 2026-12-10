@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+## [2.3.0] — 2026-12-10
+
+A IA chega à Batalha e ao arquétipo do Wrapped, sempre em uma linha curta de texto.
+
 ### Adicionado
 
 - Batalha: uma frase curta da IA no pódio, que exalta o campeão e provoca de leve o último lugar. Só em texto e só com "Capas e som" ligado; sem a IA, o pódio fica como antes.

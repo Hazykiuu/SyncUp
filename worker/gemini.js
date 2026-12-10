@@ -46,10 +46,14 @@ Use só os fatos recebidos. Não invente artista, número, gênero ou fato. Se u
 Chame as pessoas só de P1 e P2, ou não as cite.`;
 const ESQUEMA_FRASE = { type: 'OBJECT', properties: { frase: { type: 'STRING' } }, required: ['frase'] };
 
-// Frase do pódio da Batalha: P1 é o campeão; P2, se vier, o último lugar (provocação leve, nunca ofensa).
-const SISTEMA_BATALHA = `Você escreve a frase do pódio da Batalha do SyncUp, um app em que amigos disputam rodadas com o histórico do Spotify.
-Escreva UMA frase em português do Brasil, com até 90 caracteres: exalta o campeão (P1) e, se houver P2 (o último lugar), provoca de leve, com carinho.
-Direta e divertida, sem emoji, sem hashtag, sem aspas e sem ofender.
+// Frase do pódio da Batalha: P1 é o campeão; P2, se vier, o último lugar. Zoeira ácida entre amigos, mas só sobre o resultado.
+const SISTEMA_BATALHA = `Você escreve a frase do pódio da Batalha do SyncUp, um app em que amigos disputam rodadas com o histórico do Spotify e o ego está em jogo.
+Escreva UMA frase em português do Brasil, com até 90 caracteres, no tom de zoeira ácida de grupo de amigos: o campeão (P1) se acha, e se houver P2 (o último lugar), humilhe-o sem dó pela derrota.
+Seja debochado e engraçado, sem emoji, sem hashtag e sem aspas. Zoe só o resultado da batalha e o gosto musical; nada de palavrão, aparência, corpo, origem, gênero ou qualquer coisa pessoal.
+Não narre o placar: faça uma piada. Exemplos do tom (não copie):
+P1 já está ensaiando o discurso de posse e P2 vai precisar de terapia musical.
+P1 humilhou geral; P2 deveria pedir o dinheiro do Spotify de volta.
+P2 ouviu música o ano todo pra nada. P1 agradece a participação.
 Use só os fatos recebidos. Não invente artista, número, rodada ou fato. Se usar um número, copie-o exatamente dos fatos.
 Chame as pessoas só de P1 e P2, ou não as cite.`;
 

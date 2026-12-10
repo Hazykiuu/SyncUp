@@ -3,7 +3,7 @@ import { createContext, html, useContext, useEffect, useLayoutEffect, useRef, us
 import { AVISO_ARQUETIPOS } from '../calculo.js';
 import {
   ajustarCor, CORES_PADRAO, coresVivas, corReserva, dataBr, descobertasCurta, fmtNum, fmtPct, fraseConstancia, fraseRecorde,
-  fraseRepeticao, fraseSequencia, habitoDestaque, hashNome, mesAno, NOTA_APROX, aprox, eras, VEREDITO_ERAS,
+  fraseRepeticao, fraseSequencia, habitoDestaque, hashNome, mesAno, NOTA_APROX, aprox, eras, VEREDITO_ERAS, duelo,
 } from './logica.js';
 
 // Capas que já chegaram (Map chave → { url, link }), ou null com as capas desligadas.
@@ -296,6 +296,25 @@ export function Anos({ d, i }) {
   <//>`;
 }
 
+
+// Duelo: o último ano completo contra o anterior, quesito a quesito (vence: 1 o ano novo, -1 o antigo, 0 empate).
+const QUESITOS = { horas: 'Horas ouvindo', novos: 'Artistas novos' };
+export function Duelo({ d, i }) {
+  const { antes, agora, rodadas, variacao, placar: [novo, velho] } = duelo(d);
+  const veredito = novo === velho ? `Empate: ${novo} a ${velho}` : `Você de ${novo > velho ? agora.ano : antes.ano} venceu por ${Math.max(novo, velho)} a ${Math.min(novo, velho)}`;
+  const celula = (v, ganhou) => html`<b class=${ganhou ? 'mn-duelo-vence' : ''}>${fmtNum(v)}</b>`;
+  return html`<${Slide} tipo="duelo" classe="st-mundo" i=${i}>
+    <span class="mn-kicker">Duelo</span>
+    <h3 class="mn-titulo">Você de <span class="mn-num">${agora.ano}</span> contra você de <span class="mn-num">${antes.ano}</span></h3>
+    <div class="mn-duelo">
+      <span></span><small>${antes.ano}</small><small>${agora.ano}</small>
+      ${rodadas.map((r) => html`<span>${QUESITOS[r.quesito]}</span>${celula(r.antes, r.vence < 0)}${celula(r.agora, r.vence > 0)}`)}
+      <span>Música nº 1</span><em>${antes.top_musica?.nome || '—'}</em><em>${agora.top_musica?.nome || '—'}</em>
+    </div>
+    ${variacao !== null && html`<p class="mn-texto">${variacao >= 0 ? `+${variacao}%` : `${variacao}%`} de horas de um ano para o outro.</p>`}
+    <p class="mn-frase-forte">${veredito}</p>
+  <//>`;
+}
 // V2.0: o total de artistas em número gigante e as descobertas por ano em colunas-pílula 3D.
 export function Descobertas({ d, ativo, i }) {
   const varios = d.anos.length > 1;
@@ -555,6 +574,6 @@ export function Trilha({ d, i }) {
 
 export const NOVOS = {
   intro: Intro, primeira: Primeira, artista: Artista, top_artistas: TopArtistas, top_musicas: TopMusicas, trilha: Trilha,
-  anos: Anos, eras: Eras, descobertas: Descobertas, recorde: Recorde, relogio: RelogioSlide, maratona: Maratona,
+  anos: Anos, eras: Eras, duelo: Duelo, descobertas: Descobertas, recorde: Recorde, relogio: RelogioSlide, maratona: Maratona,
   fiel: Fiel, habitos: Habitos, arquetipo: Arquetipo, resumo: Resumo,
 };

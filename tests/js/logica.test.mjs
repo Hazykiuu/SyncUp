@@ -285,3 +285,19 @@ test('eras do gosto: anos seguidos de mesmo gênero viram uma era, e o veredito 
 
   assert.deepEqual(artistasDasEras(anos), ['Matuê', 'Beach House', 'Veigh', 'Kayblack']);
 });
+
+test('duelo: só anos completos, rodadas e placar', async () => {
+  const { duelo, tiposDoWrapped } = await import('../../site/app/js/stories/logica.js');
+  const ano = (a, horas, novos) => ({ ano: a, horas, novos_artistas: novos, top_musica: { nome: `m${a}` } });
+  const d = { inicio: '2023-01-03T10:00:00', fim: '2026-03-01T00:00:00', anos: [ano(2023, 90, 50), ano(2024, 100.4, 80), ano(2025, 138, 80), ano(2026, 20, 5)] };
+  const r = duelo(d); // 2026 está incompleto: o duelo é 2025 contra 2024
+  assert.deepEqual([r.antes.ano, r.agora.ano], [2024, 2025]);
+  assert.deepEqual(r.rodadas.map((x) => x.vence), [1, 0]); // horas para 2025; artistas novos empatados
+  assert.equal(r.variacao, 38);
+  assert.deepEqual(r.placar, [1, 0]);
+  assert.equal(duelo({ ...d, inicio: '2025-02-01T00:00:00' }), null); // só 2025 completo
+  assert.equal(duelo({ anos: d.anos }), null); // sem datas, sem duelo
+  const base = { ...d, quantidade_artistas: 300, habitos: {} };
+  const tipos = tiposDoWrapped(base);
+  assert.equal(tipos[tipos.indexOf('eras') + 1], 'duelo');
+});

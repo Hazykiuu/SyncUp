@@ -942,6 +942,16 @@
 .mn-ano-num { font-size: 4.6cqw; font-weight: 900; font-variant-numeric: tabular-nums; color: #fff; }
 .mn-ano em { font-style: normal; font-size: 3.6cqw; font-weight: 900; font-variant-numeric: tabular-nums; color: #fff; }
 
+/* Duelo: três colunas (quesito, ano antigo, ano novo); o vencedor da rodada acende na cor de destaque. */
+.mn-duelo { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); column-gap: 3cqw; align-items: end;
+  border-top: 1px solid rgb(255 255 255 / .2); }
+.mn-duelo > * { padding: 3.6cqw 0; border-bottom: 1px solid rgb(255 255 255 / .14); min-width: 0; overflow-wrap: anywhere; }
+.mn-duelo small { font-size: 4.2cqw; font-weight: 900; font-variant-numeric: tabular-nums; color: #fff; }
+.mn-duelo span { font-size: 3.8cqw; color: rgb(255 255 255 / .74); }
+.mn-duelo b { font-size: 9cqw; font-weight: 900; font-variant-numeric: tabular-nums; color: rgb(255 255 255 / .6); }
+.mn-duelo b.mn-duelo-vence { color: var(--mn-destaque); }
+.mn-duelo em { font-style: normal; font-size: 4.2cqw; font-weight: 700; line-height: 1.15; color: #fff; }
+
 .mn-desc-colunas { display: flex; align-items: flex-end; gap: 2.4cqw; height: 46cqw; padding-top: 2cqw; border-bottom: 1px solid rgb(255 255 255 / .2); }
 .mn-desc-colunas > div { flex: 1; min-width: 0; height: 100%; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; gap: 1.2cqw; opacity: .62; }
 .mn-desc-colunas > div.mn-pico { opacity: 1; }

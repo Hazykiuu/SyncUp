@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Adicionado
+
+- Batalha: uma frase curta da IA no pódio, que exalta o campeão e provoca de leve o último lugar. Só em texto e só com "Capas e som" ligado; sem a IA, o pódio fica como antes.
+
 ## [2.2.0] — 2026-12-09
 
 O SyncUp ganha IA (eras do gosto e frase do pôster) e movimento nos stories e na página inicial.

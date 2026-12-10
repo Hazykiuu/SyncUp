@@ -1,11 +1,13 @@
 // Tela da Batalha: de 3 a 6 pessoas, o Worker em duas fases e o placar (os stories entram por cima dele).
 import { html, useEffect, useMemo, useRef, useState } from 'preact-htm';
-import { CORES, janelaComum, validarNomes } from './batalha.js';
+import { CORES, fatosBatalha, janelaComum, validarNomes } from './batalha.js';
+import { iaDoApp } from './ia.js';
 import { chegarPouco, mostrarResultado } from './chegada.js';
 import { Pessoa, Processando } from './envio.js';
 import { avisoPoster, compartilhar, desenharPosterBatalha } from './poster.js';
 import { Opcoes, PADRAO } from './opcoes.js';
-import { destravarSom, ICONE, SomStories, TRILHA_EXEMPLO } from './som.js';
+import { capasESom, destravarSom, ICONE, SomStories, TRILHA_EXEMPLO } from './som.js';
+import { FraseCtx } from './stories/slides.js';
 import { slidesDaBatalha } from './stories/batalha.js';
 import { fmtNum } from './stories/logica.js';
 import { Player } from './stories/player.js';
@@ -15,7 +17,7 @@ import { Palco } from './stories/palco.js';
 
 const SEM_RESPOSTA = 'o SyncUp parou de responder, provavelmente por falta de memória. Recarregue a página e tente com menos pessoas.';
 const DEMO = [['demo-wrapped.zip', 'Rafa'], ['demo-bruno.zip', 'Lu'], ['demo-carla.zip', 'Teo'], ['demo-davi.zip', 'Nina']];
-const NOTA_SOM = 'Para o som, o SyncUp envia à Apple (iTunes) o nome do artista favorito de cada pessoa da batalha, além do seu endereço IP. Os históricos e os nomes de vocês não saem do aparelho. Trechos: iTunes.';
+const NOTA_SOM = 'Para o som, o SyncUp envia à Apple (iTunes) o nome do artista favorito de cada pessoa da batalha, além do seu endereço IP. Para a frase do pódio, o título do campeão, as rodadas que ele venceu e as contagens de rodadas e ouros vão para a IA do Google (Gemini), por um servidor do SyncUp que não guarda nada, sem os nomes de vocês. Os históricos e os nomes de vocês não saem do aparelho. Trechos: iTunes.';
 const AVISO = 'Uma brincadeira com os números do período.';
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 const EXEMPLOS = ['Mari', 'Juca', 'Bel', 'Zé', 'Pri', 'Dani'];
@@ -122,6 +124,17 @@ function ResultadoBatalha({ b, nomes, comum }) {
     } catch (e) { setAviso(`Não deu certo: ${e.message}`); } finally { setOcupado(false); }
   };
   const slides = useMemo(() => slidesDaBatalha(b), [b]);
+  // Frase da IA no pódio: só fora do exemplo e com o aviso de privacidade na tela (ele mora no SomStories).
+  const [frase, setFrase] = useState(null);
+  const pedida = useRef(null), atual = useRef(b);
+  atual.current = b;
+  const pedirFrase = () => {
+    const f = fatosBatalha(b);
+    if (!f || !b.trilha || b.trilha === TRILHA_EXEMPLO || pedida.current === b) return;
+    const meu = (pedida.current = b);
+    iaDoApp().frase(f.fatos, f.quem.map((i) => nomes[i]), '/frase-batalha').then((x) => { if (meu === atual.current) setFrase(x); });
+  };
+  useEffect(() => { setFrase(null); if (capasESom()) pedirFrase(); }, [b]);
   return html`
     <section class="resultado batalha-res" aria-labelledby="titulo-batalha">
       <h2 id="titulo-batalha" class="sr-only">Resultado da batalha</h2>
@@ -131,8 +144,8 @@ function ResultadoBatalha({ b, nomes, comum }) {
         <button type="button" class="btn btn-borda superficie" onClick=${() => stories.current?.querySelector('.st-player')?.dispatchEvent(new Event('st-replay'))}>${ICONE.repetir}Ver de novo</button>
       </div>${aviso && html`<p ref=${chegarPouco} class="nota" role="status">${aviso}</p>`}
       <${Dock} alvo=${stories} aoPoster=${poster} ocupado=${ocupado} comSom=${!!b.trilha} /></div>
-      ${b.trilha && html`<${SomStories} key=${b} trilha=${b.trilha} alvo=${stories} nota=${NOTA_SOM} />`}`}>
-        <${Player} key=${b} slides=${slides} rotulo=${`Batalha de ${nomes.join(', ')}`} />
+      ${b.trilha && html`<${SomStories} key=${b} trilha=${b.trilha} alvo=${stories} aoLigar=${pedirFrase} nota=${NOTA_SOM} />`}`}>
+        <${FraseCtx.Provider} value=${frase}><${Player} key=${b} slides=${slides} rotulo=${`Batalha de ${nomes.join(', ')}`} /><//>
       <//>
       <p class="batalha-resumo">${b.resenha}</p>
       <${Rodadas} b=${b} nomes=${nomes} />

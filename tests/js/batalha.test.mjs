@@ -4,7 +4,7 @@ import { test } from 'node:test';
 
 import {
   alertaPaciencia, arredondar, campeoes, CORES, decididoNoDetalhe, destaqueRodada, janelaComum, maisAfinada, medalhas, montarBatalha,
-  numerosDoLutador, posicoes, resenha, tituloCampeao,
+  fatosBatalha, numerosDoLutador, posicoes, resenha, tituloCampeao,
   recortar, rodadas, validarNomes,
 } from '../../site/app/js/batalha.js';
 import { FAMILIAS, TEMA, TITULOS } from '../../site/app/js/batalha-temas.js';
@@ -680,4 +680,18 @@ test('registro: cada tema tem um desenho do seu modelo; os 10 de antes mantêm o
     const [ini, fim] = t.janela;
     assert.ok(Number.isInteger(ini) && Number.isInteger(fim) && ini >= 0 && fim <= 24 && ini < fim, t.chave);
   }
+});
+
+test('fatosBatalha: P1 é o campeão único; P2, o último só se não houver empate lá embaixo', () => {
+  const lut = (ouro, prata = 0) => ({ medalhas: { ouro, prata, bronze: 0 } });
+  const rods = [{ titulo: 'Horas', posicoes: [1, 2, 3] }, { titulo: 'Plays', posicoes: [1, 3, 2] }, { titulo: 'Madrugada', posicoes: [2, 1, 3] }];
+  const b = { campeoes: [0], titulo: 'Maratonista', rodadas: rods, lutadores: [lut(2), lut(1, 1), lut(0, 1)] };
+  assert.deepEqual(fatosBatalha(b), {
+    fatos: { total_rodadas: 3, total_pessoas: 3, ouros_p1: 2, titulo_campeao: 'Maratonista', rodadas_vencidas_p1: ['Horas', 'Plays'], ouros_p2: 0 },
+    quem: [0, 2],
+  });
+  const empateEmbaixo = fatosBatalha({ ...b, lutadores: [lut(2), lut(0, 1), lut(0, 1)] });
+  assert.deepEqual(empateEmbaixo.quem, [0]);
+  assert.equal('ouros_p2' in empateEmbaixo.fatos, false);
+  assert.equal(fatosBatalha({ ...b, campeoes: [0, 1] }), null);
 });

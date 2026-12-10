@@ -99,3 +99,16 @@ test('/frase: fatos válidos viram uma frase; fatos inválidos, 400 sem chamar o
   }
   assert.equal(g.chamadas.length, 1);
 });
+
+test('/frase-batalha: só aceita os fatos da Batalha', async () => {
+  const g = gemini({ frase: 'P1 levou tudo e P2 ainda procura o fone.' });
+  const base = { total_rodadas: 10, total_pessoas: 4, ouros_p1: 5 };
+  const r = await atender(pedido({ fatos: { ...base, titulo_campeao: 'Maratonista', rodadas_vencidas_p1: ['Horas'], ouros_p2: 0 } }, { rota: '/frase-batalha' }), env, g.buscar);
+  assert.equal(r.status, 200);
+  assert.deepEqual(await r.json(), { frase: 'P1 levou tudo e P2 ainda procura o fone.' });
+  assert.match(JSON.parse(g.chamadas[0].opcoes.body).systemInstruction.parts[0].text, /pódio da Batalha/);
+  for (const fatos of [{ total_rodadas: 10 }, { ...base, nivel: 'x' }, { ...base, total_pessoas: 1 }, { ...base, rodadas_vencidas_p1: ['a', 'b', 'c', 'd'] }]) {
+    assert.equal((await atender(pedido({ fatos }, { rota: '/frase-batalha' }), env, g.buscar)).status, 400);
+  }
+  assert.equal(g.chamadas.length, 1);
+});

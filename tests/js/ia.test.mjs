@@ -114,3 +114,12 @@ test('frase: um pedido, guarda no cache a versão anônima e cai no plano B quan
   assert.equal(await a.frase({ pct: 7 }, ['Ana', 'Bia']), null); // "100" não está nos fatos
   assert.equal(await ia(proxy([resposta(429, {})])).frase({ pct: 1 }, ['A', 'B']), null);
 });
+
+test('frase da Batalha: rota própria, cache separado e P2 recusado quando não há último lugar', async () => {
+  const p = proxy([resposta(200, { frase: 'P1 levou o ouro.' }), resposta(200, { frase: 'P1 venceu e P2 ficou no banco.' })]);
+  const a = ia(p, { cache: cacheMemoria() });
+  assert.equal(await a.frase({ ouros_p1: 3 }, ['Ana'], '/frase-batalha'), 'Ana levou o ouro.');
+  assert.match(p.pedidos[0].url, /\/frase-batalha$/);
+  assert.equal(await a.frase({ ouros_p1: 4 }, ['Ana'], '/frase-batalha'), null); // cita P2 sem último lugar
+  assert.equal(validarFrase('P1 e P2.', {}, ['Ana', 'Bia']), 'Ana e Bia.');
+});

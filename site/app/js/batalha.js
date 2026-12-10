@@ -236,6 +236,22 @@ export function resenha(b, nomes) {
   return fatos.join(' ');
 }
 
+// Fatos anônimos para a frase da IA no pódio: P1 = campeão único; P2 = último lugar, se for um só.
+// Empate no topo: null (sem frase). Devolve { fatos, quem: [índice do P1, índice do P2?] }.
+export function fatosBatalha(b) {
+  if (b.campeoes.length !== 1) return null;
+  const c = b.campeoes[0], m = (i) => b.lutadores[i].medalhas;
+  const ordem = b.lutadores.map((_, i) => i).sort((i, j) => comparar(m(i), m(j)));
+  const ultimo = ordem[ordem.length - 1], penultimo = ordem[ordem.length - 2];
+  const fatos = { total_rodadas: b.rodadas.length, total_pessoas: b.lutadores.length, ouros_p1: m(c).ouro };
+  if (b.titulo) fatos.titulo_campeao = b.titulo;
+  const venceu = b.rodadas.filter((r) => r.posicoes[c] === 1).map((r) => r.titulo).slice(0, 3);
+  if (venceu.length) fatos.rodadas_vencidas_p1 = venceu;
+  const quem = [c];
+  if (ultimo !== c && comparar(m(ultimo), m(penultimo)) !== 0) { fatos.ouros_p2 = m(ultimo).ouro; quem.push(ultimo); }
+  return { fatos, quem };
+}
+
 // Artista mais tocado de cada um (empate: ordem de ponto de código).
 export function favorito(contagens) {
   let melhor = null, n = 0;

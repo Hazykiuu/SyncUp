@@ -123,3 +123,10 @@ test('frase da Batalha: rota própria, cache separado e P2 recusado quando não 
   assert.equal(await a.frase({ ouros_p1: 4 }, ['Ana'], '/frase-batalha'), null); // cita P2 sem último lugar
   assert.equal(validarFrase('P1 e P2.', {}, ['Ana', 'Bia']), 'Ana e Bia.');
 });
+
+test('frase do arquétipo: sem pessoas, qualquer P1/P2 derruba a frase', () => {
+  const fatos = { arquetipo: 'Coruja', artistas: ['Dream', 'Ivory'] };
+  assert.equal(validarFrase('Coruja raiz: Dream e Ivory de madrugada.', fatos, []), 'Coruja raiz: Dream e Ivory de madrugada.');
+  assert.equal(validarFrase('P1 é coruja.', fatos, []), null);
+  assert.equal(validarFrase('Coruja de 3 da manhã.', fatos, []), null); // número inventado
+});

@@ -67,6 +67,15 @@ const CHAVES_FATOS = {
   minutos_ouvindo_juntos: inteiro,
   artistas_em_comum: (v) => Array.isArray(v) && v.length >= 1 && v.length <= 3 && v.every(texto),
 };
+// Linha do arquétipo no Wrapped: liga o hábito aos artistas da pessoa, sem número nenhum.
+const SISTEMA_ARQUETIPO = `Você escreve uma linha dos stories do SyncUp, o Wrapped da vida toda de uma pessoa no Spotify.
+Recebe o arquétipo de escuta dela (um hábito) e os artistas que ela mais ouve. Escreva UMA frase em português do Brasil, com até 80 caracteres, falando com a pessoa (você), que ligue o arquétipo a um ou dois desses artistas.
+Divertida e carinhosa, sem emoji, sem hashtag, sem aspas e sem números. Use só os artistas recebidos; não invente fato.`;
+const CHAVES_ARQUETIPO = {
+  arquetipo: (v) => texto(v) && v.length <= 40,
+  habito: (v) => texto(v) && v.length <= 120,
+  artistas: (v) => Array.isArray(v) && v.length >= 1 && v.length <= 3 && v.every(texto),
+};
 const CHAVES_BATALHA = {
   titulo_campeao: (v) => texto(v) && v.length <= 40,
   total_rodadas: (v) => inteiro(v) && v <= 50,
@@ -83,6 +92,7 @@ const validadorDeFatos = (chaves, obrigatorias) => (dados) => {
 };
 const fatosValidos = validadorDeFatos(CHAVES_FATOS, ['nivel', 'sintonia_pct', 'total_artistas_em_comum']);
 const fatosBatalhaValidos = validadorDeFatos(CHAVES_BATALHA, ['total_rodadas', 'total_pessoas', 'ouros_p1']);
+const fatosArquetipoValidos = validadorDeFatos(CHAVES_ARQUETIPO, ['arquetipo', 'artistas']);
 
 async function perguntar(sistema, entrada, esquema, chave, buscar) {
   const corpo = {
@@ -104,6 +114,7 @@ async function perguntar(sistema, entrada, esquema, chave, buscar) {
 
 const perguntarFrase = (fatos, chave, buscar) => perguntarFraseCom(SISTEMA_FRASE, fatos, chave, buscar);
 const perguntarFraseBatalha = (fatos, chave, buscar) => perguntarFraseCom(SISTEMA_BATALHA, fatos, chave, buscar);
+const perguntarFraseArquetipo = (fatos, chave, buscar) => perguntarFraseCom(SISTEMA_ARQUETIPO, fatos, chave, buscar);
 async function perguntarFraseCom(sistema, fatos, chave, buscar) {
   const r = await perguntar(sistema, `Fatos: ${JSON.stringify(fatos)}`, ESQUEMA_FRASE, chave, buscar);
   if (r.status !== 200) return r;
@@ -159,7 +170,7 @@ export async function atender(req, env, buscar = fetch) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cabecalhos(origem) });
   if (req.method !== 'POST') return json({ erro: 'método' }, 405, origem);
   const rota = new URL(req.url).pathname;
-  const ROTAS = { '/generos': [artistasValidos, perguntarGeneros], '/frase': [fatosValidos, perguntarFrase], '/frase-batalha': [fatosBatalhaValidos, perguntarFraseBatalha] };
+  const ROTAS = { '/generos': [artistasValidos, perguntarGeneros], '/frase': [fatosValidos, perguntarFrase], '/frase-batalha': [fatosBatalhaValidos, perguntarFraseBatalha], '/frase-arquetipo': [fatosArquetipoValidos, perguntarFraseArquetipo] };
   if (!Object.hasOwn(ROTAS, rota)) return json({ erro: 'rota' }, 404, origem);
   const [validar, perguntarRota] = ROTAS[rota];
   if (env.LIMITE) {

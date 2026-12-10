@@ -72,6 +72,9 @@ def test_eras_com_generos_da_ia(page, site_url, tmp_path):
     pedidos = []
 
     def responder(rota):
+        if not rota.request.url.endswith('/generos'):  # a linha do arquétipo: aqui, sem IA
+            rota.fulfill(status=503, body='{}')
+            return
         artistas = json.loads(rota.request.post_data)['artistas']
         pedidos.append(artistas)
         generos = [

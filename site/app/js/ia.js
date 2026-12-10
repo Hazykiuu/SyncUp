@@ -37,7 +37,7 @@ export function validarFrase(frase, fatos, nomes) {
   if (!limpa || /[\p{Extended_Pictographic}#"“”]/u.test(limpa)) return null;
   const semPessoas = limpa.replace(/\bP[12]\b/g, '');
   if (/p\d/i.test(semPessoas)) return null; // p1 minúsculo, P3, P1s: não troca direito, então não usa
-  if (/\bP2\b/.test(limpa) && !nomes[1]) return null; // Batalha sem último lugar definido
+  if ([...limpa.matchAll(/\bP([12])\b/g)].some(([, k]) => !nomes[k - 1])) return null; // cita quem não veio (Batalha sem último, Wrapped)
   const numeros = numerosDos(fatos);
   if ((semPessoas.match(/\d+(?:[.,]\d+)*/g) || []).some((n) => !numeros.has(n))) return null;
   const comNomes = limpa.replace(/\bP([12])\b/g, (_, k) => nomes[k - 1]);

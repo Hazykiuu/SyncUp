@@ -15,8 +15,8 @@ import { ICONE, SomStories, destravarSom, TRILHA_EXEMPLO } from './som.js';
 import { MEDIR_FPS, Player } from './stories/player.js';
 import { Dock } from './stories/dock.js';
 import { Palco } from './stories/palco.js';
-import { capaLocal, CapasCtx, chaveCapa, GenerosCtx, Icone, NOVOS } from './stories/slides.js';
-import { artistasDasEras, tiposDoWrapped } from './stories/logica.js';
+import { capaLocal, CapasCtx, chaveCapa, FraseCtx, GenerosCtx, Icone, NOVOS } from './stories/slides.js';
+import { artistasDasEras, fatosArquetipo, tiposDoWrapped } from './stories/logica.js';
 import { rodarNoWorker } from './worker.js';
 
 const DEMO = 'Rafa'; // demo-wrapped.zip: o mesmo histórico de exemplo da Dupla
@@ -81,6 +81,7 @@ export function Wrapped() {
   const [aviso, setAviso] = useState('');
   const [capas, setCapas] = useState(null); // null = desligadas; Map chave → { url, link }
   const [generos, setGeneros] = useState(null); // null = sem IA (ainda); Map artista → gênero | null
+  const [linhaArquetipo, setLinhaArquetipo] = useState(null); // linha da IA no arquétipo; null = só o texto fixo
   const stories = useRef(null);
   const rodada = useRef(0); // resultados de uma rodada antiga não entram na nova
   const ocupado = fase.tipo === 'processando';
@@ -99,6 +100,8 @@ export function Wrapped() {
       ia = iaDoApp();
       ia.generos(artistasDasEras(d.anos)).then((g) => { if (minha === rodada.current) setGeneros(g); });
     }
+    const fatos = fatosArquetipo(d);
+    if (fatos) { ia = iaDoApp(); ia.frase(fatos, [], '/frase-arquetipo').then((f) => { if (minha === rodada.current) setLinhaArquetipo(f); }); }
     for (const { item, tipo } of pedidos(d)) {
       (async () => {
         const daFaixa = (uri) => (uri.startsWith(LASTFM) ? { url: d.capasLastfm?.get(uri.slice(LASTFM.length)) } : buscador.faixa(uri));
@@ -126,6 +129,7 @@ export function Wrapped() {
       rodada.current++;
       setCapas(null);
       setGeneros(null);
+      setLinhaArquetipo(null);
       if (exemplo) r.trilha = TRILHA_EXEMPLO;
       else {
         const lastfm = arquivos.find((f) => f.lastfm)?.lastfm;
@@ -198,9 +202,9 @@ export function Wrapped() {
         ${MEDIR_FPS && html`<p class="nota">Montado em ${segundos(fase.ms)} s.</p>`}
         <${Dock} alvo=${stories} aoPoster=${png} ocupado=${baixando} comSom />
         <p class="nota">Dica: no último story, tire um print para postar nos stories e chamar os amigos para comparar.</p></div>`}>
-          <${CapasCtx.Provider} value=${capas}><${GenerosCtx.Provider} value=${generos}>
+          <${CapasCtx.Provider} value=${capas}><${GenerosCtx.Provider} value=${generos}><${FraseCtx.Provider} value=${linhaArquetipo}>
             <${Player} key=${`${rodada.current}-${capas !== null}`} slides=${slides} rotulo=${`Wrapped de ${fase.r.nome}`} />
-          <//><//>
+          <//><//><//>
           ${fase.r.dados.avisos.map((a) => html`<p class="su-note">${a}</p>`)}
         <//>
         <details class="superficie detalhe"><summary>Como o arquétipo foi calculado</summary><${ArquetiposDetalhe} arquetipos=${fase.r.dados.arquetipos} /></details>

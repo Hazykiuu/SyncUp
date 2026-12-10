@@ -119,7 +119,7 @@ function prepararSom() {
   return som;
 }
 
-const NOTA_WRAPPED = 'Para as capas e o som, o SyncUp envia os códigos das suas músicas mais ouvidas para o Spotify, o nome dos seus artistas para o MusicBrainz e para a Apple (iTunes) e os nomes das músicas para a Apple, além do seu endereço IP. Para as eras do gosto, os nomes dos seus artistas mais ouvidos vão para o Google (Gemini), por um servidor do SyncUp que não guarda nada. O histórico e o seu nome não saem do aparelho. Capas e fotos: Spotify · Trechos: iTunes · Gêneros: IA do Google.';
+const NOTA_WRAPPED = 'Para as capas e o som, o SyncUp envia os códigos das suas músicas mais ouvidas para o Spotify, o nome dos seus artistas para o MusicBrainz e para a Apple (iTunes) e os nomes das músicas para a Apple, além do seu endereço IP. Para as eras do gosto e a linha do arquétipo, os nomes dos seus artistas mais ouvidos e o seu arquétipo vão para o Google (Gemini), por um servidor do SyncUp que não guarda nada. O histórico e o seu nome não saem do aparelho. Capas e fotos: Spotify · Trechos: iTunes · Gêneros: IA do Google.';
 
 // Chamado dentro do toque em "Montar meu Wrapped" (antes de qualquer await): o iPhone só deixa tocar
 // som que foi destravado por um toque. Depois, os stories começam com capas e som sem pedir outro toque.

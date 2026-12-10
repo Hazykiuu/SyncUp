@@ -309,6 +309,12 @@ export function fatosDupla(d) {
   if (d.sintonia?.momentos > 0) fatos.minutos_ouvindo_juntos = Math.round(d.sintonia.minutos);
   return fatos;
 }
+// Fatos para a linha da IA no arquétipo do Wrapped: o hábito e os 3 artistas mais ouvidos (sem o nome da pessoa).
+export function fatosArquetipo(d) {
+  const p = d.arquetipos.principal;
+  const artistas = d.top_artistas.map((a) => String(a.nome).trim().slice(0, 100)).filter(Boolean).slice(0, 3);
+  return artistas.length ? { arquetipo: p.nome, habito: String(p.explicacao).slice(0, 120), artistas } : null;
+}
 export function frasePosicao(posicao, nome) {
   if (posicao == null) return `Não aparece no ranking de ${nome}.`;
   if (posicao === 1) return `Também é o nº 1 de ${nome}.`;

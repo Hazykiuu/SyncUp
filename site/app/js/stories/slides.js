@@ -442,11 +442,11 @@ export function Habitos({ d, i }) {
 // V2.0: o arquétipo em dois tempos: "Que tipo de ouvinte você é?" no preto e, na revelação, o cobre sobe com o ícone
 // desenhado em creme, o nome gigante, a explicação e os chips. (Substitui o suspense separado de antes.)
 export function Arquetipo({ d, ativo, i }) {
-  const a = d.arquetipos, p = a.principal, bloco = useRef(null);
+  const a = d.arquetipos, p = a.principal, bloco = useRef(null), linha = useFixo(useContext(FraseCtx), ativo);
   const quase = a.quase.filter((q) => q.chave !== 'explorador');
-  useCaberCaixa(bloco, [d]);
+  useCaberCaixa(bloco, [d, linha]);
   return html`<${Revelacao} tipo="arquetipo" classe="mn-arquetipo" faixa="media" i=${i} ativo=${ativo}
-    deps=${[]} pergunta="Que tipo de ouvinte você é?"
+    deps=${[linha]} pergunta="Que tipo de ouvinte você é?"
     revela=${() => html`<div ref=${bloco} class="mn-arquetipo-bloco">
       <span class="mn-kicker">Seu arquétipo de escuta</span>
       <div class="mn-arquetipo-linha">
@@ -454,6 +454,7 @@ export function Arquetipo({ d, ativo, i }) {
         <h3 class="mn-arquetipo-nome">${p.nome}</h3>
       </div>
       <p class="mn-texto">${p.explicacao}</p>
+      ${linha && html`<p class="mn-arquetipo-ia">${linha}</p>`}
       <div class="mn-chips-linha">
         ${a.secundarios.map((s) => html`<span class="mn-chip on"><${Icone} id=${s.chave} classe="mini" /> ${s.nome}</span>`)}
         ${quase.map((q) => html`<span class="mn-chip">quase ${q.nome} · ${q.limiar < 1 ? fmtPct(q.valor) : fmtNum(q.valor)}</span>`)}

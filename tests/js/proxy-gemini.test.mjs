@@ -112,3 +112,13 @@ test('/frase-batalha: só aceita os fatos da Batalha', async () => {
   }
   assert.equal(g.chamadas.length, 1);
 });
+
+test('/frase-arquetipo: arquétipo e até 3 artistas, nada além', async () => {
+  const g = gemini({ frase: 'Coruja raiz com Dream no fone.' });
+  const ok = { arquetipo: 'Coruja', habito: '20% dos seus plays foram entre 0h e 5h59.', artistas: ['Dream'] };
+  assert.equal((await atender(pedido({ fatos: ok }, { rota: '/frase-arquetipo' }), env, g.buscar)).status, 200);
+  for (const fatos of [{ arquetipo: 'Coruja' }, { ...ok, nome: 'Ana' }, { ...ok, artistas: ['a', 'b', 'c', 'd'] }]) {
+    assert.equal((await atender(pedido({ fatos }, { rota: '/frase-arquetipo' }), env, g.buscar)).status, 400);
+  }
+  assert.equal(g.chamadas.length, 1);
+});

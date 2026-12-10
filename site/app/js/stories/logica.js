@@ -154,6 +154,7 @@ export function tiposDoWrapped(d, { capas = false } = {}) {
     capas && d.top_musicas.length >= 9 && 'trilha', // mosaico de capas: só com as capas ligadas
     variosAnos && 'anos',
     variosAnos && 'eras', // eras do gosto: suspense e revelação no mesmo story
+    duelo(d) && 'duelo', // os dois últimos anos completos, frente a frente
     d.quantidade_artistas >= 10 && 'descobertas', // com 1 ano só, entra a versão curta
     'recorde', 'relogio', 'maratona', 'fiel',
     temHabitos && 'habitos',
@@ -332,3 +333,20 @@ export function fraseRelogios(picoA, picoB) {
 // Valor maior que 0 sempre aparece (Sextou com 6% acende uma casa, não zero); 0 não acende nada.
 export const acesas = (v, f, n) => (v > 0 ? Math.max(1, Math.round(f * n)) : 0);
 export const piso = (v, f, minimo) => (v > 0 ? Math.max(minimo, f) : 0);
+
+/* ---------- Duelo: você de um ano contra o anterior ---------- */
+// Ano completo: o histórico cobre de janeiro a dezembro (folga de uma semana em cada ponta).
+const anoCompleto = (d, a) => d.inicio.slice(0, 10) <= `${a}-01-07` && d.fim.slice(0, 10) >= `${a}-12-24`;
+const lado = (x, y) => (x === y ? 0 : x > y ? 1 : -1); // 1: o ano novo vence
+export function duelo(d) {
+  const completos = (d.anos || []).filter((a) => d.inicio && d.fim && anoCompleto(d, a.ano));
+  if (completos.length < 2) return null;
+  const [antes, agora] = completos.slice(-2);
+  const rodadas = [
+    { quesito: 'horas', antes: Math.round(antes.horas), agora: Math.round(agora.horas) },
+    { quesito: 'novos', antes: antes.novos_artistas, agora: agora.novos_artistas },
+  ].map((r) => ({ ...r, vence: lado(r.agora, r.antes) }));
+  const pontos = (v) => rodadas.filter((r) => r.vence === v).length;
+  const variacao = rodadas[0].antes ? Math.round((rodadas[0].agora / rodadas[0].antes - 1) * 100) : null;
+  return { antes, agora, rodadas, variacao, placar: [pontos(1), pontos(-1)] };
+}

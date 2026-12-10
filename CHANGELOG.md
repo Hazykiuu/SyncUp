@@ -5,6 +5,7 @@
 ### Adicionado
 
 - "Salvar este story": qualquer story vira uma imagem 1080×1920 (já revelado, com os números finais), para compartilhar ou baixar. Fica ao lado de "Baixar pôster" e no Dock, nos 4 modos. Nada sai do aparelho.
+- Wrapped: story "Duelo", você do último ano completo contra você do ano anterior, em horas, artistas novos e música nº 1, com placar no fim. Só aparece com dois anos completos no histórico.
 
 ## [2.3.0] — 2026-12-10
 

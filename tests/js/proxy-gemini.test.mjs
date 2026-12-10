@@ -122,3 +122,16 @@ test('/frase-arquetipo: arquétipo e até 3 artistas, nada além', async () => {
   }
   assert.equal(g.chamadas.length, 1);
 });
+
+test('/titulos-eras: até 20 eras, campos fechados, um título por era', async () => {
+  const ok = [{ rotulo: 'trap', tipo: 'genero', artistas: ['Matuê', 'Veigh'] }, { rotulo: 'Dream', tipo: 'artista', artistas: [] }];
+  const g = gemini({ titulos: ['Madrugadas de trap', 'A era do sonho'] });
+  const r = await atender(pedido({ eras: ok }, { rota: '/titulos-eras' }), env, g.buscar);
+  assert.equal(r.status, 200);
+  assert.deepEqual((await r.json()).titulos, ['Madrugadas de trap', 'A era do sonho']);
+  const ruins = [[], Array(21).fill(ok[0]), [{ ...ok[0], de: 2020 }], [{ ...ok[0], tipo: 'ano' }], [{ ...ok[0], artistas: ['a', 'b', 'c'] }], [{ ...ok[0], rotulo: 'a\nb' }]];
+  for (const eras of ruins) assert.equal((await atender(pedido({ eras }, { rota: '/titulos-eras' }), env, g.buscar)).status, 400);
+  assert.equal(g.chamadas.length, 1);
+  const curto = gemini({ titulos: ['só um'] }); // quantidade errada: nada volta
+  assert.equal((await atender(pedido({ eras: ok }, { rota: '/titulos-eras' }), env, curto.buscar)).status, 502);
+});

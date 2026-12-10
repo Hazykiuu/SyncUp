@@ -936,6 +936,7 @@
 .mn-era-nome { display: grid; gap: .6cqw; min-width: 0; }
 .mn-era-nome b { font-size: calc(5.6cqw * var(--e, 1)); line-height: 1.02; font-weight: 900; letter-spacing: -.02em; color: #fff; overflow-wrap: anywhere; }
 .mn-era-nome small { font-size: 3.4cqw; color: rgb(255 255 255 / .72); overflow-wrap: anywhere; }
+.mn-era-nome .mn-era-linha { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
 .mn-eras-slide .mn-frase-forte { color: var(--mn-destaque); }
 .st-slot.ativo .mn-revelado .mn-era { animation: mn-entra-curto .44s var(--sai) both; animation-delay: calc(200ms + var(--k) * 90ms); }
 @media (prefers-reduced-motion: reduce) { .st-slot.ativo .mn-revelado .mn-era { animation: none; } }

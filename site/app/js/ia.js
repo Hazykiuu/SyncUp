@@ -31,6 +31,21 @@ function numerosDos(fatos) {
 
 // A frase da IA só passa se cada número dela estiver nos fatos e se ela citar só P1 e P2 (trocados pelos nomes).
 // Devolve a frase com os nomes, ou null (fica a frase fixa de sempre).
+// Títulos das eras: um por era, na mesma ordem. Cada título ruim vira null (a era fica com o rótulo de sempre).
+const ASPAS_PONTAS = /^["'“”‘’«»\s]+|["'“”‘’«»\s.]+$/g;
+export function validarTitulos(titulos, eras) {
+  if (!Array.isArray(titulos) || titulos.length !== eras.length) return null;
+  const vistos = new Set();
+  return titulos.map((t, k) => {
+    const limpo = typeof t === 'string' ? t.replace(ASPAS_PONTAS, '').trim() : '';
+    const chave = limpo.toLowerCase(), rotulo = eras[k].rotulo.toLowerCase();
+    const ruim = !limpo || limpo.length > 28 || /[\d#*_`"\n\p{Extended_Pictographic}]/u.test(limpo)
+      || chave === rotulo || chave === `a era ${rotulo}` || vistos.has(chave);
+    vistos.add(chave);
+    return ruim ? null : limpo;
+  });
+}
+
 export function validarFrase(frase, fatos, nomes) {
   if (typeof frase !== 'string') return null;
   const limpa = frase.replace(/\s+/g, ' ').trim();
@@ -108,6 +123,18 @@ export function criarIA({ fetch = globalThis.fetch?.bind(globalThis), cache = ca
       const valida = validarFrase(resposta?.frase, fatos, nomes);
       if (valida) await cache.gravar(chave, { valor: resposta.frase, quando: agora() }); // guarda anônima
       return valida;
+    },
+    // Títulos das eras do Wrapped (lista de eras() → títulos | null por era); null se a IA falhar.
+    async titulosEras(eras) {
+      const pedido = eras.slice(0, 20).map(({ rotulo, tipo, artistas }) => ({ rotulo, tipo, artistas: artistas.slice(0, 2) }));
+      if (!pedido.length || pedido.length !== eras.length) return null;
+      const chave = `titulos-eras-${VERSAO}${JSON.stringify(pedido)}`;
+      const salvo = await cache.ler(chave);
+      if (salvo && agora() - salvo.quando < VALIDADE) return validarTitulos(salvo.valor, pedido);
+      const resposta = await pedir('/titulos-eras', { eras: pedido });
+      const validos = validarTitulos(resposta?.titulos, pedido);
+      if (validos) await cache.gravar(chave, { valor: resposta.titulos, quando: agora() });
+      return validos;
     },
     apagarTudo: () => cache.apagarTudo(),
   };

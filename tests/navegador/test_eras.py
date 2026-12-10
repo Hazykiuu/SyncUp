@@ -103,3 +103,37 @@ def test_eras_sem_ia_usam_o_artista(page, site_url, tmp_path):
     expect(story).to_contain_text('a era Banda Trap')
     expect(story).to_contain_text('a era Banda Dream')
     expect(story).not_to_contain_text('Gêneros estimados por IA')
+
+
+def test_eras_com_titulos_da_ia(page, site_url, tmp_path):
+    pedidos = []
+
+    def responder(rota):
+        url = rota.request.url
+        if url.endswith('/generos'):
+            artistas = json.loads(rota.request.post_data)['artistas']
+            generos = [{'artista': a, 'genero': GENEROS[a], 'confianca': 'alta'} for a in artistas]
+            corpo = {'generos': generos}
+        elif url.endswith('/titulos-eras'):
+            pedidos.append(json.loads(rota.request.post_data)['eras'])
+            corpo = {
+                'titulos': ['"Madrugadas de trap"', 'Dream pop']
+            }  # o 2º é o rótulo: descartado
+        else:
+            rota.fulfill(status=503, body='{}')
+            return
+        rota.fulfill(status=200, content_type='application/json', body=json.dumps(corpo))
+
+    page.route(PROXY, responder)
+    story = _story_das_eras(page, site_url, tmp_path)
+    primeira, segunda = story.locator('.mn-era').nth(0), story.locator('.mn-era').nth(1)
+    expect(primeira.locator('b')).to_have_text('Madrugadas de trap')
+    expect(primeira.locator('.mn-era-linha')).to_have_text('trap · Banda Trap')
+    expect(segunda.locator('b')).to_have_text('dream pop')  # sem título: como sempre
+    expect(story).to_contain_text('Gêneros e títulos estimados por IA')
+    assert pedidos == [
+        [
+            {'rotulo': 'trap', 'tipo': 'genero', 'artistas': ['Banda Trap', 'Outra Trap']},
+            {'rotulo': 'dream pop', 'tipo': 'genero', 'artistas': ['Banda Dream']},
+        ]
+    ]

@@ -1,10 +1,10 @@
 // Stories da Batalha, desenhados a partir do JSON de montarBatalha (batalha.js), na moldura dos stories.
 // Ordem: abertura, uma rodada por story, dupla mais afinada, suspense, quadro de medalhas e o pódio por último (regra do Carlos).
 // V2.0: tudo no mundo novo (.st-mundo); pódio sem mola nem quique (trava anti-slop do plano).
-import { html, useRef } from 'preact-htm';
+import { html, useContext, useRef } from 'preact-htm';
 import { TEMA } from '../batalha-temas.js';
 import { acesas, fmtNum, NOTA_APROX, piso } from './logica.js';
-import { Barras3D, Camadas, Contador, Entra, LOGO, Revelacao, Slide, useCaber, useCaberCaixa } from './slides.js';
+import { Barras3D, Camadas, Contador, Entra, FraseCtx, LOGO, Revelacao, Slide, useCaber, useCaberCaixa, useFixo } from './slides.js';
 
 const SELOS = { 'por-um-triz': 'Por um triz', massacre: 'Massacre' };
 const MEDALHAS = [['ouro', 'ouro', 'ouros'], ['prata', 'prata', 'pratas'], ['bronze', 'bronze', 'bronzes']];
@@ -155,14 +155,14 @@ function Quadro({ b, ativo, i }) {
 
 // Último story: o pódio no visual "Capa do disco" (violeta + dourado): degraus em pílula 3D na cor de cada um (2º, 1º, 3º),
 // o campeão gigante, o título de classe no carimbo e o placar no encarte. Empates: "Empate no topo" ou "Empate geral".
-function Podio({ b, i }) {
+function Podio({ b, ativo, i }) {
   const campeoes = b.campeoes.map((k) => b.lutadores[k]);
   const ordem = ordemMedalhas(b);
   const igual = (x, y) => x.ouro === y.ouro && x.prata === y.prata && x.bronze === y.bronze;
   const pos = ordem.map((k, n) => 1 + ordem.slice(0, n).filter((j) => !igual(b.lutadores[j].medalhas, b.lutadores[k].medalhas)).length);
   const geral = campeoes.length >= 3;
-  const medida = useRef(null);
-  useCaber(medida, [b]);
+  const medida = useRef(null), frase = useFixo(useContext(FraseCtx), ativo);
+  useCaber(medida, [b, frase]);
   const sep = (n, total) => (n === 0 ? '' : n === total - 1 ? ' e ' : ', '); // A, B e C
   const nomes = campeoes.map((l, n) => html`${n > 0 && html`<span class="sb-r-e">${sep(n, campeoes.length)}</span>`}<span style=${{ color: l.cor }}>${l.nome}</span>`);
   return html`<${Slide} tipo="podio" classe="sb st-mundo s-poster" faixa="alta" i=${i}>
@@ -176,6 +176,7 @@ function Podio({ b, i }) {
       })}</ol>`}
       <h2 class="mn-poster-nomes sb-campeao" data-n=${campeoes.length}>${nomes}</h2>
       <p class="mn-poster-frase">${b.titulo && !geral && html`<mark>${b.titulo}</mark>`} <span>${geral ? 'Todos com ' : ''}${textoMedalhas(campeoes[0].medalhas)}</span></p>
+      ${frase && html`<p class="mn-poster-ia">${frase}</p>`}
     <//>
     <${Entra} i=${2} classe="mn-poster-encarte">
       <span class="mn-poster-kicker">Placar final</span>

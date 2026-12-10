@@ -46,6 +46,17 @@ Use só os fatos recebidos. Não invente artista, número, gênero ou fato. Se u
 Chame as pessoas só de P1 e P2, ou não as cite.`;
 const ESQUEMA_FRASE = { type: 'OBJECT', properties: { frase: { type: 'STRING' } }, required: ['frase'] };
 
+// Frase do pódio da Batalha: P1 é o campeão; P2, se vier, o último lugar. Zoeira ácida entre amigos, mas só sobre o resultado.
+const SISTEMA_BATALHA = `Você escreve a frase do pódio da Batalha do SyncUp, um app em que amigos disputam rodadas com o histórico do Spotify e o ego está em jogo.
+Escreva UMA frase em português do Brasil, com até 90 caracteres, no tom de zoeira ácida de grupo de amigos: o campeão (P1) se acha, e se houver P2 (o último lugar), humilhe-o sem dó pela derrota.
+Seja debochado e engraçado, sem emoji, sem hashtag e sem aspas. Zoe só o resultado da batalha e o gosto musical; nada de palavrão, aparência, corpo, origem, gênero ou qualquer coisa pessoal.
+Não narre o placar: faça uma piada. Exemplos do tom (não copie):
+P1 já está ensaiando o discurso de posse e P2 vai precisar de terapia musical.
+P1 humilhou geral; P2 deveria pedir o dinheiro do Spotify de volta.
+P2 ouviu música o ano todo pra nada. P1 agradece a participação.
+Use só os fatos recebidos. Não invente artista, número, rodada ou fato. Se usar um número, copie-o exatamente dos fatos.
+Chame as pessoas só de P1 e P2, ou não as cite.`;
+
 // Fatos: só as chaves que o site manda, cada uma com tipo e faixa (a rota não serve de Gemini livre).
 const texto = (v) => typeof v === 'string' && v.trim() !== '' && v.length <= MAX_NOME;
 const inteiro = (v) => Number.isInteger(v) && v >= 0 && v <= 1_000_000;
@@ -56,14 +67,22 @@ const CHAVES_FATOS = {
   minutos_ouvindo_juntos: inteiro,
   artistas_em_comum: (v) => Array.isArray(v) && v.length >= 1 && v.length <= 3 && v.every(texto),
 };
-const OBRIGATORIAS = ['nivel', 'sintonia_pct', 'total_artistas_em_comum'];
-function fatosValidos(dados) {
+const CHAVES_BATALHA = {
+  titulo_campeao: (v) => texto(v) && v.length <= 40,
+  total_rodadas: (v) => inteiro(v) && v <= 50,
+  total_pessoas: (v) => inteiro(v) && v >= 2 && v <= 10,
+  ouros_p1: (v) => inteiro(v) && v <= 50,
+  ouros_p2: (v) => inteiro(v) && v <= 50,
+  rodadas_vencidas_p1: (v) => Array.isArray(v) && v.length >= 1 && v.length <= 3 && v.every(texto),
+};
+const validadorDeFatos = (chaves, obrigatorias) => (dados) => {
   const fatos = dados?.fatos;
   if (!fatos || typeof fatos !== 'object' || Array.isArray(fatos)) return null;
-  const pares = Object.entries(fatos);
-  if (!OBRIGATORIAS.every((k) => Object.hasOwn(fatos, k))) return null;
-  return pares.every(([k, v]) => Object.hasOwn(CHAVES_FATOS, k) && CHAVES_FATOS[k](v)) ? fatos : null;
-}
+  if (!obrigatorias.every((k) => Object.hasOwn(fatos, k))) return null;
+  return Object.entries(fatos).every(([k, v]) => Object.hasOwn(chaves, k) && chaves[k](v)) ? fatos : null;
+};
+const fatosValidos = validadorDeFatos(CHAVES_FATOS, ['nivel', 'sintonia_pct', 'total_artistas_em_comum']);
+const fatosBatalhaValidos = validadorDeFatos(CHAVES_BATALHA, ['total_rodadas', 'total_pessoas', 'ouros_p1']);
 
 async function perguntar(sistema, entrada, esquema, chave, buscar) {
   const corpo = {
@@ -83,8 +102,10 @@ async function perguntar(sistema, entrada, esquema, chave, buscar) {
   catch { return { status: 502 }; }
 }
 
-async function perguntarFrase(fatos, chave, buscar) {
-  const r = await perguntar(SISTEMA_FRASE, `Fatos: ${JSON.stringify(fatos)}`, ESQUEMA_FRASE, chave, buscar);
+const perguntarFrase = (fatos, chave, buscar) => perguntarFraseCom(SISTEMA_FRASE, fatos, chave, buscar);
+const perguntarFraseBatalha = (fatos, chave, buscar) => perguntarFraseCom(SISTEMA_BATALHA, fatos, chave, buscar);
+async function perguntarFraseCom(sistema, fatos, chave, buscar) {
+  const r = await perguntar(sistema, `Fatos: ${JSON.stringify(fatos)}`, ESQUEMA_FRASE, chave, buscar);
   if (r.status !== 200) return r;
   const frase = typeof r.valor?.frase === 'string' ? r.valor.frase.replace(/\s+/g, ' ').trim() : '';
   return frase && frase.length <= 160 ? { status: 200, corpo: { frase } } : { status: 502 };
@@ -138,7 +159,7 @@ export async function atender(req, env, buscar = fetch) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cabecalhos(origem) });
   if (req.method !== 'POST') return json({ erro: 'método' }, 405, origem);
   const rota = new URL(req.url).pathname;
-  const ROTAS = { '/generos': [artistasValidos, perguntarGeneros], '/frase': [fatosValidos, perguntarFrase] };
+  const ROTAS = { '/generos': [artistasValidos, perguntarGeneros], '/frase': [fatosValidos, perguntarFrase], '/frase-batalha': [fatosBatalhaValidos, perguntarFraseBatalha] };
   if (!Object.hasOwn(ROTAS, rota)) return json({ erro: 'rota' }, 404, origem);
   const [validar, perguntarRota] = ROTAS[rota];
   if (env.LIMITE) {

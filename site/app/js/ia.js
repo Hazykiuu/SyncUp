@@ -37,6 +37,7 @@ export function validarFrase(frase, fatos, nomes) {
   if (!limpa || /[\p{Extended_Pictographic}#"“”]/u.test(limpa)) return null;
   const semPessoas = limpa.replace(/\bP[12]\b/g, '');
   if (/p\d/i.test(semPessoas)) return null; // p1 minúsculo, P3, P1s: não troca direito, então não usa
+  if (/\bP2\b/.test(limpa) && !nomes[1]) return null; // Batalha sem último lugar definido
   const numeros = numerosDos(fatos);
   if ((semPessoas.match(/\d+(?:[.,]\d+)*/g) || []).some((n) => !numeros.has(n))) return null;
   const comNomes = limpa.replace(/\bP([12])\b/g, (_, k) => nomes[k - 1]);
@@ -98,11 +99,12 @@ export function criarIA({ fetch = globalThis.fetch?.bind(globalThis), cache = ca
       return resultado;
     },
     // Frase do fim da Dupla/Match: fatos já calculados e anônimos (P1, P2); null em qualquer falha.
-    async frase(fatos, nomes) {
-      const chave = `frase-${VERSAO}${JSON.stringify(fatos)}`;
+    // `rota`: '/frase' (Dupla/Match) ou '/frase-batalha' (pódio da Batalha).
+    async frase(fatos, nomes, rota = '/frase') {
+      const chave = `${rota.slice(1)}-${VERSAO}${JSON.stringify(fatos)}`;
       const salvo = await cache.ler(chave);
       if (salvo && agora() - salvo.quando < VALIDADE) return validarFrase(salvo.valor, fatos, nomes);
-      const resposta = await pedir('/frase', { fatos });
+      const resposta = await pedir(rota, { fatos });
       const valida = validarFrase(resposta?.frase, fatos, nomes);
       if (valida) await cache.gravar(chave, { valor: resposta.frase, quando: agora() }); // guarda anônima
       return valida;

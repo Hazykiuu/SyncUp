@@ -4,7 +4,7 @@ import { CORES } from './batalha.js';
 import { chegarPouco, mostrarResultado } from './chegada.js';
 import { Pessoa, Processando } from './envio.js';
 import { Opcoes, PADRAO } from './opcoes.js';
-import { duetos, fatosMatch, MAXIMO_PESSOAS, melhorPar, TOPO_DA_ESCALA, trilhaMatch } from './match.js';
+import { AMOSTRA_MINIMA, chave, duetos, fatosMatch, MAXIMO_PESSOAS, melhorPar, TOPO_DA_ESCALA, trilhaMatch } from './match.js';
 import { iaDoApp } from './ia.js';
 import { FraseCtx } from './stories/slides.js';
 import { avisoPoster, compartilhar, desenharPosterMatch } from './poster.js';
@@ -50,6 +50,7 @@ function Dueto({ d, cor }) {
 }
 
 function ResultadoMatch({ dados: { r, fontes, fora, exemplo } }) {
+  const pequena = (x, y) => r.detalhes[chave(x, y)]?.amostra_pequena; // aviso da auditoria: a nota diz pouco
   const cores = Object.fromEntries(r.nomes.map((n, i) => [n, cor(i)]));
   const stories = useRef(null);
   const [ocupado, setOcupado] = useState(false);
@@ -95,7 +96,8 @@ function ResultadoMatch({ dados: { r, fontes, fora, exemplo } }) {
       <div class="tabela-rolagem" role="region" aria-label="Com quem cada um mais combina" tabindex="0">
         <table class="placar"><thead><tr><th scope="col">Pessoa</th><th scope="col">Fonte</th><th scope="col">1º match</th><th scope="col">2º match</th></tr></thead>
           <tbody>${r.nomes.map((n) => html`<tr><th scope="row"><span class="lut-ponto" style=${{ '--lut': cores[n] }} aria-hidden="true"></span>${n}</th>
-            <td>${fontes[n]}</td>${[0, 1].map((k) => html`<td>${r.melhores[n][k] ? `${r.melhores[n][k][0]} (${pct(r.melhores[n][k][1])})` : '—'}</td>`)}</tr>`)}</tbody></table></div></details>
+            <td>${fontes[n]}</td>${[0, 1].map((k) => { const m = r.melhores[n][k]; return html`<td>${m ? `${m[0]} (${pct(m[1])})${pequena(n, m[0]) ? ' *' : ''}` : '—'}</td>`; })}</tr>`)}</tbody></table></div>
+      ${r.nomes.some((n) => r.melhores[n].slice(0, 2).some(([o]) => pequena(n, o))) && html`<p class="nota">* Amostra pequena: menos de ${AMOSTRA_MINIMA} artistas em um dos rankings, a nota pode mudar muito com mais dados.</p>`}</details>
     ${fora.length > 0 && html`<p class="nota">Ficaram de fora: ${fora.join(' · ')}</p>`}
     <p class="nota">${AVISO}</p>
   </section>`;

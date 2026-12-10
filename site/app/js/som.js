@@ -18,11 +18,26 @@ const cache = new Map();
 const chave = (m) => `${normalizar(m.artista)}|${normalizar(m.faixa)}`;
 
 // O iTunes limita por IP: no máximo 3 buscas no ar (o prazo de 8 s conta só depois que a busca sai da fila).
-const vezItunes = limitador(3, 0, (ms) => new Promise((ok) => setTimeout(ok, ms)));
+const esperarMs = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const vezItunes = limitador(3, 0, esperarMs);
+// Um resultado novo cancela as buscas que ainda esperam na fila (elas não gastam o limite do iTunes à toa).
+// shortcut: cancela as de todos os modos; se dois resultados buscarem som ao mesmo tempo, passar um sinal por resultado.
+let geracao = 0;
+export const cancelarBuscas = () => { geracao++; };
 async function itunes(params) {
-  const r = await vezItunes(() => fetch(`https://itunes.apple.com/search?${new URLSearchParams({ entity: 'song', country: 'BR', ...params })}`, { signal: AbortSignal.timeout?.(8000) }));
-  if (!r.ok) throw new Error(`iTunes ${r.status}`);
-  return (await r.json()).results || [];
+  const minha = geracao;
+  const url = `https://itunes.apple.com/search?${new URLSearchParams({ entity: 'song', country: 'BR', ...params })}`;
+  // 429/503: uma nova tentativa depois de 2 s. O Retry-After não é lido: o iTunes não o expõe ao navegador (CORS).
+  for (let tentativa = 0; ; tentativa++) {
+    const r = await vezItunes(() => {
+      if (minha !== geracao) throw new Error('busca cancelada');
+      return fetch(url, { signal: AbortSignal.timeout?.(8000) });
+    });
+    if (r.ok) return (await r.json()).results || [];
+    if (tentativa > 0 || (r.status !== 429 && r.status !== 503)) throw new Error(`iTunes ${r.status}`);
+    await esperarMs(2000);
+    if (minha !== geracao) throw new Error('busca cancelada');
+  }
 }
 // Trecho = { url, id, faixa, artista, capa }; o id (artista|faixa do iTunes) evita tocar a mesma música duas vezes.
 // A capa é a arte do próprio iTunes (100 px), só para a miniatura do dock, nítida.
@@ -176,7 +191,7 @@ export function SomStories({ trilha, alvo, aoLigar, nota = NOTA_WRAPPED }) {
   // a busca antiga, se terminar depois, não pode reiniciar nem rolar até o player do resultado novo.
   const vivo = useRef(true);
   // Com "Capas e som" desligado nada é pedido para fora; o botão "Ligar capas e som" continua valendo neste resultado.
-  useEffect(() => { if (capasESom()) comecar(); else ficarSem(''); return () => { vivo.current = false; }; }, []);
+  useEffect(() => { if (capasESom()) comecar(); else ficarSem(''); return () => { vivo.current = false; cancelarBuscas(); }; }, []);
   const iniciarSom = async () => {
     destravarSom(); // no botão "Ligar", dentro do toque e antes de qualquer await
     if (!som) throw new Error('sem Web Audio'); // vira "sem som" no catch de comecar

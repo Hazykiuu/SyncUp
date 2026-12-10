@@ -447,3 +447,14 @@ def test_salvar_este_story_baixa_png_1080x1920(page, site_url, modo):
     largura, altura = int.from_bytes(png[16:20], 'big'), int.from_bytes(png[20:24], 'big')
     assert largura == 1080 and abs(altura - 1920) <= 2, (largura, altura)
     assert re.fullmatch(r'syncup-story-[\w-]+\.png', baixou.value.suggested_filename)
+
+
+def test_dupla_copia_a_playlist_comum(page, site_url):
+    page.context.grant_permissions(['clipboard-read', 'clipboard-write'])
+    _abrir_exemplo(page, site_url, 'dupla')
+    page.get_by_role('button', name='Copiar playlist').click()
+    expect(page.get_by_text('Playlist copiada')).to_be_visible()
+    texto = page.evaluate('navigator.clipboard.readText()')
+    linhas = texto.split('\n')
+    assert linhas[0].startswith('Nossa playlist em comum (') and linhas[1].startswith('1. ')
+    assert 2 <= len(linhas) <= 31 and ' — ' in linhas[1]

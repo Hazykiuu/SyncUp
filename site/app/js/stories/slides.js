@@ -80,7 +80,7 @@ export function Contador({ valor, casas = 0, ativo }) {
     quadro = requestAnimationFrame(passo);
     return () => cancelAnimationFrame(quadro);
   }, [ativo, valor]);
-  return fmtNum(v, casas);
+  return html`<data value=${fmtNum(valor, casas)}>${fmtNum(v, casas)}</data>`; // a foto do story usa o valor final (<data>: nenhum CSS pega)
 }
 
 // Moldura comum: fundo em gradiente com a cor média da capa (--capa), lida de uma cópia escondida.

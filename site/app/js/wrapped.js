@@ -14,6 +14,7 @@ import { Opcoes, PADRAO } from './opcoes.js';
 import { ICONE, SomStories, destravarSom, TRILHA_EXEMPLO } from './som.js';
 import { MEDIR_FPS, Player } from './stories/player.js';
 import { Dock } from './stories/dock.js';
+import { SalvarStory } from './stories/foto.js';
 import { Palco } from './stories/palco.js';
 import { capaLocal, CapasCtx, chaveCapa, FraseCtx, GenerosCtx, Icone, NOVOS } from './stories/slides.js';
 import { artistasDasEras, fatosArquetipo, tiposDoWrapped } from './stories/logica.js';
@@ -195,13 +196,13 @@ export function Wrapped() {
         <${SomStories} key=${fase.r} trilha=${fase.r.trilha} alvo=${stories} aoLigar=${() => ligarCapas(fase.r.dados, fase.exemplo)} />
         <div class="compartilhar"><div class="acoes">
           <button type="button" class="btn btn-verde" onClick=${png} disabled=${baixando}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" /></svg>${baixando ? 'Gerando…' : 'Baixar pôster'}</button>
-          <button type="button" class="btn btn-borda superficie" onClick=${() => stories.current?.querySelector('.st-player')?.dispatchEvent(new Event('st-replay'))}>${ICONE.repetir}Ver de novo</button>
+          <button type="button" class="btn btn-borda superficie" onClick=${() => stories.current?.querySelector('.st-player')?.dispatchEvent(new Event('st-replay'))}>${ICONE.repetir}Ver de novo</button><${SalvarStory} alvo=${stories} />
           <button type="button" class="btn btn-borda superficie" onClick=${apagarCapas}>Apagar dados guardados</button>
         </div>
         ${aviso && html`<p ref=${chegarPouco} class="nota" role="status">${aviso}</p>`}
         ${MEDIR_FPS && html`<p class="nota">Montado em ${segundos(fase.ms)} s.</p>`}
         <${Dock} alvo=${stories} aoPoster=${png} ocupado=${baixando} comSom />
-        <p class="nota">Dica: no último story, tire um print para postar nos stories e chamar os amigos para comparar.</p></div>`}>
+        <p class="nota">Dica: com “Salvar este story”, qualquer story vira imagem para postar e chamar os amigos para comparar.</p></div>`}>
           <${CapasCtx.Provider} value=${capas}><${GenerosCtx.Provider} value=${generos}><${FraseCtx.Provider} value=${linhaArquetipo}>
             <${Player} key=${`${rodada.current}-${capas !== null}`} slides=${slides} rotulo=${`Wrapped de ${fase.r.nome}`} />
           <//><//><//>

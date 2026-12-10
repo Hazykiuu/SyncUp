@@ -12,6 +12,7 @@ import { SLIDES_DUPLA } from './stories/dupla.js';
 import { tiposDaDupla } from './stories/logica.js';
 import { Player } from './stories/player.js';
 import { Dock } from './stories/dock.js';
+import { SalvarStory } from './stories/foto.js';
 import { Palco } from './stories/palco.js';
 import { capaLocal, CapasCtx, chaveCapa, FraseCtx } from './stories/slides.js';
 import { iaDoApp } from './ia.js';
@@ -100,7 +101,7 @@ function Acoes({ d, csv, aoRepetir, alvo }) {
     <div class="compartilhar"><div class="acoes">
       <button type="button" class="btn btn-verde" onClick=${poster} disabled=${!!ocupado}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" /></svg>${ocupado === 'poster' ? 'Gerando…' : 'Baixar pôster'}</button>
       <button type="button" class="btn btn-borda superficie" onClick=${playlist} disabled=${!!ocupado}>${ocupado === 'playlist' ? 'Gerando…' : 'Playlist comum · CSV'}</button>
-      <button type="button" class="btn btn-borda superficie" onClick=${aoRepetir}>${ICONE.repetir}Ver de novo</button>
+      <button type="button" class="btn btn-borda superficie" onClick=${aoRepetir}>${ICONE.repetir}Ver de novo</button><${SalvarStory} alvo=${alvo} />
     </div>
     ${aviso && html`<p ref=${chegarPouco} class="nota" role="status">${aviso}</p>`}
     ${erro && html`<p ref=${chegarPouco} class="erro superficie" role="alert">Não deu certo: ${erro}</p>`}

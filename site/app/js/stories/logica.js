@@ -207,6 +207,9 @@ export function eras(anos, generoDe = new Map()) {
   return { lista: prontas, veredito };
 }
 
+// Identifica uma lista de eras: os títulos da IA só valem para as eras que os pediram.
+export const assinaturaEras = (lista) => lista.map((e) => `${e.tipo}:${e.rotulo}`).join('|');
+
 const nomeEra = (e) => (e.tipo === 'genero' ? e.rotulo : `a era ${e.rotulo}`);
 export const VEREDITO_ERAS = {
   fiel: { titulo: 'Fiel ao mesmo som', frase: (l) => `Desde ${l[0].de}, é ${nomeEra(l[0])}.` },

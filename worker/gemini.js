@@ -84,6 +84,33 @@ const CHAVES_BATALHA = {
   ouros_p2: (v) => inteiro(v) && v <= 50,
   rodadas_vencidas_p1: (v) => Array.isArray(v) && v.length >= 1 && v.length <= 3 && v.every(texto),
 };
+// Títulos das eras do gosto no Wrapped: um título por era, na mesma ordem; nada de ano, número ou nome da pessoa.
+const SISTEMA_ERAS = `Você dá nomes às eras do gosto musical de uma pessoa nos stories do SyncUp, o Wrapped da vida toda dela no Spotify.
+Recebe as eras em ordem; cada uma tem um rótulo (um gênero, ou o artista que dominou) e até 2 artistas dela.
+Para cada era, escreva um título em português do Brasil com até 24 caracteres, divertido e com personalidade, como o nome de uma fase da vida.
+Exemplos do tom (não copie): A fase da sofrência; Madrugadas de trap; Indie de quarto escuro; Rock de garagem.
+Os títulos devem ser diferentes entre si, mesmo quando um rótulo se repete. Não repita o rótulo sozinho como título.
+Sem números, sem anos, sem emoji, sem hashtag e sem aspas. Use só o que foi recebido; não invente fato.
+Responda exatamente um título por era, na mesma ordem.`;
+const ESQUEMA_ERAS = { type: 'OBJECT', properties: { titulos: { type: 'ARRAY', items: { type: 'STRING' } } }, required: ['titulos'] };
+const linha = (v) => texto(v) && v.length <= 60 && !/[\r\n]/.test(v);
+function erasValidas(dados) {
+  const eras = dados?.eras;
+  if (!Array.isArray(eras) || !eras.length || eras.length > 20) return null;
+  const ok = eras.every((e) => e && typeof e === 'object' && !Array.isArray(e)
+    && Object.keys(e).every((k) => ['rotulo', 'tipo', 'artistas'].includes(k))
+    && linha(e.rotulo) && ['genero', 'artista'].includes(e.tipo)
+    && Array.isArray(e.artistas) && e.artistas.length <= 2 && e.artistas.every(linha));
+  return ok ? eras : null;
+}
+async function perguntarTitulosEras(eras, chave, buscar) {
+  const r = await perguntar(SISTEMA_ERAS, `Eras: ${JSON.stringify(eras)}`, ESQUEMA_ERAS, chave, buscar);
+  if (r.status !== 200) return r;
+  const titulos = r.valor?.titulos;
+  // A conferência fina (tamanho, número, repetição) é do site; aqui só o formato e a quantidade.
+  if (!Array.isArray(titulos) || titulos.length !== eras.length) return { status: 502 };
+  return { status: 200, corpo: { titulos: titulos.map((t) => (typeof t === 'string' ? t.replace(/\s+/g, ' ').trim().slice(0, 80) : '')) } };
+}
 const validadorDeFatos = (chaves, obrigatorias) => (dados) => {
   const fatos = dados?.fatos;
   if (!fatos || typeof fatos !== 'object' || Array.isArray(fatos)) return null;
@@ -170,7 +197,7 @@ export async function atender(req, env, buscar = fetch) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cabecalhos(origem) });
   if (req.method !== 'POST') return json({ erro: 'método' }, 405, origem);
   const rota = new URL(req.url).pathname;
-  const ROTAS = { '/generos': [artistasValidos, perguntarGeneros], '/frase': [fatosValidos, perguntarFrase], '/frase-batalha': [fatosBatalhaValidos, perguntarFraseBatalha], '/frase-arquetipo': [fatosArquetipoValidos, perguntarFraseArquetipo] };
+  const ROTAS = { '/generos': [artistasValidos, perguntarGeneros], '/frase': [fatosValidos, perguntarFrase], '/frase-batalha': [fatosBatalhaValidos, perguntarFraseBatalha], '/frase-arquetipo': [fatosArquetipoValidos, perguntarFraseArquetipo], '/titulos-eras': [erasValidas, perguntarTitulosEras] };
   if (!Object.hasOwn(ROTAS, rota)) return json({ erro: 'rota' }, 404, origem);
   const [validar, perguntarRota] = ROTAS[rota];
   if (env.LIMITE) {

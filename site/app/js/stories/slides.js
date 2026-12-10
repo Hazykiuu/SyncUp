@@ -3,7 +3,7 @@ import { createContext, html, useContext, useEffect, useLayoutEffect, useRef, us
 import { AVISO_ARQUETIPOS } from '../calculo.js';
 import {
   ajustarCor, CORES_PADRAO, coresVivas, corReserva, dataBr, descobertasCurta, fmtNum, fmtPct, fraseConstancia, fraseRecorde,
-  fraseRepeticao, fraseSequencia, habitoDestaque, hashNome, mesAno, NOTA_APROX, aprox, eras, VEREDITO_ERAS, duelo,
+  fraseRepeticao, fraseSequencia, habitoDestaque, hashNome, mesAno, NOTA_APROX, aprox, eras, VEREDITO_ERAS, duelo, assinaturaEras,
 } from './logica.js';
 
 // Capas que já chegaram (Map chave → { url, link }), ou null com as capas desligadas.
@@ -11,6 +11,8 @@ import {
 export const CapasCtx = createContext(null);
 // Gêneros dos artistas pela IA (Map nome → gênero | null), ou null enquanto não chegam ou com a IA desligada.
 export const GenerosCtx = createContext(null);
+// Títulos das eras pela IA ({ assinatura, titulos }), ou null: sem eles, as eras ficam com o rótulo de sempre.
+export const TitulosErasCtx = createContext(null);
 // Frase da IA para o fim da Dupla e do Match (texto já com os nomes), ou null: fica só a frase fixa.
 export const FraseCtx = createContext(null);
 // Valor que chega depois (da IA) sem trocar o story que está na tela: só atualiza quando ele não está ativo.
@@ -489,8 +491,10 @@ const periodo = (e) => (e.de === e.ate ? String(e.de) : `${e.de}–${String(e.at
 export function Eras({ d, ativo, i }) {
   const generos = useFixo(useContext(GenerosCtx), ativo);
   const { lista, veredito } = eras(d.anos, generos || undefined);
+  const t = useFixo(useContext(TitulosErasCtx), ativo);
+  const titulos = t && t.assinatura === assinaturaEras(lista) ? t.titulos : [];
   const v = VEREDITO_ERAS[veredito], bloco = useRef(null);
-  useCaberCaixa(bloco, [d, lista.length]);
+  useCaberCaixa(bloco, [d, lista.length, titulos]);
   return html`<${Revelacao} tipo="eras" classe="mn-eras-slide" faixa=${FAIXA_VEREDITO[veredito]} i=${i} ativo=${ativo}
     deps=${[]} pergunta="Seu gosto mudou?"
     revela=${() => html`<div ref=${bloco} class="mn-eras-bloco">
@@ -500,9 +504,10 @@ export function Eras({ d, ativo, i }) {
       ${lista.length > 1 && html`<ol class="mn-eras">${lista.map((e, k) => html`
         <li class="mn-era" style=${{ '--k': k, '--c': `var(--logo-${(k % 4) + 1})` }}>
           <span class="mn-era-anos">${periodo(e)}</span>
-          <span class="mn-era-nome"><b>${e.tipo === 'genero' ? e.rotulo : `a era ${e.rotulo}`}</b>${e.artistas.length ? html`<small>${e.artistas.join(' · ')}</small>` : ''}</span>
+          ${titulos[k] ? html`<span class="mn-era-nome"><b>${titulos[k]}</b><small class="mn-era-linha">${[e.rotulo, e.artistas[0]].filter(Boolean).join(' · ')}</small></span>` : html`
+            <span class="mn-era-nome"><b>${e.tipo === 'genero' ? e.rotulo : `a era ${e.rotulo}`}</b>${e.artistas.length ? html`<small>${e.artistas.join(' · ')}</small>` : ''}</span>`}
         </li>`)}</ol>`}
-      ${lista.some((e) => e.tipo === 'genero') && html`<p class="mn-nota">Gêneros estimados por IA a partir dos seus artistas mais ouvidos.</p>`}
+      ${lista.some((e) => e.tipo === 'genero') && html`<p class="mn-nota">${titulos.some(Boolean) ? "Gêneros e títulos" : "Gêneros"} estimados por IA a partir dos seus artistas mais ouvidos.</p>`}
     </div>`} />`;
 }
 

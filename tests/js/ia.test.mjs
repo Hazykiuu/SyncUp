@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { cacheMemoria } from '../../site/app/js/capas.js';
-import { chaveArtista, criarIA, validarFrase } from '../../site/app/js/ia.js';
+import { chaveArtista, criarIA, validarFrase, validarTitulos } from '../../site/app/js/ia.js';
 
 const ENDERECO = 'https://syncup-ia.exemplo.workers.dev';
 const esperar = async () => {};
@@ -129,4 +129,23 @@ test('frase do arquétipo: sem pessoas, qualquer P1/P2 derruba a frase', () => {
   assert.equal(validarFrase('Coruja raiz: Dream e Ivory de madrugada.', fatos, []), 'Coruja raiz: Dream e Ivory de madrugada.');
   assert.equal(validarFrase('P1 é coruja.', fatos, []), null);
   assert.equal(validarFrase('Coruja de 3 da manhã.', fatos, []), null); // número inventado
+});
+
+test('títulos das eras: limpa aspas e descarta só o título ruim', () => {
+  const eras = [{ rotulo: 'trap' }, { rotulo: 'pop' }, { rotulo: 'Dream' }, { rotulo: 'mpb' }, { rotulo: 'trap' }, { rotulo: 'rock' }];
+  const t = validarTitulos(['"Madrugadas de trap"', 'Pop', 'a era Dream', 'MPB dos anos 2000', 'madrugadas de trap', 'Um título comprido demais para caber aqui'], eras);
+  assert.deepEqual(t, ['Madrugadas de trap', null, null, null, null, null]); // igual ao rótulo, número, repetido, longo
+  assert.equal(validarTitulos(['só um'], eras), null); // quantidade errada: tudo fora
+});
+
+test('títulos das eras: uma ida ao Worker, cache próprio, e nada com mais de 20 eras', async () => {
+  const eras = [{ rotulo: 'trap', tipo: 'genero', artistas: ['Matuê', 'Veigh'], de: 2020, horas: 9 }, { rotulo: 'Dream', tipo: 'artista', artistas: [] }];
+  const p = proxy([resposta(200, { titulos: ['Madrugadas de trap', 'Sonhando acordado'] })]);
+  const app = ia(p);
+  assert.deepEqual(await app.titulosEras(eras), ['Madrugadas de trap', 'Sonhando acordado']);
+  assert.deepEqual(await app.titulosEras(eras), ['Madrugadas de trap', 'Sonhando acordado']); // do cache
+  assert.equal(p.pedidos.length, 1);
+  assert.ok(p.pedidos[0].url.endsWith('/titulos-eras'));
+  assert.deepEqual(p.pedidos[0].corpo.eras[0], { rotulo: 'trap', tipo: 'genero', artistas: ['Matuê', 'Veigh'] }); // sem anos nem horas
+  assert.equal(await ia(proxy([])).titulosEras(Array(21).fill(eras[1])), null);
 });

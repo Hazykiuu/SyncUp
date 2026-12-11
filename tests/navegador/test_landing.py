@@ -10,8 +10,8 @@ def test_pagina_inicial_leva_ao_app(page, site_url):
     page.goto(f'{site_url}/')
     expect(page.locator('#jornada')).to_be_visible()
     expect(page.locator('section.respiro')).to_be_visible()
-    page.locator('.rodape-cta').get_by_role('link', name='Abrir o app').click()
-    expect(page).to_have_url(f'{site_url}/app/')
+    page.locator('.rodape-cta').get_by_role('link', name='Comparar com um amigo').click()
+    expect(page).to_have_url(f'{site_url}/app/#dupla')
     expect(page.locator('nav.nav-app')).to_be_visible()
 
 

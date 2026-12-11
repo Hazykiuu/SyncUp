@@ -199,7 +199,7 @@ export function Intro({ d, ativo, i }) {
       <span class="mn-kicker">SyncUp Wrapped · vida toda no ${d.aproximado ? 'Last.fm' : 'Spotify'}</span>
       <p class="mn-intro-periodo">${mesAno(d.inicio)} → ${mesAno(d.fim)}</p>
       <p class="mn-intro-horas"><b>${aprox(d.aproximado)}<${Contador} valor=${d.horas} ativo=${ativo && revelado} /></b><span>horas de música</span></p>
-      <p class="mn-intro-desc">Isso dá <strong>${fmtNum(dias, 1)} dias inteiros</strong> sem parar, em ${fmtNum(d.dias_com_musica)} ${d.dias_com_musica === 1 ? 'dia' : 'dias'} com música.</p>
+      <p class="mn-intro-desc">Isso dá <strong>${fmtNum(dias, 1)} dias inteiros</strong> só de música, em ${fmtNum(d.dias_com_musica)} ${d.dias_com_musica === 1 ? 'dia' : 'dias'} com música.</p>
       ${d.aproximado && html`<p class="mn-nota">${NOTA_APROX}</p>`}
     </div>`} />`;
 }
@@ -561,7 +561,7 @@ export function Resumo({ d, ativo, i }) {
       <${Barras3D} alturas=${LOGO.map(([h]) => h)} />
       <h2 class="mn-poster-nomes">${d.nome}</h2>
       <p class="mn-poster-pct mn-resumo-horas">${aprox(d.aproximado)}<${Contador} valor=${d.horas} ativo=${ativo} /></p>
-      <p class="mn-poster-frase"><mark>horas de música</mark> <span>${fmtNum(d.horas / 24)} dias sem parar</span></p>
+      <p class="mn-poster-frase"><mark>horas de música</mark> <span>${fmtNum(d.horas / 24)} dias inteiros só de música</span></p>
     <//>
     <${Entra} i=${2} classe="mn-poster-encarte">
       <div class="mn-resumo-artista">

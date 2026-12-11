@@ -562,3 +562,18 @@ def test_fila_do_palco_segue_o_player_depois_das_capas(page, site_url):
     expect(page.locator('.palco-fila:visible [aria-current=step] .palco-titulo')).to_have_count(1)
     fila = page.locator('.palco-fila:visible li')
     expect(fila.nth(atual - 1).locator('button')).to_have_attribute('aria-current', 'step')
+
+
+def test_story_aberto_pausado_mostra_o_quadro_final(page, site_url):
+    """QA-01: navegando com o story pausado, Top artistas, Top músicas e Trilha não ficam pretos."""
+    player = _abrir_exemplo(page, site_url, 'wrapped')
+    player.focus()
+    player.press(' ')
+    expect(player).to_have_class(re.compile(r'\bpausado\b'))
+    for tipo in ('top_artistas', 'top_musicas', 'trilha'):
+        while not player.locator(f'.st-slot.ativo .s-{tipo}').count():
+            player.press('ArrowRight')
+        titulo = player.locator('.st-slot.ativo :is(.mn-titulo, .mn-titulo-xl)').first
+        expect(titulo).to_be_visible()
+        page.wait_for_timeout(400)  # numa entrada congelada, a opacidade ficaria em 0 para sempre
+        assert titulo.evaluate('e => getComputedStyle(e).opacity') == '1', tipo

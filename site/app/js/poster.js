@@ -121,7 +121,7 @@ export async function desenharPoster(d, capas) {
   const ctx = canvas.getContext('2d');
   const tema = FAIXAS_MUNDO.alta, mEnc = 84, utilEnc = L - 2 * mEnc;
   const horasTxt = `${aprox(d.aproximado)}${fmtNum(d.horas)}`;
-  const diasTxt = `${fmtNum(d.horas / 24)} dias sem parar`, marcaTxt = 'horas de música';
+  const diasTxt = `${fmtNum(d.horas / 24)} dias inteiros só de música`, marcaTxt = 'horas de música';
 
   const medir = (e) => {
     const m = { e, hBarras: 220 * e };

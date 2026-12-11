@@ -92,3 +92,13 @@ export function separarConvites(textoColado) {
   }
   return codigos;
 }
+
+// Link do convite (Fase 6): ".../convite/#SYNCUP1.…". O código fica depois do "#": nunca chega ao servidor.
+export const linkDoConvite = (codigo, aqui = location.href) => `${new URL('../convite/', aqui)}#${codigo}`;
+// O app abre "#match/SYNCUP1.…" (a página do convite repassa para lá). Devolve o código, ou '' se não for convite.
+export function codigoDoEndereco(hash) {
+  if (!hash.startsWith('#match/')) return '';
+  let codigo;
+  try { codigo = decodeURIComponent(hash.slice('#match/'.length)).trim(); } catch { return ''; }
+  return QUALQUER_VERSAO.test(codigo) ? codigo : '';
+}

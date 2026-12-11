@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Te chamaram para um Match · SyncUp</title>
+<meta name="description" content="Alguém quer ver o quanto vocês combinam na música. Abra, envie o seu histórico do Spotify e veja o resultado em stories. Tudo roda no seu aparelho.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#121212">
+<!-- Prévia do WhatsApp: genérica de propósito. O convite vem depois do "#", que o robô da prévia nunca vê. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Te chamaram para um Match no SyncUp">
+<meta property="og:description" content="Alguém quer ver o quanto vocês combinam na música. Abra e veja em stories.">
+<meta property="og:image" content="https://hazykiuu.github.io/SyncUp/assets/inicio.jpg?v=2.1">
+<meta property="og:url" content="https://hazykiuu.github.io/SyncUp/convite/">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../estilo.css">
+<script>
+  // O convite segue para o app no próprio "#": nada dele passa pelo servidor.
+  if (/^#SYNCUP\d+\./.test(location.hash)) location.replace('../app/#match/' + location.hash.slice(1));
+</script>
+<style>
+  main { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: var(--e5, 1.5rem); box-sizing: border-box; }
+  .caixa { max-width: 28rem; }
+  .caixa h1 { font-size: clamp(2rem, 7vw, 2.8rem); line-height: 1.05; margin: 1.25rem 0 .75rem; }
+  .caixa p { color: var(--sub); line-height: 1.6; margin: 0 0 1.5rem; }
+</style>
+</head>
+<body>
+<main>
+  <div class="caixa">
+    <span class="marca"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>SyncUp</span>
+    <h1>Te chamaram para um Match.</h1>
+    <p>Este link deveria abrir o Match com o convite já colado. Se nada aconteceu, abra o Match e cole o código que a pessoa mandou.</p>
+    <a class="btn btn-verde" href="../app/#match">Abrir o Match <span class="seta" aria-hidden="true">→</span></a>
+  </div>
+</main>
+</body>
+</html>

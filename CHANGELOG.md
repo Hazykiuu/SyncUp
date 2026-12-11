@@ -9,6 +9,7 @@
 - Wrapped: cada era do gosto ganha um título curto da IA ("Madrugadas de trap"), com o gênero e um artista na linha de baixo. Sem a IA, ou com um título ruim, a era fica com o rótulo de sempre.
 - Wrapped: story "Cemitério de obsessões", com até 3 artistas que já foram top 5 de um ano e estão há 2 anos ou mais fora do seu top 10, com o ano de pico e desde quando sumiram.
 - Dupla: botão "Copiar playlist", com as 30 músicas em comum em texto, para colar numa conversa.
+- Match: "Copiar link do convite". Quem abre o link cai no Match com o convite já colado, e o WhatsApp mostra uma prévia própria. O convite vai depois do "#" do link, então não passa por nenhum servidor. "Copiar o código" continua.
 
 ### Mudado
 

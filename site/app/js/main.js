@@ -135,7 +135,8 @@ function App() {
   const [comCapas, setComCapas] = useState(capasESom);
   // As telas ficam montadas (hidden): trocar de aba não perde o resultado.
   // Só hash conhecido troca de modo: "Pular para o conteúdo" (#principal) fica onde a pessoa está.
-  const lerModo = (atual = 'dupla') => ({ '#wrapped': 'wrapped', '#batalha': 'batalha', '#match': 'match', '#dupla': 'dupla', '': 'dupla' })[location.hash] ?? atual;
+  // "#match/SYNCUP1.…" é o link de um convite: abre o Match (match-tela.js põe o código na caixa).
+  const lerModo = (atual = 'dupla') => (location.hash.startsWith('#match/') ? 'match' : ({ '#wrapped': 'wrapped', '#batalha': 'batalha', '#match': 'match', '#dupla': 'dupla', '': 'dupla' })[location.hash] ?? atual);
   const [modo, setModo] = useState(() => lerModo());
   const modoAtual = useRef(modo); // o efeito abaixo roda uma vez só e não enxerga o `modo` novo
   useEffect(() => {

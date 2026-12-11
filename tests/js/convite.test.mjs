@@ -63,3 +63,13 @@ test('convite de versão futura pede atualização e não estraga o anterior', a
   assert.deepEqual(separarConvites(`${atual}\n${futuro}`), [atual, futuro]);
   assert.equal((await lerConvite(atual)).nome, 'Teste');
 });
+
+test('link do convite: o código vai depois do # e o app o lê de volta', async () => {
+  const { linkDoConvite, codigoDoEndereco } = await import('../../site/app/js/convite.js');
+  const c = await gerarConvite(perfil);
+  const link = linkDoConvite(c, 'https://hazykiuu.github.io/SyncUp/app/');
+  assert.equal(link, `https://hazykiuu.github.io/SyncUp/convite/#${c}`);
+  assert.equal(codigoDoEndereco(`#match/${new URL(link).hash.slice(1)}`), c);
+  assert.equal(codigoDoEndereco(`#match/${encodeURIComponent(c)}`), c);
+  for (const ruim of ['#match', '#match/', '#match/oi', '#dupla', '#match/%E0%A4%A']) assert.equal(codigoDoEndereco(ruim), '', ruim);
+});

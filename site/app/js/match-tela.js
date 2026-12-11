@@ -16,7 +16,7 @@ import { Faixas, Nomes, slidesDoMatch } from './stories/match.js';
 import { Player } from './stories/player.js';
 import { fmtNum } from './stories/logica.js';
 import { abrirWorker } from './worker.js';
-import { separarConvites } from './convite.js';
+import { codigoDoEndereco, linkDoConvite, separarConvites } from './convite.js';
 
 const SEM_RESPOSTA = 'o SyncUp parou de responder, provavelmente por falta de memória. Recarregue a página e tente com menos pessoas.';
 const DEMO = [['demo-wrapped.zip', 'Rafa'], ['demo-bruno.zip', 'Lu'], ['demo-carla.zip', 'Teo'], ['demo-davi.zip', 'Nina']];
@@ -115,15 +115,18 @@ function MeuConvite({ opcoes, rodar, ocupado }) {
     setAviso(''); setCodigo('');
     try { setCodigo(await rodar({ tipo: 'convite', arquivos, nome: nome.trim() || 'Eu', opcoes })); } catch (e) { if (e.name !== 'AbortError') setAviso(`Não deu certo: ${e.message}`); }
   };
-  const copiar = async () => {
-    try { await navigator.clipboard.writeText(codigo); setAviso('Código copiado. Mande para quem vai fazer o Match.'); } catch { setAviso('Não deu para copiar sozinho: selecione o código e copie.'); }
+  const copiar = async (texto, ok) => {
+    try { await navigator.clipboard.writeText(texto); setAviso(ok); } catch { setAviso('Não deu para copiar sozinho: selecione o código e copie.'); }
   };
   return html`<details class="superficie detalhe match-convite"><summary>Gerar o meu convite</summary>
     <p class="nota">Quem não está com você manda um código em vez do ZIP. O código leva só os rankings (top artistas e músicas): o histórico, os horários e o resto ficam no seu aparelho.</p>
     <${Pessoa} rotulo="Eu" titulo="Seu histórico" cor="lut" exemplo="Seu nome" nome=${nome} aoMudarNome=${setNome} arquivos=${arquivos} aoMudarArquivos=${setArquivos} desabilitado=${ocupado} aoEstado=${avisarLeitura(0)} />
     <button type="button" class="btn btn-borda superficie" onClick=${gerar} disabled=${ocupado || lendo || !arquivos.length}>Gerar o código</button>
     ${codigo && html`<label class="match-codigo"><span>Seu convite</span><textarea readonly rows="3" onFocus=${(e) => e.target.select()}>${codigo}</textarea></label>
-      <button type="button" class="btn btn-verde" onClick=${copiar}>Copiar o código</button>`}
+      <div class="acoes-convite">
+        <button type="button" class="btn btn-verde" onClick=${() => copiar(linkDoConvite(codigo), 'Link copiado. Quem abrir cai no Match com o seu convite já colado.')}>Copiar link do convite</button>
+        <button type="button" class="btn btn-borda superficie" onClick=${() => copiar(codigo, 'Código copiado. Mande para quem vai fazer o Match.')}>Copiar o código</button>
+      </div>`}
     ${aviso && html`<p class="nota" role="status">${aviso}</p>`}
   </details>`;
 }
@@ -151,7 +154,16 @@ export function Match() {
       setFase({ tipo: 'erro', mensagem: 'O Match parou quando você trocou de modo. É só começar de novo.' });
     };
     addEventListener('hashchange', sair);
-    return () => { removeEventListener('hashchange', sair); cancelar(); };
+    // Link de convite: o código entra na caixa (sem repetir) e sai do endereço, para não ficar no histórico.
+    const doLink = () => {
+      const codigo = codigoDoEndereco(location.hash);
+      if (!location.hash.startsWith('#match/')) return;
+      history.replaceState(null, '', `${location.pathname}${location.search}#match`);
+      if (codigo) setConvites((atual) => (separarConvites(atual).includes(codigo) ? atual : [atual.trim(), codigo].filter(Boolean).join('\n')));
+    };
+    doLink();
+    addEventListener('hashchange', doLink);
+    return () => { removeEventListener('hashchange', sair); removeEventListener('hashchange', doLink); cancelar(); };
   }, []);
 
   // Uma requisição num Worker só dela (o navegador devolve a memória ao fechar).

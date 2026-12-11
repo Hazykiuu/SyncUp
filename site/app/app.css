@@ -99,7 +99,7 @@ a.nav-item:active svg { scale: .92; }
 .avatar { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; font-weight: 900; color: #000; }
 .avatar.verde { background: var(--verde); } .avatar.roxo { background: var(--roxo); }
 /* Batalha: cada pessoa tem a sua cor (--lut, em batalha.js); texto sobre ela é preto. */
-.pessoa.lut { --cor: var(--lut); } .avatar.lut { background: var(--lut); }
+.pessoa.lut { --cor: var(--lut, var(--verde)); } .avatar.lut { background: var(--lut, var(--verde)); }
 .lutador { display: flex; flex-direction: column; }
 .tirar-lutador { margin-left: auto; }
 /* Cartão novo entra pequeno e transparente (150 ms); "menos movimento" desliga no estilo.css. */
@@ -265,6 +265,7 @@ textarea.entrada { resize: vertical; }
 @media (hover: hover) { .sub-abas button:not([aria-selected="true"]):hover, .dp-alternador button:not([aria-pressed="true"]):hover { color: var(--texto); border-color: rgba(255, 255, 255, .28); } }
 .sub-abas button { position: relative; flex: none; min-height: 44px; padding: 0 var(--e3); border-radius: var(--r-campo); font-weight: 800; color: var(--sub); border: 1px solid transparent; }
 .sub-abas button[aria-selected="true"] { color: var(--texto); }
+@media (max-width: 479px) { .sub-abas { gap: var(--e1); } .sub-abas button { padding: 0 .4rem; } .sub-abas button::after { inset-inline: .4rem; } } /* as 3 abas cabem em 360 px */
 /* Aba escolhida com forma, não só cor: um traço embaixo do nome (borda, que o alto contraste mantém). */
 /* Lado do disco: a aba ativa ganha o sulco embaixo, que cresce do meio. */
 .sub-abas button::after { content: ''; position: absolute; inset: auto var(--e3) 6px; border-bottom: 2px solid currentColor; scale: 0 1; transition: scale .25s cubic-bezier(.2, .8, .2, 1); }
@@ -370,6 +371,8 @@ textarea.entrada { resize: vertical; }
 .tabela-rolagem caption { text-align: left; font-weight: 800; padding: var(--e2); }
 .tabela-rolagem th, .tabela-rolagem td { padding: var(--e2) var(--e3); text-align: left; border-bottom: 1px solid var(--linha); white-space: nowrap; }
 .tabela-rolagem th { color: var(--sub); font-weight: 700; }
+.tabela-rolagem.transposta td { white-space: normal; overflow-wrap: anywhere; } .tabela-rolagem.transposta td:first-child { overflow-wrap: normal; hyphens: auto; } /* SHA-256 e nome de arquivo quebram em vez de alargar */
+.placar thead th { white-space: normal; min-width: 6.5rem; vertical-align: bottom; } /* títulos longos dos temas quebram em vez de alargar o placar */
 .compartilhar { display: flex; flex-direction: column; gap: var(--vao); }
 .compartilhar .acoes { display: flex; flex-wrap: wrap; gap: var(--e3); }
 .nucleo { min-width: 0; }

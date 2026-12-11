@@ -1,6 +1,8 @@
 // Leitura do Histórico Estendido do Spotify no navegador.
 // Sem DOM: roda no Worker do Wrapped e no Node (testes de paridade com o Python).
 
+import { TEMPO_MINIMO_PLAY_MS } from './calculo.js';
+
 export const LIMITE_BYTES = 1024 ** 3; // o mesmo teto do Python: barra zip bomb antes de descompactar
 // Cada JSON do ZIP vira um bloco único de memória; acima disso o celular (iOS) fecha a aba.
 // shortcut: 64 MB = 4× o maior arquivo real do Spotify (~15 MB); subir se o Spotify mudar o tamanho.
@@ -191,11 +193,12 @@ function iguais(a, b) {
  * `arquivos`: [{ nome, bytes: Uint8Array }]. `opcoes`: as do app (fuso, musicas, artistas, varios, deduplicar).
  * Colunas: utc e local (ms), ms, musica, artista, uri, pulada, aleatorio, offline, plataforma, motivo.
  */
-// Resumo para o cartão de upload: primeiro e último play (hora local, em ms) e quantas reproduções válidas.
+// Resumo para o cartão de upload: primeiro e último play (hora local, em ms) e as reproduções de 30 s ou mais,
+// as mesmas que contam nos rankings (a landing promete tirar as de menos de 30 s).
 export function resumo(c) {
-  let inicio = Infinity, fim = -Infinity;
-  for (const t of c.local) { if (t < inicio) inicio = t; if (t > fim) fim = t; }
-  return c.local.length ? { inicio, fim, plays: c.local.length } : null;
+  let inicio = Infinity, fim = -Infinity, plays = 0;
+  c.local.forEach((t, i) => { if (t < inicio) inicio = t; if (t > fim) fim = t; if (c.ms[i] >= TEMPO_MINIMO_PLAY_MS) plays++; });
+  return c.local.length ? { inicio, fim, plays } : null;
 }
 
 export async function lerHistorico(arquivos, opcoes = {}) {

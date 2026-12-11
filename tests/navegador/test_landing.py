@@ -64,3 +64,19 @@ def test_anel_de_capas_usa_as_guardadas_no_aparelho(page, site_url):
     expect(page.locator('.respiro-giro img').first).to_have_attribute(
         'src', 'https://i.scdn.co/image/t0'
     )
+
+
+def test_pagina_404_leva_ao_app_e_ao_inicio(page, site_url):
+    """QA-21: a 404 é autônoma e os links saem da raiz do site, mesmo num endereço aninhado."""
+    page.goto(f'{site_url}/404.html')
+    expect(page.get_by_role('link', name='Página inicial')).to_have_attribute('href', '/')
+    page.get_by_role('link', name='Abrir o app').click()
+    expect(page).to_have_url(f'{site_url}/app/')
+
+
+def test_menu_do_celular_tem_o_github(page, site_url):
+    """QA-19: o menu do celular tem o mesmo GitHub do topo."""
+    page.goto(site_url)
+    expect(
+        page.locator('#menu nav').get_by_role('link', name='GitHub', include_hidden=True)
+    ).to_have_count(1)

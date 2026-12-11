@@ -1,7 +1,7 @@
 // Resultado da Dupla: os stories no topo (dados de `r.dupla`) e os detalhes em abas embaixo.
 // Nas abas, o HTML ainda vem pronto do núcleo (textos externos já escapados lá).
 import { html, useEffect, useMemo, useRef, useState } from 'preact-htm';
-import { criarBuscador } from './capas.js';
+import { buscadorDoApp } from './capas.js';
 import { chegar, chegarPouco } from './chegada.js';
 import { ligarCorrida } from './corrida.js';
 import { pedidosCapasDupla } from './dupla.js';
@@ -21,7 +21,6 @@ import { fatosDupla } from './stories/logica.js';
 // Capas e som da Dupla respeitam o checkbox "Capas e som"; o "Ver um exemplo" usa capas locais sem rede.
 const NOTA_DUPLA = 'Para as capas e o som, o SyncUp envia códigos das músicas para o Spotify, nomes dos artistas dos stories para o MusicBrainz e para a Apple (iTunes) e nomes das músicas para a Apple, além do seu endereço IP. Para a frase final, o nível, a %, quantos artistas em comum (até 3 nomes) e os minutos ouvindo juntos vão para a IA do Google (Gemini), por um servidor do SyncUp que não guarda nada, sem os nomes de vocês. Os históricos e os nomes de vocês não saem do aparelho. Capas e fotos: Spotify · Trechos: iTunes.';
 const LASTFM = 'lastfm:';
-let buscador = null;
 
 // `liga(el)` roda depois de montar e devolve a limpeza (a corrida para ao sair da aba ou trocar de resultado).
 function Html({ conteudo, classe = '', liga }) {
@@ -30,13 +29,16 @@ function Html({ conteudo, classe = '', liga }) {
   return html`<div ref=${el} class=${`nucleo ${classe}`} dangerouslySetInnerHTML=${{ __html: conteudo }} />`;
 }
 
-function Tabela({ titulo, tabela }) {
+// Link vira "Abrir" (a URL inteira alargava a tabela); `transposta` põe uma pessoa por coluna (Diagnóstico).
+const celula = (v) => (typeof v === 'string' && /^https:\/\//.test(v) ? html`<a href=${v} target="_blank" rel="noopener">Abrir</a>` : v);
+function Tabela({ titulo, tabela, transposta = false }) {
   if (!tabela || !tabela.linhas.length) return null;
+  if (transposta) tabela = { colunas: [tabela.colunas[0], ...tabela.linhas.map((l) => l[0])], linhas: tabela.colunas.slice(1).map((c, k) => [c, ...tabela.linhas.map((l) => l[k + 1])]) };
   return html`
-    <div class="tabela-rolagem superficie" role="region" aria-label=${titulo} tabindex="0">
+    <div class=${`tabela-rolagem superficie${transposta ? ' transposta' : ''}`} role="region" aria-label=${titulo} tabindex="0">
       <table><caption>${titulo}</caption>
         <thead><tr>${tabela.colunas.map((c) => html`<th scope="col">${c}</th>`)}</tr></thead>
-        <tbody>${tabela.linhas.map((l) => html`<tr>${l.map((v) => html`<td>${v}</td>`)}</tr>`)}</tbody>
+        <tbody>${tabela.linhas.map((l) => html`<tr>${l.map((v) => html`<td>${celula(v)}</td>`)}</tr>`)}</tbody>
       </table>
     </div>`;
 }
@@ -130,7 +132,7 @@ export function Resultado({ r, exemplo = false }) {
       return;
     }
     const meu = r;
-    buscador ??= criarBuscador();
+    const buscador = buscadorDoApp();
     setEstadoCapas({ r: meu, mapa: new Map() });
     iaDoApp().frase(fatosDupla(d), [d.a.nome, d.b.nome]).then((f) => { if (f && meu === atual.current) setEstadoFrase({ r: meu, frase: f }); });
     for (const { item, tipo } of pedidosCapasDupla(d)) {
@@ -189,7 +191,7 @@ export function Resultado({ r, exemplo = false }) {
       <p class="nota">Quase juntos (até 1 h de distância): <b>${r.quase.artistas.toLocaleString('pt-BR')}</b> pares com o mesmo artista e <b>${r.quase.musicas.toLocaleString('pt-BR')}</b> com a mesma música.</p>
       <details class="superficie detalhe"><summary>Exemplos de quase juntos</summary><${Tabela} titulo="Mesmo artista" tabela=${t.quase_artistas} /><${Tabela} titulo="Mesma música" tabela=${t.quase_musicas} /></details>
       <${Tabela} titulo="Contribuição de cada artista ao cosseno" tabela=${t.contribuicoes} /><${Tabela} titulo="Diversidade" tabela=${t.diversidade} />
-      <${Tabela} titulo="Minutos por execução" tabela=${t.estatisticas} /><${Tabela} titulo="Diagnóstico dos arquivos" tabela=${t.diagnostico} /><${Tabela} titulo="Playlist comum" tabela=${t.playlist} />
+      <${Tabela} titulo="Minutos por execução" tabela=${t.estatisticas} /><${Tabela} titulo="Diagnóstico dos arquivos" tabela=${t.diagnostico} transposta /><${Tabela} titulo="Playlist comum" tabela=${t.playlist} />
       <p class="nota">As tabelas mostram as 20 primeiras linhas. A playlist inteira está no botão “Playlist comum · CSV”, logo abaixo dos stories.</p>`,
   ];
   return html`

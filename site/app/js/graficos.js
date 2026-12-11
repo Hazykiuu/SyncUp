@@ -76,7 +76,7 @@ const TRACOS = [
 
 function Tracos({ g, d, nomes }) {
   const { limiares } = g.tracos;
-  return html`<${Cartao} id="gr-t-tracos" titulo=${d.tracos} sub="Regras experimentais: o risco branco marca a partir de quanto conta como traço.">
+  return html`<${Cartao} id="gr-t-tracos" titulo=${d.tracos} sub="Regras experimentais: o risco branco marca a partir de quanto conta como traço. São regras próprias da Dupla, no período em comum, e não as do arquétipo do Wrapped.">
     <ul class="gr-tracos" aria-hidden="true">${TRACOS.map(([nome, frase], i) => html`<li>
       <p class="gr-traco-nome">${nome}<small>${frase} Conta como traço a partir de ${limiares[i]}%.</small></p>
       ${LADOS.map((lado, k) => {

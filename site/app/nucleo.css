@@ -84,7 +84,9 @@
 @media (max-width: 1000px) {
   .su-race-lanes { grid-template-columns: 1fr; }
 }
-@media (max-width: 640px) {
+/* Pela largura do cartão, não da tela: lado a lado (900–1300 px) o cartão também fica estreito. */
+.su-tracklist-card { container-type: inline-size; }
+@container (max-width: 440px) {
   .su-tracklist a { grid-template-columns: 26px 40px minmax(0, 1fr) 54px; }
   .su-mini { display: none; }
 }

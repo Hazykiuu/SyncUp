@@ -3,11 +3,11 @@
 import { HISTORICO_CURTO } from './calculo.js';
 import { html, useMemo, useRef, useState } from 'preact-htm';
 import { AVISO_ARQUETIPOS, formatarValor, REGRAS } from './calculo.js';
-import { criarBuscador } from './capas.js';
+import { buscadorDoApp } from './capas.js';
 import { iaDoApp } from './ia.js';
 import { chegar, chegarPouco, mostrarResultado } from './chegada.js';
 import { avisoPoster, compartilhar, desenharPoster, segundos } from './poster.js';
-import { Pessoa, Processando } from './envio.js';
+import { Pessoa, Processando, useLeituras, useLimparErro } from './envio.js';
 import { Aurometro } from './aurometro.js';
 import { armazemLastfm, chave as chaveLastfm } from './lastfm.js';
 import { Opcoes, PADRAO } from './opcoes.js';
@@ -70,7 +70,6 @@ function marcarCapasLastfm(d, capas) {
 }
 
 // Criado quando os stories ligam capas e som: antes disso nem o IndexedDB é aberto.
-let buscador = null;
 let ia = null; // gêneros pela IA (eras do gosto), criada ao ligar as capas
 
 export function Wrapped() {
@@ -78,6 +77,8 @@ export function Wrapped() {
   const [arquivos, setArquivos] = useState([]);
   const [opcoes, setOpcoes] = useState(PADRAO);
   const [fase, setFase] = useState({ tipo: 'parado' });
+  useLimparErro(setFase, [nome, arquivos]);
+  const [lendo, avisarLeitura] = useLeituras();
   const [baixando, setBaixando] = useState(false);
   const [aviso, setAviso] = useState('');
   const [capas, setCapas] = useState(null); // null = desligadas; Map chave → { url, link }
@@ -95,7 +96,7 @@ export function Wrapped() {
     // Exemplo: capas locais, sem rede (os artistas são inventados; o MusicBrainz poderia achar outra pessoa).
     if (exemplo) { setCapas(new Map(pedidos(d).map(({ item, tipo }) => [chaveCapa(item, tipo), { url: capaLocal(item) }]))); return; }
     const minha = rodada.current;
-    buscador ??= criarBuscador();
+    const buscador = buscadorDoApp();
     setCapas(new Map());
     // Eras do gosto: um pedido à IA com os artistas dos anos (o exemplo não vai: os artistas são inventados).
     if (d.anos.length > 1) {
@@ -148,11 +149,10 @@ export function Wrapped() {
       mostrarResultado(() => setFase({ tipo: 'resultado', r, ms: performance.now() - inicio, exemplo }), 'resultado-wrapped');
     } catch (e) { if (!signal.aborted && e.name !== 'AbortError') setFase({ tipo: 'erro', mensagem: e.message }); }
   };
-  const montar = () => { ultima.current = 'montar'; destravarSom(); return rodar(() => Promise.all(arquivos.map(async (f) => ({ nome: f.name, bytes: await f.arrayBuffer() }))), nome || 'Você'); };
+  const montar = () => { ultima.current = 'montar'; destravarSom(); return rodar(() => Promise.all(arquivos.map(async (f) => ({ nome: f.name, bytes: await f.arrayBuffer() }))), nome.trim() || 'Você'); };
   const demo = () => {
     ultima.current = 'demo';
     destravarSom();
-    setNome(DEMO); setArquivos([]);
     rodar(async () => {
       const resposta = await fetch('demo-wrapped.zip').catch(() => null);
       if (!resposta?.ok) throw new Error('Não deu para baixar o exemplo. Confira a internet e tente de novo.');
@@ -163,7 +163,7 @@ export function Wrapped() {
   const apagarCapas = async () => {
     // Ação que não tem volta: confirma antes (a busca refaz tudo, mas leva tempo e usa a rede).
     if (!confirm('Apagar as capas, as fotos, os gêneros e as escutas do Last.fm guardados neste navegador? Na próxima vez elas serão buscadas de novo.')) return;
-    buscador ??= criarBuscador();
+    const buscador = buscadorDoApp();
     ia = iaDoApp();
     await Promise.all([buscador.apagarTudo(), ia.apagarTudo(), armazemLastfm().apagarTudo()]);
     setAviso('Dados guardados apagados deste navegador.');
@@ -184,11 +184,11 @@ export function Wrapped() {
   return html`
     <${Aurometro} />
     <div class="pessoas uma">
-      <${Pessoa} rotulo="♪" titulo="Seu histórico" cor="verde" nome=${nome} aoMudarNome=${setNome} arquivos=${arquivos} aoMudarArquivos=${setArquivos} desabilitado=${ocupado} />
+      <${Pessoa} rotulo="♪" titulo="Seu histórico" cor="verde" nome=${nome} aoMudarNome=${setNome} arquivos=${arquivos} aoMudarArquivos=${setArquivos} desabilitado=${ocupado} aoEstado=${avisarLeitura(0)} />
     </div>
     <${Opcoes} valor=${opcoes} aoMudar=${setOpcoes} desabilitado=${ocupado} comPeriodo=${false} />
     <div class="barra-acao">
-      <button type="button" class="btn btn-verde" onClick=${montar} disabled=${ocupado || !arquivos.length}>
+      <button type="button" class="btn btn-verde" onClick=${montar} disabled=${ocupado || lendo || !arquivos.length}>
         ${ocupado ? 'Montando…' : 'Montar meu Wrapped'}<span class="seta" aria-hidden="true">→</span></button>
       <button type="button" class="btn btn-borda superficie" onClick=${demo} disabled=${ocupado}>Ver um exemplo</button>
     </div>

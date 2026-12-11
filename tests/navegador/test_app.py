@@ -458,3 +458,122 @@ def test_dupla_copia_a_playlist_comum(page, site_url):
     linhas = texto.split('\n')
     assert linhas[0].startswith('Nossa playlist em comum (') and linhas[1].startswith('1. ')
     assert 2 <= len(linhas) <= 31 and ' — ' in linhas[1]
+
+
+def _convites(pagina, *nomes):
+    """Gera convites no próprio navegador, com rankings sintéticos."""
+    return pagina.evaluate(
+        """async (nomes) => { const { gerarConvite } = await import('./js/convite.js');
+        const artistas = ['Zé', 'Lia', 'Banda Azul', 'Coro', 'Trio Sol', 'Duo Mar', 'Ana Voz', 'Rio', 'Céu', 'Nó'];
+        const p = (nome, k) => ({ nome, top_artistas: { short_term: artistas.slice(k), medium_term: artistas.slice(k), long_term: artistas.slice(k) },
+          top_musicas: { short_term: [{ musica: 'Uma', artista: 'Zé' }], medium_term: [], long_term: [] } });
+        return Promise.all(nomes.map((n, k) => gerarConvite(p(n, k)))); }""",
+        list(nomes),
+    )
+
+
+def test_match_so_com_convites_e_erro_some_ao_editar(page, site_url, erros):
+    """QA-04 e QA-05a: dois convites sem ZIP bastam; o nome repetido avisa e o aviso some ao editar."""
+    page.goto(f'{site_url}/app/#match')
+    caixa = page.locator('.match-colar textarea')
+    botao = page.get_by_role('button', name='Ver quem combina')
+    repetidos = _convites(page, 'Ana', 'ana')
+    caixa.fill('\n'.join(repetidos))
+    expect(botao).to_be_enabled()
+    botao.click()
+    alerta = page.locator('[role=alert]:visible')
+    expect(alerta).to_contain_text('nome diferente', timeout=TEMPO)
+    erros[:] = [
+        e for e in erros if 'nome diferente' not in e
+    ]  # o Worker registra o erro esperado no console
+    caixa.fill('\n'.join(_convites(page, 'Ana', 'Bia')))
+    expect(alerta).to_have_count(0)
+    botao.click()
+    expect(page.locator('.resultado .st-player:visible').first).to_be_visible(timeout=TEMPO)
+
+
+def test_trocar_de_modo_volta_ao_topo(page, site_url):
+    """QA-18: o modo novo começa do topo."""
+    page.goto(f'{site_url}/app/#dupla')
+    page.evaluate('scrollTo(0, 600)')
+    page.goto(f'{site_url}/app/#wrapped')
+    page.wait_for_function('scrollY === 0', timeout=5_000)
+
+
+def test_dupla_em_360px_abas_e_diagnostico_cabem(page, site_url):
+    """QA-10: em 360 px as três abas cabem e o Diagnóstico não alarga a página nem a caixa."""
+    page.set_viewport_size({'width': 360, 'height': 800})
+    _abrir_exemplo(page, site_url, 'dupla')
+    abas = page.locator('.sub-abas:visible')
+    fim = abas.evaluate(
+        'a => Math.max(...[...a.children].map((b) => b.getBoundingClientRect().right))'
+    )
+    assert fim <= abas.bounding_box()['x'] + abas.bounding_box()['width']
+    page.get_by_role('tab', name='Detalhes técnicos').locator('visible=true').click()
+    diag = page.get_by_role('region', name='Diagnóstico dos arquivos').locator('visible=true')
+    assert diag.evaluate('d => d.scrollWidth <= d.clientWidth')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+
+
+def test_arquivo_que_nao_abre_trava_o_botao(page, site_url, tmp_path):
+    """QA-05b: com um arquivo que não abriu, o botão principal espera; tirar o arquivo destrava."""
+    ruim = tmp_path / 'outro.json'
+    ruim.write_text('[{"x": 1}]', encoding='utf-8')
+    page.goto(f'{site_url}/app/#dupla')
+    page.locator('#nome-A').fill('Ana')
+    lado_a = page.get_by_role('region', name='Lado A')
+    lado_a.locator('input[type=file]').set_input_files(ruim)
+    expect(lado_a.get_by_role('alert').first).to_be_visible(timeout=TEMPO)
+    page.get_by_role('region', name='Lado B').locator('input[type=file]').set_input_files(
+        SITE / 'app' / 'demo-bruno.zip'
+    )
+    botao = page.get_by_role('button', name='Comparar').locator('visible=true')
+    expect(botao).to_be_disabled()
+    expect(page.locator('#dica-comparar')).to_contain_text('não abriu')
+    lado_a.get_by_role('button', name='Tirar outro.json').click()
+    lado_a.locator('input[type=file]').set_input_files(SITE / 'app' / 'demo-wrapped.zip')
+    expect(botao).to_be_enabled(timeout=TEMPO)
+
+
+def test_exemplo_nao_apaga_o_formulario_e_nome_perde_espacos(page, site_url):
+    """QA-20: "Ver um exemplo" deixa o que a pessoa digitou; o nome perde os espaços das pontas ao sair do campo."""
+    page.goto(f'{site_url}/app/#dupla')
+    campo = page.locator('#nome-A')
+    campo.fill('  Ana  ')
+    campo.blur()
+    expect(campo).to_have_value('Ana')
+    page.get_by_role('button', name='Ver um exemplo').locator('visible=true').click()
+    expect(page.locator('.resultado .st-player:visible').first).to_be_visible(timeout=TEMPO)
+    expect(campo).to_have_value('Ana')
+
+
+def test_fila_do_palco_segue_o_player_depois_das_capas(page, site_url):
+    """QA-06: no Wrapped o player remonta quando as capas chegam; a fila do palco segue o player novo."""
+    page.set_viewport_size({'width': 1300, 'height': 900})
+    _abrir_exemplo(page, site_url, 'wrapped')
+    page.wait_for_timeout(1_500)  # as capas do exemplo chegam e o player remonta
+    player = page.locator('.resultado .st-player:visible').first
+    player.focus()
+    player.press(' ')
+    expect(player).to_have_class(re.compile(r'\bpausado\b'))
+    player.press('ArrowRight')
+    player.press('ArrowRight')
+    atual = int(player.locator('.st-contador').inner_text().split('/')[0])
+    expect(page.locator('.palco-fila:visible [aria-current=step] .palco-titulo')).to_have_count(1)
+    fila = page.locator('.palco-fila:visible li')
+    expect(fila.nth(atual - 1).locator('button')).to_have_attribute('aria-current', 'step')
+
+
+def test_story_aberto_pausado_mostra_o_quadro_final(page, site_url):
+    """QA-01: navegando com o story pausado, Top artistas, Top músicas e Trilha não ficam pretos."""
+    player = _abrir_exemplo(page, site_url, 'wrapped')
+    player.focus()
+    player.press(' ')
+    expect(player).to_have_class(re.compile(r'\bpausado\b'))
+    for tipo in ('top_artistas', 'top_musicas', 'trilha'):
+        while not player.locator(f'.st-slot.ativo .s-{tipo}').count():
+            player.press('ArrowRight')
+        titulo = player.locator('.st-slot.ativo :is(.mn-titulo, .mn-titulo-xl)').first
+        expect(titulo).to_be_visible()
+        page.wait_for_timeout(400)  # numa entrada congelada, a opacidade ficaria em 0 para sempre
+        assert titulo.evaluate('e => getComputedStyle(e).opacity') == '1', tipo

@@ -39,6 +39,9 @@ export function Player({ slides, rotulo, aoMudar }) {
   // Para slides interativos (anos do story 11): pausar e retomar por um motivo próprio.
   const controle = { pausar: (motivo) => despachar({ tipo: 'PAUSAR', motivo }), retomar: (motivo) => despachar({ tipo: 'RETOMAR', motivo }) };
   const parado = pausado(estado);
+  // Story aberto já pausado: mostra o quadro final, não o 1º quadro de uma entrada congelada (tela preta).
+  const chegada = useRef({ i: estado.i, parado });
+  if (chegada.current.i !== estado.i) chegada.current = { i: estado.i, parado };
   // A classe .pausado (que o som.js observa) ignora o modo escondido: ao voltar para o modo, o som
   // só retoma no próximo movimento do story, como antes. O relógio usa `parado`, que conta tudo.
   const paradoVisivel = estado.fim || estado.motivos.some((m) => m !== 'escondido');
@@ -190,7 +193,7 @@ export function Player({ slides, rotulo, aoMudar }) {
           onClick=${() => despachar({ tipo: estado.fim ? 'REPLAY' : 'ALTERNAR' })}></button>
       </div>
       <div class="su-stories-frame">
-        ${slides.map((s, k) => html`<div class=${`st-slot${k === estado.i ? ' ativo' : ''}`} hidden=${k !== estado.i} key=${s.tipo}>${s.render({ ativo: k === estado.i, i: k, replay, controle })}</div>`)}
+        ${slides.map((s, k) => html`<div class=${`st-slot${k === estado.i ? ` ativo${chegada.current.parado ? ' quieto' : ''}` : ''}`} hidden=${k !== estado.i} key=${s.tipo}>${s.render({ ativo: k === estado.i, i: k, replay, controle })}</div>`)}
       </div>
     </div>`;
 }

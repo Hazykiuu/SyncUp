@@ -7,7 +7,7 @@ import { Batalha } from './batalha-tela.js';
 import { MAXIMO_PESSOAS } from './match.js';
 import { chave as chaveLastfm, limparLastfmVencido } from './lastfm.js';
 import { Match } from './match-tela.js';
-import { Pessoa, Processando } from './envio.js';
+import { ESPERA_LEITURA, Pessoa, Processando, useLeituras, useLimparErro } from './envio.js';
 import { Opcoes, PADRAO } from './opcoes.js';
 import { Resultado } from './resultado.js';
 import { TelaAtiva } from './stories/player.js';
@@ -28,8 +28,10 @@ function Dupla() {
   const [arquivos, setArquivos] = useState([[], []]);
   const [opcoes, setOpcoes] = useState(PADRAO);
   const [fase, setFase] = useState({ tipo: 'parado' });
+  useLimparErro(setFase, [nomes, arquivos]);
   const ocupado = fase.tipo === 'processando';
-  const pode = !ocupado && arquivos[0].length > 0 && arquivos[1].length > 0;
+  const [lendo, avisarLeitura] = useLeituras();
+  const pode = !ocupado && !lendo && arquivos[0].length > 0 && arquivos[1].length > 0;
   // Qual foi a última tentativa ("comparar" ou "demo"), para o "Tentar de novo" do erro. Guarda o tipo, não a
   // função: o botão chama a da renderização atual, com os arquivos e opções que a tela mostra agora.
   const ultima = useRef(null);
@@ -70,13 +72,12 @@ function Dupla() {
   const comparar = () => {
     ultima.current = 'comparar';
     destravarSom(); // dentro do clique, antes de qualquer espera: o iPhone só toca som destravado por um toque
-    rodar(() => Promise.all(arquivos.map(lerArquivos)), [nomes[0] || 'Pessoa A', nomes[1] || 'Pessoa B']);
+    rodar(() => Promise.all(arquivos.map(lerArquivos)), [nomes[0].trim() || 'Pessoa A', nomes[1].trim() || 'Pessoa B']);
   };
   // Dois históricos de exemplo (gerados por tools/empacotar_web.py): nenhum dado real.
   const demo = () => {
     ultima.current = 'demo';
     destravarSom();
-    setNomes(DEMO.map(([, nome]) => nome)); setArquivos([[], []]);
     rodar(() => Promise.all(DEMO.map(async ([arquivo]) => {
       const resposta = await fetch(arquivo).catch(() => null);
       if (!resposta?.ok) throw new Error('Não deu para baixar o exemplo. Confira a internet e tente de novo.');
@@ -88,15 +89,15 @@ function Dupla() {
 
   return html`
     <div class="pessoas">
-      <${Pessoa} rotulo="A" cor="verde" nome=${nomes[0]} aoMudarNome=${(v) => setNomes((n) => mudar(n, 0, v))} arquivos=${arquivos[0]} aoMudarArquivos=${(v) => setArquivos((a) => mudar(a, 0, v))} desabilitado=${ocupado} />
-      <${Pessoa} rotulo="B" cor="roxo" nome=${nomes[1]} aoMudarNome=${(v) => setNomes((n) => mudar(n, 1, v))} arquivos=${arquivos[1]} aoMudarArquivos=${(v) => setArquivos((a) => mudar(a, 1, v))} desabilitado=${ocupado} />
+      <${Pessoa} rotulo="A" cor="verde" nome=${nomes[0]} aoMudarNome=${(v) => setNomes((n) => mudar(n, 0, v))} arquivos=${arquivos[0]} aoMudarArquivos=${(v) => setArquivos((a) => mudar(a, 0, v))} desabilitado=${ocupado} aoEstado=${avisarLeitura(0)} />
+      <${Pessoa} rotulo="B" cor="roxo" nome=${nomes[1]} aoMudarNome=${(v) => setNomes((n) => mudar(n, 1, v))} arquivos=${arquivos[1]} aoMudarArquivos=${(v) => setArquivos((a) => mudar(a, 1, v))} desabilitado=${ocupado} aoEstado=${avisarLeitura(1)} />
     </div>
     <${Opcoes} valor=${opcoes} aoMudar=${setOpcoes} desabilitado=${ocupado} />
     <div class="barra-acao">
       <button type="button" class="btn btn-verde" onClick=${comparar} disabled=${!pode} aria-describedby="dica-comparar">
         ${ocupado ? 'Comparando…' : 'Comparar históricos'}<span class="seta" aria-hidden="true">→</span></button>
       <button type="button" class="btn btn-borda superficie" onClick=${demo} disabled=${ocupado}>Ver um exemplo</button>
-      <small id="dica-comparar">${arquivos[0].length && arquivos[1].length ? '' : 'Envie pelo menos um arquivo para cada pessoa.'}</small>
+      <small id="dica-comparar">${lendo && !ocupado ? ESPERA_LEITURA : arquivos[0].length && arquivos[1].length ? '' : 'Envie pelo menos um arquivo para cada pessoa.'}</small>
     </div>
     <div aria-live="polite">
       ${fase.tipo === 'processando' && html`<${Processando} etapa=${fase.etapa} aoCancelar=${cancelar} aoMontar=${chegarPouco} />`}
@@ -146,6 +147,7 @@ function App() {
       const antigo = modoAtual.current;
       modoAtual.current = novo;
       pausarSom(); // um só <audio> para os dois modos: troca de modo pausa, e quem voltar a andar retoma o seu
+      scrollTo(0, 0); // o modo novo começa do topo, não na altura em que o anterior estava
       if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { setModo(novo); return; }
       // Na ordem da barra (Dupla, Wrapped, Batalha, Match): para a direita o conteúdo entra pela direita e o clique sobe.
       const ordem = ['dupla', 'wrapped', 'batalha', 'match'], volta = ordem.indexOf(novo) < ordem.indexOf(antigo);

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Página não encontrada · SyncUp</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#121212">
+<!-- Autônoma: o GitHub Pages serve este arquivo em qualquer endereço que não existe, então nada aqui usa caminho relativo. -->
+<style>
+  /* Figtree do site; os dois endereços cobrem o Pages (/SyncUp/) e a raiz (servidor local). */
+  @font-face { font-family: 'Figtree'; src: url('/SyncUp/assets/Figtree.ttf') format('truetype'), url('/assets/Figtree.ttf') format('truetype'); font-weight: 300 900; font-display: swap; }
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 1.5rem; box-sizing: border-box;
+    background: #0a0a0c; color: #fff; font-family: 'Figtree', system-ui, sans-serif; }
+  main { max-width: 26rem; }
+  .logo { display: inline-flex; align-items: flex-end; gap: 3px; height: 22px; margin-bottom: 1.5rem; }
+  .logo i { width: 5px; border-radius: 3px; }
+  .logo i:nth-child(1) { height: 60%; background: #1ed760; } .logo i:nth-child(2) { height: 100%; background: #55cc94; }
+  .logo i:nth-child(3) { height: 45%; background: #8dc2cb; } .logo i:nth-child(4) { height: 75%; background: #c4b7ff; }
+  h1 { font-size: 2rem; line-height: 1.1; margin: 0 0 .75rem; font-weight: 900; letter-spacing: -.02em; }
+  p { color: #b3b3b3; line-height: 1.6; margin: 0 0 1.5rem; }
+  nav { display: flex; flex-wrap: wrap; gap: .75rem; }
+  a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.25rem; border-radius: 999px; font-weight: 800; text-decoration: none; }
+  .verde { background: #1ed760; color: #000; } .borda { border: 1px solid rgba(255, 255, 255, .28); color: #fff; }
+  a:focus-visible { outline: 3px solid #1ed760; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  <h1>Essa faixa não está no disco.</h1>
+  <p>O endereço que você abriu não existe no SyncUp. Pode ter sido digitado errado ou mudado de lugar.</p>
+  <nav aria-label="Para onde ir">
+    <a class="verde" id="ir-app" href="/SyncUp/app/">Abrir o app</a>
+    <a class="borda" id="ir-inicio" href="/SyncUp/">Página inicial</a>
+  </nav>
+</main>
+<script>
+  // No GitHub Pages o site mora em /SyncUp/; num domínio próprio ou servidor local, na raiz.
+  const raiz = location.pathname.startsWith('/SyncUp/') ? '/SyncUp/' : '/';
+  document.getElementById('ir-inicio').href = raiz;
+  document.getElementById('ir-app').href = raiz + 'app/';
+</script>
+</body>
+</html>

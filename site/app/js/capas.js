@@ -165,3 +165,7 @@ export function criarBuscador({ fetch = globalThis.fetch.bind(globalThis), esper
     },
   };
 }
+
+// Um buscador para o app todo: Wrapped e Dupla dividem as buscas em memória, e "Apagar dados guardados" limpa as duas.
+let doApp = null;
+export const buscadorDoApp = () => (doApp ??= criarBuscador());

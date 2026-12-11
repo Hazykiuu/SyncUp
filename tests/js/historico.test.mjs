@@ -130,7 +130,8 @@ test('ajudantes: nomes, plataformas, entradas e datas', () => {
 
 test('resumo do cartão de upload: primeiro e último play e total', async () => {
   const { resumo } = await import('../../site/app/js/historico.js');
-  const c = await ler({ 'a.json': Buffer.from(json([ev('2024-03-01T12:00:00Z', 'Ana'), ev('2023-01-05T08:00:00Z', 'Ana'), ev('2024-12-31T23:00:00Z', 'Bia')])) });
+  const pulada = ev('2024-06-01T12:00:00Z', 'Ana', 'Faixa', 5_000); // menos de 30 s: conta no período, não nas reproduções
+  const c = await ler({ 'a.json': Buffer.from(json([ev('2024-03-01T12:00:00Z', 'Ana'), ev('2023-01-05T08:00:00Z', 'Ana'), ev('2024-12-31T23:00:00Z', 'Bia'), pulada])) });
   const r = resumo(c);
   assert.equal(r.plays, 3);
   assert.equal(new Date(r.inicio).getUTCFullYear(), 2023);

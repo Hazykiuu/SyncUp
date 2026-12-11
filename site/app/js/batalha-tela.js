@@ -3,7 +3,7 @@ import { html, useEffect, useMemo, useRef, useState } from 'preact-htm';
 import { CORES, fatosBatalha, janelaComum, validarNomes } from './batalha.js';
 import { iaDoApp } from './ia.js';
 import { chegarPouco, mostrarResultado } from './chegada.js';
-import { Pessoa, Processando } from './envio.js';
+import { Pessoa, Processando, useLimparErro } from './envio.js';
 import { avisoPoster, compartilhar, desenharPosterBatalha } from './poster.js';
 import { Opcoes, PADRAO } from './opcoes.js';
 import { capasESom, destravarSom, ICONE, SomStories, TRILHA_EXEMPLO } from './som.js';
@@ -67,7 +67,7 @@ function Rodadas({ b, nomes }) {
     return html`<li class="rodada" style=${{ '--i': Math.min(n, 8) }}>
       <h3>${r.titulo}${r.destaque && html` <span class="selo">${SELOS[r.destaque]}</span>`}</h3>
       <p class="rodada-vence"><span class="lut-ponto" style=${{ '--lut': b.lutadores[venc[0]].cor }} aria-hidden="true"></span>${venc.map((i) => nomes[i]).join(' e ')}
-        <b>${fmtNum(r.valores[venc[0]], r.casas)}</b> <small>${r.unidade}${r.menor ? ' (menos vence)' : ''}</small></p>
+        <b>${fmtNum(r.valores[venc[0]], r.casas)}${r.unidade.startsWith('%') ? '%' : ''}</b> <small>${r.unidade.replace(/^%\s*/, '')}${r.menor ? ' (menos vence)' : ''}</small></p>
       <ul class="barras" aria-label=${`${r.titulo}: todos`}>${r.valores.map((v, i) => html`
         <li style=${{ '--lut': b.lutadores[i].cor, '--j': i }}><span class="barra-nome">${nomes[i]}</span>
           <span class="trilho"><i class=${r.posicoes[i] === 1 ? 'lider' : ''} style=${{ width: v > 0 ? `max(4px, ${(v / maior) * 100}%)` : '0' }}></i></span>
@@ -163,6 +163,7 @@ export function Batalha() {
   const [arquivos, setArquivos] = useState([[], [], []]);
   const [opcoes, setOpcoes] = useState(PADRAO);
   const [fase, setFase] = useState({ tipo: 'parado' });
+  useLimparErro(setFase, [nomes, arquivos]);
   const ocupado = fase.tipo === 'processando';
   const pode = !ocupado && arquivos.every((a) => a.length > 0);
   const ultima = useRef(null); // "batalhar" ou "demo", para o "Tentar de novo"

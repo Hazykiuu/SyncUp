@@ -7,7 +7,7 @@ import { Batalha } from './batalha-tela.js';
 import { MAXIMO_PESSOAS } from './match.js';
 import { chave as chaveLastfm, limparLastfmVencido } from './lastfm.js';
 import { Match } from './match-tela.js';
-import { Pessoa, Processando } from './envio.js';
+import { Pessoa, Processando, useLimparErro } from './envio.js';
 import { Opcoes, PADRAO } from './opcoes.js';
 import { Resultado } from './resultado.js';
 import { TelaAtiva } from './stories/player.js';
@@ -28,6 +28,7 @@ function Dupla() {
   const [arquivos, setArquivos] = useState([[], []]);
   const [opcoes, setOpcoes] = useState(PADRAO);
   const [fase, setFase] = useState({ tipo: 'parado' });
+  useLimparErro(setFase, [nomes, arquivos]);
   const ocupado = fase.tipo === 'processando';
   const pode = !ocupado && arquivos[0].length > 0 && arquivos[1].length > 0;
   // Qual foi a última tentativa ("comparar" ou "demo"), para o "Tentar de novo" do erro. Guarda o tipo, não a
@@ -146,6 +147,7 @@ function App() {
       const antigo = modoAtual.current;
       modoAtual.current = novo;
       pausarSom(); // um só <audio> para os dois modos: troca de modo pausa, e quem voltar a andar retoma o seu
+      scrollTo(0, 0); // o modo novo começa do topo, não na altura em que o anterior estava
       if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { setModo(novo); return; }
       // Na ordem da barra (Dupla, Wrapped, Batalha, Match): para a direita o conteúdo entra pela direita e o clique sobe.
       const ordem = ['dupla', 'wrapped', 'batalha', 'match'], volta = ordem.indexOf(novo) < ordem.indexOf(antigo);

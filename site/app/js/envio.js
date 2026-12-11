@@ -164,6 +164,11 @@ export function Pessoa({ rotulo, cor, nome, aoMudarNome, arquivos, aoMudarArquiv
 }
 
 // "Calculando…" dos 4 modos, com a saída: Cancelar volta à tela de envio.
+// O aviso de erro sai quando a pessoa mexe no que causou o erro (arquivos, nomes ou convites).
+export function useLimparErro(setFase, deps) {
+  useEffect(() => setFase((f) => (f.tipo === 'erro' ? { tipo: 'parado' } : f)), deps);
+}
+
 export function Processando({ etapa, aoCancelar, aoMontar }) {
   return html`<p ref=${aoMontar} class="processando superficie"><span class="giro" aria-hidden="true"></span><span>${etapa}</span>
     <button type="button" class="btn btn-borda superficie" onClick=${aoCancelar}>Cancelar</button></p>`;

@@ -103,7 +103,7 @@ function Rodada({ b, r, i }) {
     <span ref=${medida} hidden></span>
     <div class="sb-r-topo"><span class="mn-kicker">${r.titulo}</span>${r.destaque && html`<span class="sb-carimbo">${SELOS[r.destaque]}</span>`}</div>
     <h3 class="sb-r-vence" data-n=${venc.length}>${venc.map((k, n) => html`${n > 0 && html`<span class="sb-r-e"> e </span>`}<span style=${{ color: pessoa(k).cor }}>${pessoa(k).nome}</span>`)}</h3>
-    <p class="sb-r-valor"><b>${fmtNum(r.valores[venc[0]], r.casas)}</b> <span>${r.unidade}</span></p>
+    <p class="sb-r-valor"><b>${fmtNum(r.valores[venc[0]], r.casas)}${r.unidade.startsWith('%') ? '%' : ''}</b> <span>${r.unidade.replace(/^%\s*/, '')}</span></p>
     ${corpo}
     <div class="mn-fio sb-r-pe">
       <p>${tema.frase}${b.aproximado && tema.aprox ? ` ${NOTA_APROX}` : ''}</p>

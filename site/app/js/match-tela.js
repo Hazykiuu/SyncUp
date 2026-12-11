@@ -2,7 +2,7 @@
 import { html, useEffect, useMemo, useRef, useState } from 'preact-htm';
 import { CORES } from './batalha.js';
 import { chegarPouco, mostrarResultado } from './chegada.js';
-import { Pessoa, Processando } from './envio.js';
+import { Pessoa, Processando, useLimparErro } from './envio.js';
 import { Opcoes, PADRAO } from './opcoes.js';
 import { AMOSTRA_MINIMA, chave, duetos, fatosMatch, MAXIMO_PESSOAS, melhorPar, TOPO_DA_ESCALA, trilhaMatch } from './match.js';
 import { iaDoApp } from './ia.js';
@@ -16,6 +16,7 @@ import { Faixas, Nomes, slidesDoMatch } from './stories/match.js';
 import { Player } from './stories/player.js';
 import { fmtNum } from './stories/logica.js';
 import { abrirWorker } from './worker.js';
+import { separarConvites } from './convite.js';
 
 const SEM_RESPOSTA = 'o SyncUp parou de responder, provavelmente por falta de memória. Recarregue a página e tente com menos pessoas.';
 const DEMO = [['demo-wrapped.zip', 'Rafa'], ['demo-bruno.zip', 'Lu'], ['demo-carla.zip', 'Teo'], ['demo-davi.zip', 'Nina']];
@@ -132,9 +133,10 @@ export function Match() {
   const [convites, setConvites] = useState('');
   const [opcoes, setOpcoes] = useState(PADRAO);
   const [fase, setFase] = useState({ tipo: 'parado' });
+  useLimparErro(setFase, [nomes, arquivos, convites]);
   const ocupado = fase.tipo === 'processando';
   const comArquivo = arquivos.filter((a) => a.length).length;
-  const pode = !ocupado && (comArquivo + (convites.trim() ? 1 : 0)) >= 2 && arquivos.every((a, i) => a.length || !nomes[i].trim());
+  const pode = !ocupado && (comArquivo + separarConvites(convites).length) >= 2 && arquivos.every((a, i) => a.length || !nomes[i].trim());
   const worker = useRef(null);
   const rodada = useRef(0);
   const ultima = useRef(null);

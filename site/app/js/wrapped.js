@@ -7,7 +7,7 @@ import { criarBuscador } from './capas.js';
 import { iaDoApp } from './ia.js';
 import { chegar, chegarPouco, mostrarResultado } from './chegada.js';
 import { avisoPoster, compartilhar, desenharPoster, segundos } from './poster.js';
-import { Pessoa, Processando } from './envio.js';
+import { Pessoa, Processando, useLimparErro } from './envio.js';
 import { Aurometro } from './aurometro.js';
 import { armazemLastfm, chave as chaveLastfm } from './lastfm.js';
 import { Opcoes, PADRAO } from './opcoes.js';
@@ -78,6 +78,7 @@ export function Wrapped() {
   const [arquivos, setArquivos] = useState([]);
   const [opcoes, setOpcoes] = useState(PADRAO);
   const [fase, setFase] = useState({ tipo: 'parado' });
+  useLimparErro(setFase, [nome, arquivos]);
   const [baixando, setBaixando] = useState(false);
   const [aviso, setAviso] = useState('');
   const [capas, setCapas] = useState(null); // null = desligadas; Map chave → { url, link }

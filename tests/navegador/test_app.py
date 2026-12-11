@@ -458,3 +458,43 @@ def test_dupla_copia_a_playlist_comum(page, site_url):
     linhas = texto.split('\n')
     assert linhas[0].startswith('Nossa playlist em comum (') and linhas[1].startswith('1. ')
     assert 2 <= len(linhas) <= 31 and ' — ' in linhas[1]
+
+
+def _convites(pagina, *nomes):
+    """Gera convites no próprio navegador, com rankings sintéticos."""
+    return pagina.evaluate(
+        """async (nomes) => { const { gerarConvite } = await import('./js/convite.js');
+        const artistas = ['Zé', 'Lia', 'Banda Azul', 'Coro', 'Trio Sol', 'Duo Mar', 'Ana Voz', 'Rio', 'Céu', 'Nó'];
+        const p = (nome, k) => ({ nome, top_artistas: { short_term: artistas.slice(k), medium_term: artistas.slice(k), long_term: artistas.slice(k) },
+          top_musicas: { short_term: [{ musica: 'Uma', artista: 'Zé' }], medium_term: [], long_term: [] } });
+        return Promise.all(nomes.map((n, k) => gerarConvite(p(n, k)))); }""",
+        list(nomes),
+    )
+
+
+def test_match_so_com_convites_e_erro_some_ao_editar(page, site_url, erros):
+    """QA-04 e QA-05a: dois convites sem ZIP bastam; o nome repetido avisa e o aviso some ao editar."""
+    page.goto(f'{site_url}/app/#match')
+    caixa = page.locator('.match-colar textarea')
+    botao = page.get_by_role('button', name='Ver quem combina')
+    repetidos = _convites(page, 'Ana', 'ana')
+    caixa.fill('\n'.join(repetidos))
+    expect(botao).to_be_enabled()
+    botao.click()
+    alerta = page.locator('[role=alert]:visible')
+    expect(alerta).to_contain_text('nome diferente', timeout=TEMPO)
+    erros[:] = [
+        e for e in erros if 'nome diferente' not in e
+    ]  # o Worker registra o erro esperado no console
+    caixa.fill('\n'.join(_convites(page, 'Ana', 'Bia')))
+    expect(alerta).to_have_count(0)
+    botao.click()
+    expect(page.locator('.resultado .st-player:visible').first).to_be_visible(timeout=TEMPO)
+
+
+def test_trocar_de_modo_volta_ao_topo(page, site_url):
+    """QA-18: o modo novo começa do topo."""
+    page.goto(f'{site_url}/app/#dupla')
+    page.evaluate('scrollTo(0, 600)')
+    page.goto(f'{site_url}/app/#wrapped')
+    page.wait_for_function('scrollY === 0', timeout=5_000)

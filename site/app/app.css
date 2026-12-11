@@ -99,7 +99,7 @@ a.nav-item:active svg { scale: .92; }
 .avatar { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; font-weight: 900; color: #000; }
 .avatar.verde { background: var(--verde); } .avatar.roxo { background: var(--roxo); }
 /* Batalha: cada pessoa tem a sua cor (--lut, em batalha.js); texto sobre ela é preto. */
-.pessoa.lut { --cor: var(--lut); } .avatar.lut { background: var(--lut); }
+.pessoa.lut { --cor: var(--lut, var(--verde)); } .avatar.lut { background: var(--lut, var(--verde)); }
 .lutador { display: flex; flex-direction: column; }
 .tirar-lutador { margin-left: auto; }
 /* Cartão novo entra pequeno e transparente (150 ms); "menos movimento" desliga no estilo.css. */

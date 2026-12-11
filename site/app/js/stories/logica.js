@@ -155,6 +155,7 @@ export function tiposDoWrapped(d, { capas = false } = {}) {
     variosAnos && 'anos',
     variosAnos && 'eras', // eras do gosto: suspense e revelação no mesmo story
     duelo(d) && 'duelo', // os dois últimos anos completos, frente a frente
+    cemiterio(d).length > 0 && 'cemiterio', // obsessões que saíram do top 10 e não voltaram
     d.quantidade_artistas >= 10 && 'descobertas', // com 1 ano só, entra a versão curta
     'recorde', 'relogio', 'maratona', 'fiel',
     temHabitos && 'habitos',
@@ -352,4 +353,34 @@ export function duelo(d) {
   const pontos = (v) => rodadas.filter((r) => r.vence === v).length;
   const variacao = rodadas[0].antes ? Math.round((rodadas[0].agora / rodadas[0].antes - 1) * 100) : null;
   return { antes, agora, rodadas, variacao, placar: [pontos(1), pontos(-1)] };
+}
+
+/* ---------- Cemitério de obsessões ---------- */
+// Quem foi top 5 de um ano (30 plays ou mais) e ficou fora do top 10 por 2 anos ou mais, contando só anos
+// que existem no histórico; o último ano entra na conta só se estiver completo. "Sumiu" = saiu do top 10:
+// fora dele o cálculo não guarda plays por ano. Quem voltou ao top 10 no último ano, mesmo incompleto, está vivo.
+export const PLAYS_OBSESSAO = 30;
+export function cemiterio(d) {
+  const anos = d.anos || [];
+  if (anos.length < 3 || !d.inicio || !d.fim) return [];
+  const ultimo = anos.at(-1), ultimoConta = anoCompleto(d, ultimo.ano);
+  const porArtista = new Map();
+  for (const a of anos) {
+    (a.top_artistas_era || []).slice(0, 10).forEach((x, k) => {
+      const r = porArtista.get(x.nome) ?? { nome: x.nome, obsessao: false, pico: null, ultimoTop10: a.ano };
+      r.ultimoTop10 = a.ano;
+      if (k < 5 && x.plays >= PLAYS_OBSESSAO) r.obsessao = true;
+      // O pico é o ano de mais plays no top 10 (pode ter sido em 6º, num ano de mais escuta); empate: o mais recente.
+      if (!r.pico || x.plays >= r.pico.plays) r.pico = { ano: a.ano, plays: x.plays };
+      porArtista.set(x.nome, r);
+    });
+  }
+  const mortos = [];
+  for (const r of porArtista.values()) {
+    if (!r.obsessao || r.ultimoTop10 === ultimo.ano) continue;
+    const depois = anos.filter((a) => a.ano > r.ultimoTop10);
+    const ausencia = depois.filter((a) => a !== ultimo || ultimoConta).length;
+    if (ausencia >= 2) mortos.push({ nome: r.nome, pico: r.pico, desde: depois[0].ano });
+  }
+  return mortos.sort((x, y) => y.pico.plays - x.pico.plays || x.nome.localeCompare(y.nome, 'pt-BR')).slice(0, 3);
 }

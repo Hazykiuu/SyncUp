@@ -7,6 +7,7 @@
 - "Salvar este story": qualquer story vira uma imagem 1080×1920 (já revelado, com os números finais), para compartilhar ou baixar. Fica ao lado de "Baixar pôster" e no Dock, nos 4 modos. Nada sai do aparelho.
 - Wrapped: story "Duelo", você do último ano completo contra você do ano anterior, em horas, artistas novos e música nº 1, com placar no fim. Só aparece com dois anos completos no histórico.
 - Wrapped: cada era do gosto ganha um título curto da IA ("Madrugadas de trap"), com o gênero e um artista na linha de baixo. Sem a IA, ou com um título ruim, a era fica com o rótulo de sempre.
+- Wrapped: story "Cemitério de obsessões", com até 3 artistas que já foram top 5 de um ano e estão há 2 anos ou mais fora do seu top 10, com o ano de pico e desde quando sumiram.
 - Dupla: botão "Copiar playlist", com as 30 músicas em comum em texto, para colar numa conversa.
 
 ### Mudado

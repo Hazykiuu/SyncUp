@@ -3,7 +3,7 @@ import { createContext, html, useContext, useEffect, useLayoutEffect, useRef, us
 import { AVISO_ARQUETIPOS } from '../calculo.js';
 import {
   ajustarCor, CORES_PADRAO, coresVivas, corReserva, dataBr, descobertasCurta, fmtNum, fmtPct, fraseConstancia, fraseRecorde,
-  fraseRepeticao, fraseSequencia, habitoDestaque, hashNome, mesAno, NOTA_APROX, aprox, eras, VEREDITO_ERAS, duelo, assinaturaEras,
+  fraseRepeticao, fraseSequencia, habitoDestaque, hashNome, mesAno, NOTA_APROX, aprox, eras, VEREDITO_ERAS, duelo, assinaturaEras, cemiterio,
 } from './logica.js';
 
 // Capas que já chegaram (Map chave → { url, link }), ou null com as capas desligadas.
@@ -317,6 +317,22 @@ export function Duelo({ d, i }) {
     <p class="mn-frase-forte">${veredito}</p>
   <//>`;
 }
+
+// Cemitério de obsessões: até 3 lápides, cada uma com o pico e desde quando o artista está fora do top 10.
+export function Cemiterio({ d, i }) {
+  const mortos = cemiterio(d), um = mortos.length === 1;
+  return html`<${Slide} tipo="cemiterio" classe="st-mundo" i=${i}>
+    <span class="mn-kicker">Cemitério de obsessões</span>
+    <h3 class="mn-titulo">${um ? 'Já tocou sem parar.' : 'Já tocaram sem parar.'} <span class="mn-num">${um ? 'Hoje descansa em paz.' : 'Hoje descansam em paz.'}</span></h3>
+    <ol class="mn-lapides">${mortos.map((m) => html`
+      <li class="mn-lapide">
+        <${Capa} item=${m} tipo="artista" classe="mn-lapide-capa" />
+        <span class="mn-lapide-texto"><b>${m.nome}</b>
+          <small>Pico em ${m.pico.ano} · ${fmtNum(m.pico.plays)} plays</small>
+          <small>Fora do top 10 desde ${m.desde}</small></span>
+      </li>`)}</ol>
+  <//>`;
+}
 // V2.0: o total de artistas em número gigante e as descobertas por ano em colunas-pílula 3D.
 export function Descobertas({ d, ativo, i }) {
   const varios = d.anos.length > 1;
@@ -579,6 +595,6 @@ export function Trilha({ d, i }) {
 
 export const NOVOS = {
   intro: Intro, primeira: Primeira, artista: Artista, top_artistas: TopArtistas, top_musicas: TopMusicas, trilha: Trilha,
-  anos: Anos, eras: Eras, duelo: Duelo, descobertas: Descobertas, recorde: Recorde, relogio: RelogioSlide, maratona: Maratona,
+  anos: Anos, eras: Eras, duelo: Duelo, cemiterio: Cemiterio, descobertas: Descobertas, recorde: Recorde, relogio: RelogioSlide, maratona: Maratona,
   fiel: Fiel, habitos: Habitos, arquetipo: Arquetipo, resumo: Resumo,
 };

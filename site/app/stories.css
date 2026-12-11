@@ -953,6 +953,15 @@
 .mn-duelo b.mn-duelo-vence { color: var(--mn-destaque); }
 .mn-duelo em { font-style: normal; font-size: 4.2cqw; font-weight: 700; line-height: 1.15; color: #fff; }
 
+/* Cemitério: lápides com a capa do artista em cinza (a obsessão que passou) e o texto ao lado. */
+.mn-lapides { list-style: none; margin: 0; padding: 0; display: grid; gap: 4cqw; }
+.mn-lapide { display: grid; grid-template-columns: 20cqw minmax(0, 1fr); align-items: center; gap: 4cqw; padding: 3.6cqw;
+  border-radius: 10cqw 10cqw 3cqw 3cqw; background: rgb(255 255 255 / .07); border: 1px solid rgb(255 255 255 / .16); }
+.mn-lapide-capa { width: 20cqw; height: 20cqw; border-radius: 50%; object-fit: cover; filter: grayscale(1); opacity: .85; }
+.mn-lapide-texto { display: grid; gap: 1cqw; min-width: 0; }
+.mn-lapide-texto b { font-size: 6cqw; font-weight: 900; line-height: 1.05; color: #fff; overflow-wrap: anywhere; }
+.mn-lapide-texto small { font-size: 3.6cqw; color: rgb(255 255 255 / .74); font-variant-numeric: tabular-nums; }
+
 .mn-desc-colunas { display: flex; align-items: flex-end; gap: 2.4cqw; height: 46cqw; padding-top: 2cqw; border-bottom: 1px solid rgb(255 255 255 / .2); }
 .mn-desc-colunas > div { flex: 1; min-width: 0; height: 100%; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; gap: 1.2cqw; opacity: .62; }
 .mn-desc-colunas > div.mn-pico { opacity: 1; }

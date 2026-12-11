@@ -140,6 +140,10 @@ section[id] { scroll-margin-top: 6rem; }
 .mock .st-conteudo { justify-content: flex-start; }
 .mock .st-barra { pointer-events: none; }
 /* Palco do topo (V2.0): só o story da abertura em dois tempos, sem luz nem placa atrás. */
+.palco-legenda { margin-top: 1rem; font-size: .9rem; line-height: 1.5; color: rgba(255, 255, 255, .7); text-align: center; text-wrap: balance; }
+.palco-revelar { display: inline-flex; align-items: center; min-height: 44px; margin-top: .5rem; padding: 0 1.25rem; border: 1px solid rgb(255 255 255 / .35); border-radius: 99px; background: transparent; color: var(--texto); font: inherit; font-weight: 700; cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .palco-revelar:hover { background: rgb(255 255 255 / .08); border-color: rgb(255 255 255 / .6); } }
+.palco-revelar:focus-visible { outline: 3px solid var(--verde); outline-offset: 3px; }
 .palco { position: relative; width: min(23rem, 78vw); justify-self: center; isolation: isolate; }
 .palco .frente { position: relative; z-index: 1; width: 100%; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 255, 255, .08); }
 /* Micro-equalizador: 4 barras que sobem e descem enquanto o trecho toca (parado com "menos movimento"). */

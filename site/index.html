@@ -48,11 +48,12 @@
     <div class="shell">
       <div class="hero-texto">
         <h1 id="titulo" style="--d:300ms;--dy:28px">Quanto <em>você</em> e seus amigos combinam?</h1>
-        <p class="hero-sub" style="--d:600ms">Envie o ZIP do seu Histórico Estendido e veja em stories o que você ouve, o que tem em comum com os amigos e quem leva cada rodada. É grátis e o histórico não sai do seu aparelho.</p>
+        <p class="hero-sub" style="--d:600ms">Solte o ZIP que o Spotify manda com o seu histórico e veja em stories o que vocês têm em comum, quem apresentou quem e quem leva cada rodada. O arquivo é lido no seu navegador e não vai para servidor nenhum.</p>
         <div class="hero-ctas" style="--d:750ms;--dy:14px">
-          <a class="btn btn-verde" href="app/">Abrir o app <span class="seta" aria-hidden="true">→</span></a>
-          <a class="btn btn-borda superficie" href="#como-pedir">Como pedir o histórico</a>
+          <a class="btn btn-verde" href="app/#dupla">Comparar com um amigo <span class="seta" aria-hidden="true">→</span></a>
+          <a class="btn btn-borda superficie" href="app/#wrapped">Gerar meu Wrapped</a>
         </div>
+        <p class="hero-garantias" style="--d:850ms">Sem login · Sem upload do histórico · Código aberto<br>Ainda não tem o ZIP? <a href="#como-pedir">Veja como pedir</a> (chega em menos de 1 dia).</p>
       </div>
 
       <!-- V2.0: a abertura da Dupla em dois tempos, com o mesmo HTML/CSS dos stories (gerado pelo app, nomes de exemplo).
@@ -70,6 +71,7 @@
     <div class="shell">
       <div class="cabeca">
         <h2 id="recursos-titulo" class="titulo-secao">Dupla, Wrapped, Batalha e Match</h2>
+        <p class="cabeca-sub">Primeira vez? Comece pela <a href="app/#dupla">Dupla</a>: você e uma pessoa, sem precisar juntar o grupo.</p>
       </div>
       <ol class="modos">
         <li class="modo modo-dupla">
@@ -77,7 +79,7 @@
             <span class="modo-n num" aria-hidden="true"><small>faixa</small>01</span>
             <h3>Dupla</h3>
             <p>Duas pessoas, até oito stories: o quanto a escuta se parece, o que une vocês, quem apresenta o quê e os minutos em que ouviram a mesma música ao mesmo tempo.</p>
-            <p class="modo-fatos">até 8 stories · pôster para o Instagram · playlist em comum</p>
+            <p class="modo-fatos">para começar · até 8 stories · pôster · playlist em comum</p>
           </div>
           <img class="modo-story" src="assets/stories/dupla.jpg" alt="Story da Dupla: 251 artistas em comum, com os plays de cada um." width="558" height="993" loading="lazy" decoding="async">
           <a class="modo-abrir" href="app/#dupla">Abrir a Dupla <span aria-hidden="true">→</span></a>
@@ -87,7 +89,7 @@
             <span class="modo-n num" aria-hidden="true"><small>faixa</small>02</span>
             <h3>Wrapped</h3>
             <p>A sua vida inteira no Spotify, em stories com capas e trilha, e um pôster para postar.</p>
-            <p class="modo-fatos">vida toda · arquétipos · pôster 1080×1920</p>
+            <p class="modo-fatos">só você · vida toda · arquétipos · pôster</p>
           </div>
           <img class="modo-story" src="assets/stories/wrapped.jpg" alt="Story do Wrapped: o artista da vida, com 361 horas juntos." width="558" height="993" loading="lazy" decoding="async">
           <a class="modo-abrir" href="app/#wrapped">Abrir o Wrapped <span aria-hidden="true">→</span></a>
@@ -97,7 +99,7 @@
             <span class="modo-n num" aria-hidden="true"><small>faixa</small>03</span>
             <h3>Batalha</h3>
             <p>De 3 a 6 pessoas disputam rodadas com os números do período: pódio, medalhas e pôster.</p>
-            <p class="modo-fatos">até 10 rodadas · medalhas · pôster</p>
+            <p class="modo-fatos">para o grupo · até 10 rodadas · medalhas · pôster</p>
           </div>
           <img class="modo-story" src="assets/stories/batalha.jpg" alt="Story da Batalha: o pódio, com Lu em primeiro." width="558" height="993" loading="lazy" decoding="async">
           <a class="modo-abrir" href="app/#batalha">Abrir a Batalha <span aria-hidden="true">→</span></a>
@@ -107,7 +109,7 @@
             <span class="modo-n num" aria-hidden="true"><small>faixa</small>04</span>
             <h3>Match</h3>
             <p>De 2 a 16 pessoas, por ZIP ou convite: os duetos que mais combinam, em stories com som e pôster.</p>
-            <p class="modo-fatos">convite por código · duetos e trio · pôster</p>
+            <p class="modo-fatos">para muita gente · convite por código · duetos e trio · pôster</p>
           </div>
           <img class="modo-story" src="assets/stories/match.jpg" alt="Story do Match: o dueto mais afinado, Lu e Nina, com 18,1%." width="558" height="993" loading="lazy" decoding="async">
           <a class="modo-abrir" href="app/#match">Abrir o Match <span aria-hidden="true">→</span></a>
@@ -189,7 +191,7 @@
               <li><span>Streaming_History_Audio_2023-2025_2.json</span><span class="num">9,6 MB</span></li>
               <li class="jornada-mais"><span>+ 3 partes e os podcasts, que ficam de fora</span></li>
             </ul></li>
-          <li><h3>O navegador lê, aqui</h3><p>Um Web Worker abre o ZIP no seu aparelho e mostra o período e o total de reproduções antes de qualquer conta. Nada vai para um servidor.</p>
+          <li><h3>O navegador lê, aqui</h3><p>Um Web Worker abre o ZIP no seu aparelho e mostra o período e o total de reproduções antes de qualquer conta. O histórico não vai para um servidor.</p>
             <ol class="jornada-etapas">
               <li>Abre o ZIP sem extrair</li>
               <li>Lê as 6 partes</li>
@@ -207,7 +209,7 @@
     <div class="respiro-anel" aria-hidden="true"><div class="respiro-giro"><img src="app/fixtures/capas/capa-1.jpg" alt="" loading="lazy" decoding="async" style="--i:0"><img src="app/fixtures/capas/capa-2.jpg" alt="" loading="lazy" decoding="async" style="--i:1"><img src="app/fixtures/capas/capa-3.jpg" alt="" loading="lazy" decoding="async" style="--i:2"><img src="app/fixtures/capas/capa-4.jpg" alt="" loading="lazy" decoding="async" style="--i:3"><img src="app/fixtures/capas/capa-5.jpg" alt="" loading="lazy" decoding="async" style="--i:4"><img src="app/fixtures/capas/capa-6.jpg" alt="" loading="lazy" decoding="async" style="--i:5"><img src="app/fixtures/capas/capa-7.jpg" alt="" loading="lazy" decoding="async" style="--i:6"><img src="app/fixtures/capas/capa-8.jpg" alt="" loading="lazy" decoding="async" style="--i:7"><img src="app/fixtures/capas/capa-1.jpg" alt="" loading="lazy" decoding="async" style="--i:8"><img src="app/fixtures/capas/capa-2.jpg" alt="" loading="lazy" decoding="async" style="--i:9"><img src="app/fixtures/capas/capa-3.jpg" alt="" loading="lazy" decoding="async" style="--i:10"><img src="app/fixtures/capas/capa-4.jpg" alt="" loading="lazy" decoding="async" style="--i:11"><img src="app/fixtures/capas/capa-5.jpg" alt="" loading="lazy" decoding="async" style="--i:12"><img src="app/fixtures/capas/capa-6.jpg" alt="" loading="lazy" decoding="async" style="--i:13"><img src="app/fixtures/capas/capa-7.jpg" alt="" loading="lazy" decoding="async" style="--i:14"><img src="app/fixtures/capas/capa-8.jpg" alt="" loading="lazy" decoding="async" style="--i:15"></div></div>
     <p class="respiro-fonte" hidden><img src="app/marcas/spotify-logo-branco.svg" alt="Spotify." width="80" height="22"> Capas que o SyncUp já guardou no seu aparelho.</p>
     <div class="shell">
-      <h2 id="respiro-titulo" class="respiro-titulo">Nenhum servidor.<br><em>O seu histórico não sai daqui.</em></h2>
+      <h2 id="respiro-titulo" class="respiro-titulo">Nenhum upload.<br><em>O seu histórico não sai daqui.</em></h2>
     </div>
   </section>
 
@@ -238,7 +240,7 @@
       <div class="pauta" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <h2 class="titulo-secao">Peça hoje, compare amanhã</h2>
       <div class="lado">
-        <a class="btn btn-verde" href="app/">Abrir o app <span class="seta" aria-hidden="true">→</span></a>
+        <a class="btn btn-verde" href="app/#dupla">Comparar com um amigo <span class="seta" aria-hidden="true">→</span></a>
         <a class="rodape-pedir" href="https://www.spotify.com/account/privacy/" target="_blank" rel="noopener">Pedir o histórico ao Spotify</a>
         <small>O ZIP costuma chegar em menos de 1 dia.</small>
       </div>
@@ -359,7 +361,7 @@ if (abertura) {
   document.querySelector('.palco').addEventListener('click', () => (abertura.classList.contains('mn-revelado') ? tocar() : revelar()));
 }
 
-document.querySelectorAll('a[href="app/"]').forEach((a) => a.addEventListener('click', () => {
+document.querySelectorAll('a[href^="app/"]').forEach((a) => a.addEventListener('click', () => {
   try { sessionStorage.setItem('syncup-entrada', '1'); } catch { /* sem armazenamento: o app só não anima */ }
 }));
 

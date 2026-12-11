@@ -196,6 +196,7 @@ section[id] { scroll-margin-top: 6rem; }
 .modo-n small { display: block; margin-bottom: .35rem; font-size: .9rem; font-weight: 800; letter-spacing: 0; }
 .modo h3 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 900; letter-spacing: -.035em; line-height: 1; }
 .modo p { max-width: 34rem; font-size: 1.05rem; line-height: 1.55; color: rgb(255 255 255 / .82); }
+.modo .modo-pergunta { font-size: clamp(1.2rem, 2vw, 1.5rem); font-weight: 800; line-height: 1.25; color: #fff; text-wrap: balance; }
 .modo .modo-fatos { font-size: .95rem; font-weight: 700; color: var(--destaque); }
 @media (min-width: 768px) {
   .modo { grid-template-columns: minmax(0, 1fr) 16rem; grid-template-areas: "texto mock" "link mock"; column-gap: clamp(3rem, 7vw, 7rem); align-items: center; }

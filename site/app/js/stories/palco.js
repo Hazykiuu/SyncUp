@@ -11,7 +11,7 @@ const TITULOS = {
   abertura: 'Abertura', em_comum: 'O que une vocês', suspense_frente: 'Favorito de cada um…', frente: 'Frente a frente', apresentar: 'Quem apresentou o quê',
   relogios: 'Quando cada um ouve', suspense_sintonia: 'Ao mesmo tempo…', sintonia: 'Em sintonia', suspense_musica: 'A música juntos…', sintonia_musica: 'A música em sintonia', poster: 'Pôster',
   intro: 'Sua vida em música', primeira: 'A primeira música', artista: 'Artista do coração', top_artistas: 'Top artistas',
-  top_musicas: 'Top músicas', trilha: 'Sua trilha', anos: 'Ano a ano', eras: 'Suas eras', duelo: 'Duelo', descobertas: 'Descobertas', recorde: 'O dia recorde',
+  top_musicas: 'Top músicas', trilha: 'Sua trilha', anos: 'Ano a ano', eras: 'Suas eras', duelo: 'Duelo', cemiterio: 'Cemitério', descobertas: 'Descobertas', recorde: 'O dia recorde',
   relogio: 'Seu relógio', maratona: 'Maratona', fiel: 'Fiel', habitos: 'Hábitos', arquetipo: 'Seu arquétipo', resumo: 'Resumo',
   afinada: 'A dupla mais afinada', medalhas: 'Quadro de medalhas', podio: 'Pódio',
 };

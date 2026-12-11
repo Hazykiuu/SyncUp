@@ -311,3 +311,42 @@ test('playlist da dupla em texto: até 30 músicas, uma por linha', async () => 
   assert.equal(linhas.length, 31);
   assert.equal(textoPlaylist({ playlist: [] }, ['Ana', 'Bia']), '');
 });
+
+test('cemitério: top 5 que saiu do top 10 por 2 anos, só anos do histórico', async () => {
+  const { cemiterio } = await import('../../site/app/js/stories/logica.js');
+  const top = (...xs) => xs.map(([nome, plays]) => ({ nome, plays }));
+  const anos = [
+    { ano: 2019, top_artistas_era: top(['Velho', 500], ['Pouco', 20], ['Volta', 300]) },
+    { ano: 2020, top_artistas_era: top(['Novo', 400], ['Velho', 80], ['Pausa', 90]) }, // Velho ainda no top 10
+    { ano: 2021, top_artistas_era: top(['Novo', 300], ['Volta', 10]) },
+    { ano: 2022, top_artistas_era: top(['Novo', 300]) },
+    { ano: 2023, top_artistas_era: top(['Novo', 200], ['Pausa', 50]) },
+    { ano: 2024, top_artistas_era: top(['Novo', 20], ['Volta', 5]) }, // incompleto: Volta voltou, está vivo
+  ];
+  const d = { inicio: '2019-01-02T00:00:00', fim: '2024-03-01T00:00:00', anos };
+  const r = cemiterio(d);
+  // Velho: pico 2019, fora desde 2021 (2021-2023 contam; 2024 não). Pausa: só 2021-2022 fora e voltou. Pouco: 20 plays.
+  assert.deepEqual(r, [{ nome: 'Velho', pico: { ano: 2019, plays: 500 }, desde: 2021 }]);
+  // Último ano incompleto não soma ausência: com o histórico até 2022, Velho tem só 2021 (2022 incompleto).
+  assert.deepEqual(cemiterio({ ...d, fim: '2022-05-01T00:00:00', anos: anos.slice(0, 4) }), []);
+  assert.deepEqual(cemiterio({ anos }), []); // sem datas, nada
+});
+
+test('cemitério: pico no top 10, empate no ano mais recente, último ano completo conta, corte em 3', async () => {
+  const { cemiterio } = await import('../../site/app/js/stories/logica.js');
+  const top = (...xs) => xs.map(([nome, plays]) => ({ nome, plays }));
+  const enche = (n) => Array.from({ length: n }, (_, k) => [`Enche ${k}`, 20]); // abaixo de 30: não são obsessão
+  const anos = [
+    { ano: 2019, top_artistas_era: top(['Ana', 40], ['Bia', 50], ['Cris', 60], ['Duda', 70], ['Edu', 80]) },
+    { ano: 2020, top_artistas_era: top(...enche(5), ['Ana', 120], ['Bia', 50], ['Só Sexto', 900]) }, // Ana: pico em 6º
+    { ano: 2021, top_artistas_era: top(['Novo', 10]) },
+    { ano: 2022, top_artistas_era: top(['Novo', 10]) }, // completo: conta como 2º ano de ausência
+  ];
+  const d = { inicio: '2019-01-02T00:00:00', fim: '2022-12-31T00:00:00', anos };
+  const r = cemiterio(d);
+  assert.deepEqual(r.map((m) => m.nome), ['Ana', 'Edu', 'Duda']); // corte em 3, pelos plays do pico
+  assert.deepEqual(r[0].pico, { ano: 2020, plays: 120 });
+  const bia = cemiterio({ ...d, anos: [anos[0], anos[1], anos[2], anos[3]].map((a) => ({ ...a, top_artistas_era: a.top_artistas_era.filter((x) => ['Bia', 'Novo'].includes(x.nome)) })) });
+  assert.deepEqual(bia[0].pico, { ano: 2020, plays: 50 }); // empate: o ano mais recente
+  assert.ok(!r.some((m) => m.nome === 'Só Sexto')); // nunca esteve no top 5
+});

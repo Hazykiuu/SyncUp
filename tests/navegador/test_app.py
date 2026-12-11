@@ -545,3 +545,20 @@ def test_exemplo_nao_apaga_o_formulario_e_nome_perde_espacos(page, site_url):
     page.get_by_role('button', name='Ver um exemplo').locator('visible=true').click()
     expect(page.locator('.resultado .st-player:visible').first).to_be_visible(timeout=TEMPO)
     expect(campo).to_have_value('Ana')
+
+
+def test_fila_do_palco_segue_o_player_depois_das_capas(page, site_url):
+    """QA-06: no Wrapped o player remonta quando as capas chegam; a fila do palco segue o player novo."""
+    page.set_viewport_size({'width': 1300, 'height': 900})
+    _abrir_exemplo(page, site_url, 'wrapped')
+    page.wait_for_timeout(1_500)  # as capas do exemplo chegam e o player remonta
+    player = page.locator('.resultado .st-player:visible').first
+    player.focus()
+    player.press(' ')
+    expect(player).to_have_class(re.compile(r'\bpausado\b'))
+    player.press('ArrowRight')
+    player.press('ArrowRight')
+    atual = int(player.locator('.st-contador').inner_text().split('/')[0])
+    expect(page.locator('.palco-fila:visible [aria-current=step] .palco-titulo')).to_have_count(1)
+    fila = page.locator('.palco-fila:visible li')
+    expect(fila.nth(atual - 1).locator('button')).to_have_attribute('aria-current', 'step')

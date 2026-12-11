@@ -3,7 +3,7 @@
 import { HISTORICO_CURTO } from './calculo.js';
 import { html, useMemo, useRef, useState } from 'preact-htm';
 import { AVISO_ARQUETIPOS, formatarValor, REGRAS } from './calculo.js';
-import { criarBuscador } from './capas.js';
+import { buscadorDoApp } from './capas.js';
 import { iaDoApp } from './ia.js';
 import { chegar, chegarPouco, mostrarResultado } from './chegada.js';
 import { avisoPoster, compartilhar, desenharPoster, segundos } from './poster.js';
@@ -70,7 +70,6 @@ function marcarCapasLastfm(d, capas) {
 }
 
 // Criado quando os stories ligam capas e som: antes disso nem o IndexedDB é aberto.
-let buscador = null;
 let ia = null; // gêneros pela IA (eras do gosto), criada ao ligar as capas
 
 export function Wrapped() {
@@ -97,7 +96,7 @@ export function Wrapped() {
     // Exemplo: capas locais, sem rede (os artistas são inventados; o MusicBrainz poderia achar outra pessoa).
     if (exemplo) { setCapas(new Map(pedidos(d).map(({ item, tipo }) => [chaveCapa(item, tipo), { url: capaLocal(item) }]))); return; }
     const minha = rodada.current;
-    buscador ??= criarBuscador();
+    const buscador = buscadorDoApp();
     setCapas(new Map());
     // Eras do gosto: um pedido à IA com os artistas dos anos (o exemplo não vai: os artistas são inventados).
     if (d.anos.length > 1) {
@@ -164,7 +163,7 @@ export function Wrapped() {
   const apagarCapas = async () => {
     // Ação que não tem volta: confirma antes (a busca refaz tudo, mas leva tempo e usa a rede).
     if (!confirm('Apagar as capas, as fotos, os gêneros e as escutas do Last.fm guardados neste navegador? Na próxima vez elas serão buscadas de novo.')) return;
-    buscador ??= criarBuscador();
+    const buscador = buscadorDoApp();
     ia = iaDoApp();
     await Promise.all([buscador.apagarTudo(), ia.apagarTudo(), armazemLastfm().apagarTudo()]);
     setAviso('Dados guardados apagados deste navegador.');

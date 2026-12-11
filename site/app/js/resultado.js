@@ -1,7 +1,7 @@
 // Resultado da Dupla: os stories no topo (dados de `r.dupla`) e os detalhes em abas embaixo.
 // Nas abas, o HTML ainda vem pronto do núcleo (textos externos já escapados lá).
 import { html, useEffect, useMemo, useRef, useState } from 'preact-htm';
-import { criarBuscador } from './capas.js';
+import { buscadorDoApp } from './capas.js';
 import { chegar, chegarPouco } from './chegada.js';
 import { ligarCorrida } from './corrida.js';
 import { pedidosCapasDupla } from './dupla.js';
@@ -21,7 +21,6 @@ import { fatosDupla } from './stories/logica.js';
 // Capas e som da Dupla respeitam o checkbox "Capas e som"; o "Ver um exemplo" usa capas locais sem rede.
 const NOTA_DUPLA = 'Para as capas e o som, o SyncUp envia códigos das músicas para o Spotify, nomes dos artistas dos stories para o MusicBrainz e para a Apple (iTunes) e nomes das músicas para a Apple, além do seu endereço IP. Para a frase final, o nível, a %, quantos artistas em comum (até 3 nomes) e os minutos ouvindo juntos vão para a IA do Google (Gemini), por um servidor do SyncUp que não guarda nada, sem os nomes de vocês. Os históricos e os nomes de vocês não saem do aparelho. Capas e fotos: Spotify · Trechos: iTunes.';
 const LASTFM = 'lastfm:';
-let buscador = null;
 
 // `liga(el)` roda depois de montar e devolve a limpeza (a corrida para ao sair da aba ou trocar de resultado).
 function Html({ conteudo, classe = '', liga }) {
@@ -133,7 +132,7 @@ export function Resultado({ r, exemplo = false }) {
       return;
     }
     const meu = r;
-    buscador ??= criarBuscador();
+    const buscador = buscadorDoApp();
     setEstadoCapas({ r: meu, mapa: new Map() });
     iaDoApp().frase(fatosDupla(d), [d.a.nome, d.b.nome]).then((f) => { if (f && meu === atual.current) setEstadoFrase({ r: meu, frase: f }); });
     for (const { item, tipo } of pedidosCapasDupla(d)) {

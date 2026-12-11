@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+## [2.4.0] — 2026-12-11
+
+Salvar qualquer story como imagem, dois stories novos no Wrapped, playlist e convite por link para compartilhar, e uma página inicial que explica o SyncUp mais rápido.
+
 ### Adicionado
 
 - "Salvar este story": qualquer story vira uma imagem 1080×1920 (já revelado, com os números finais), para compartilhar ou baixar. Fica ao lado de "Baixar pôster" e no Dock, nos 4 modos. Nada sai do aparelho.
@@ -13,6 +17,10 @@
 
 ### Mudado
 
+- Página inicial: o topo diz o que você ganha. Os botões viraram "Comparar com um amigo" (Dupla) e "Gerar meu Wrapped", com "Sem login · Sem upload do histórico · Código aberto" logo abaixo.
+- Página inicial: "Primeira vez? Comece pela Dupla", e cada modo ganhou a pergunta que responde e para quem é.
+- Página inicial: o exemplo do topo tem um botão "Revelar o resultado" que funciona no teclado e no leitor de tela.
+- Página inicial: a privacidade fala em "nenhum upload" do histórico, em vez de "nenhum servidor", já que capas e gêneros são consultados fora.
 - Página inicial: "Como usar" virou "Antes de tudo, peça o seu histórico", antes da jornada, sem os passos que a repetiam.
 - Match: a tabela "Com quem cada um mais combina" marca com * os pares com amostra pequena.
 - Trechos do iTunes: uma nova tentativa depois de 2 s quando o iTunes recusa por excesso de pedidos, e as buscas que ainda esperam na fila são canceladas ao sair do resultado.

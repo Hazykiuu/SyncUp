@@ -164,6 +164,8 @@ section[id] { scroll-margin-top: 6rem; }
   .hero-texto > * { animation: sobe .55s var(--sai) both; animation-delay: var(--d, 0ms); }
   .palco .frente { animation: story-sobe .8s var(--sai) both; animation-delay: .35s; }
 }
+/* No celular o texto é a primeira coisa na tela: a sequência fica mais curta (a última linha entra em 300 ms, não 750). */
+@media (prefers-reduced-motion: no-preference) and (max-width: 759px) { .hero-texto > * { animation-delay: calc(var(--d, 0ms) * .4); } }
 
 /* Recursos (1.19): cada modo é uma faixa editorial, separada por fios, sem caixa. Número grande, nome, texto,
    uma linha de fatos em texto corrido, o mock vivo e o link. No PC o mock alterna de lado; no celular a ordem é

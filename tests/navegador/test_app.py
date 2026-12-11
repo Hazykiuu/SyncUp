@@ -498,3 +498,18 @@ def test_trocar_de_modo_volta_ao_topo(page, site_url):
     page.evaluate('scrollTo(0, 600)')
     page.goto(f'{site_url}/app/#wrapped')
     page.wait_for_function('scrollY === 0', timeout=5_000)
+
+
+def test_dupla_em_360px_abas_e_diagnostico_cabem(page, site_url):
+    """QA-10: em 360 px as três abas cabem e o Diagnóstico não alarga a página nem a caixa."""
+    page.set_viewport_size({'width': 360, 'height': 800})
+    _abrir_exemplo(page, site_url, 'dupla')
+    abas = page.locator('.sub-abas:visible')
+    fim = abas.evaluate(
+        'a => Math.max(...[...a.children].map((b) => b.getBoundingClientRect().right))'
+    )
+    assert fim <= abas.bounding_box()['x'] + abas.bounding_box()['width']
+    page.get_by_role('tab', name='Detalhes técnicos').locator('visible=true').click()
+    diag = page.get_by_role('region', name='Diagnóstico dos arquivos').locator('visible=true')
+    assert diag.evaluate('d => d.scrollWidth <= d.clientWidth')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')

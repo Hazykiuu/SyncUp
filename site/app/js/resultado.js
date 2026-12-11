@@ -30,13 +30,16 @@ function Html({ conteudo, classe = '', liga }) {
   return html`<div ref=${el} class=${`nucleo ${classe}`} dangerouslySetInnerHTML=${{ __html: conteudo }} />`;
 }
 
-function Tabela({ titulo, tabela }) {
+// Link vira "Abrir" (a URL inteira alargava a tabela); `transposta` põe uma pessoa por coluna (Diagnóstico).
+const celula = (v) => (typeof v === 'string' && /^https:\/\//.test(v) ? html`<a href=${v} target="_blank" rel="noopener">Abrir</a>` : v);
+function Tabela({ titulo, tabela, transposta = false }) {
   if (!tabela || !tabela.linhas.length) return null;
+  if (transposta) tabela = { colunas: [tabela.colunas[0], ...tabela.linhas.map((l) => l[0])], linhas: tabela.colunas.slice(1).map((c, k) => [c, ...tabela.linhas.map((l) => l[k + 1])]) };
   return html`
-    <div class="tabela-rolagem superficie" role="region" aria-label=${titulo} tabindex="0">
+    <div class=${`tabela-rolagem superficie${transposta ? ' transposta' : ''}`} role="region" aria-label=${titulo} tabindex="0">
       <table><caption>${titulo}</caption>
         <thead><tr>${tabela.colunas.map((c) => html`<th scope="col">${c}</th>`)}</tr></thead>
-        <tbody>${tabela.linhas.map((l) => html`<tr>${l.map((v) => html`<td>${v}</td>`)}</tr>`)}</tbody>
+        <tbody>${tabela.linhas.map((l) => html`<tr>${l.map((v) => html`<td>${celula(v)}</td>`)}</tr>`)}</tbody>
       </table>
     </div>`;
 }
@@ -189,7 +192,7 @@ export function Resultado({ r, exemplo = false }) {
       <p class="nota">Quase juntos (até 1 h de distância): <b>${r.quase.artistas.toLocaleString('pt-BR')}</b> pares com o mesmo artista e <b>${r.quase.musicas.toLocaleString('pt-BR')}</b> com a mesma música.</p>
       <details class="superficie detalhe"><summary>Exemplos de quase juntos</summary><${Tabela} titulo="Mesmo artista" tabela=${t.quase_artistas} /><${Tabela} titulo="Mesma música" tabela=${t.quase_musicas} /></details>
       <${Tabela} titulo="Contribuição de cada artista ao cosseno" tabela=${t.contribuicoes} /><${Tabela} titulo="Diversidade" tabela=${t.diversidade} />
-      <${Tabela} titulo="Minutos por execução" tabela=${t.estatisticas} /><${Tabela} titulo="Diagnóstico dos arquivos" tabela=${t.diagnostico} /><${Tabela} titulo="Playlist comum" tabela=${t.playlist} />
+      <${Tabela} titulo="Minutos por execução" tabela=${t.estatisticas} /><${Tabela} titulo="Diagnóstico dos arquivos" tabela=${t.diagnostico} transposta /><${Tabela} titulo="Playlist comum" tabela=${t.playlist} />
       <p class="nota">As tabelas mostram as 20 primeiras linhas. A playlist inteira está no botão “Playlist comum · CSV”, logo abaixo dos stories.</p>`,
   ];
   return html`

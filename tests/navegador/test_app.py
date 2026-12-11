@@ -513,3 +513,35 @@ def test_dupla_em_360px_abas_e_diagnostico_cabem(page, site_url):
     diag = page.get_by_role('region', name='Diagnóstico dos arquivos').locator('visible=true')
     assert diag.evaluate('d => d.scrollWidth <= d.clientWidth')
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+
+
+def test_arquivo_que_nao_abre_trava_o_botao(page, site_url, tmp_path):
+    """QA-05b: com um arquivo que não abriu, o botão principal espera; tirar o arquivo destrava."""
+    ruim = tmp_path / 'outro.json'
+    ruim.write_text('[{"x": 1}]', encoding='utf-8')
+    page.goto(f'{site_url}/app/#dupla')
+    page.locator('#nome-A').fill('Ana')
+    lado_a = page.get_by_role('region', name='Lado A')
+    lado_a.locator('input[type=file]').set_input_files(ruim)
+    expect(lado_a.get_by_role('alert').first).to_be_visible(timeout=TEMPO)
+    page.get_by_role('region', name='Lado B').locator('input[type=file]').set_input_files(
+        SITE / 'app' / 'demo-bruno.zip'
+    )
+    botao = page.get_by_role('button', name='Comparar').locator('visible=true')
+    expect(botao).to_be_disabled()
+    expect(page.locator('#dica-comparar')).to_contain_text('não abriu')
+    lado_a.get_by_role('button', name='Tirar outro.json').click()
+    lado_a.locator('input[type=file]').set_input_files(SITE / 'app' / 'demo-wrapped.zip')
+    expect(botao).to_be_enabled(timeout=TEMPO)
+
+
+def test_exemplo_nao_apaga_o_formulario_e_nome_perde_espacos(page, site_url):
+    """QA-20: "Ver um exemplo" deixa o que a pessoa digitou; o nome perde os espaços das pontas ao sair do campo."""
+    page.goto(f'{site_url}/app/#dupla')
+    campo = page.locator('#nome-A')
+    campo.fill('  Ana  ')
+    campo.blur()
+    expect(campo).to_have_value('Ana')
+    page.get_by_role('button', name='Ver um exemplo').locator('visible=true').click()
+    expect(page.locator('.resultado .st-player:visible').first).to_be_visible(timeout=TEMPO)
+    expect(campo).to_have_value('Ana')

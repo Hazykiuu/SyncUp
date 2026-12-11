@@ -2,7 +2,7 @@
 import { html, useEffect, useMemo, useRef, useState } from 'preact-htm';
 import { CORES } from './batalha.js';
 import { chegarPouco, mostrarResultado } from './chegada.js';
-import { Pessoa, Processando, useLimparErro } from './envio.js';
+import { ESPERA_LEITURA, Pessoa, Processando, useLeituras, useLimparErro } from './envio.js';
 import { Opcoes, PADRAO } from './opcoes.js';
 import { AMOSTRA_MINIMA, chave, duetos, fatosMatch, MAXIMO_PESSOAS, melhorPar, TOPO_DA_ESCALA, trilhaMatch } from './match.js';
 import { iaDoApp } from './ia.js';
@@ -109,6 +109,7 @@ function MeuConvite({ opcoes, rodar, ocupado }) {
   const [nome, setNome] = useState('');
   const [arquivos, setArquivos] = useState([]);
   const [codigo, setCodigo] = useState('');
+  const [lendo, avisarLeitura] = useLeituras();
   const [aviso, setAviso] = useState('');
   const gerar = async () => {
     setAviso(''); setCodigo('');
@@ -119,8 +120,8 @@ function MeuConvite({ opcoes, rodar, ocupado }) {
   };
   return html`<details class="superficie detalhe match-convite"><summary>Gerar o meu convite</summary>
     <p class="nota">Quem não está com você manda um código em vez do ZIP. O código leva só os rankings (top artistas e músicas): o histórico, os horários e o resto ficam no seu aparelho.</p>
-    <${Pessoa} rotulo="Eu" titulo="Seu histórico" cor="lut" exemplo="Seu nome" nome=${nome} aoMudarNome=${setNome} arquivos=${arquivos} aoMudarArquivos=${setArquivos} desabilitado=${ocupado} />
-    <button type="button" class="btn btn-borda superficie" onClick=${gerar} disabled=${ocupado || !arquivos.length}>Gerar o código</button>
+    <${Pessoa} rotulo="Eu" titulo="Seu histórico" cor="lut" exemplo="Seu nome" nome=${nome} aoMudarNome=${setNome} arquivos=${arquivos} aoMudarArquivos=${setArquivos} desabilitado=${ocupado} aoEstado=${avisarLeitura(0)} />
+    <button type="button" class="btn btn-borda superficie" onClick=${gerar} disabled=${ocupado || lendo || !arquivos.length}>Gerar o código</button>
     ${codigo && html`<label class="match-codigo"><span>Seu convite</span><textarea readonly rows="3" onFocus=${(e) => e.target.select()}>${codigo}</textarea></label>
       <button type="button" class="btn btn-verde" onClick=${copiar}>Copiar o código</button>`}
     ${aviso && html`<p class="nota" role="status">${aviso}</p>`}
@@ -136,7 +137,8 @@ export function Match() {
   useLimparErro(setFase, [nomes, arquivos, convites]);
   const ocupado = fase.tipo === 'processando';
   const comArquivo = arquivos.filter((a) => a.length).length;
-  const pode = !ocupado && (comArquivo + separarConvites(convites).length) >= 2 && arquivos.every((a, i) => a.length || !nomes[i].trim());
+  const [lendo, avisarLeitura] = useLeituras();
+  const pode = !ocupado && !lendo && (comArquivo + separarConvites(convites).length) >= 2 && arquivos.every((a, i) => a.length || !nomes[i].trim());
   const worker = useRef(null);
   const rodada = useRef(0);
   const ultima = useRef(null);
@@ -185,7 +187,6 @@ export function Match() {
   const demo = () => {
     ultima.current = 'demo';
     destravarSom();
-    setNomes(DEMO.map(([, n]) => n)); setArquivos(DEMO.map(() => [])); setConvites('');
     rodar(() => Promise.all(DEMO.map(async ([arquivo]) => {
       const resposta = await fetch(arquivo).catch(() => null);
       if (!resposta?.ok) throw new Error('Não deu para baixar o exemplo. Confira a internet e tente de novo.');
@@ -201,7 +202,7 @@ export function Match() {
       ${nomes.map((nome, i) => html`
         <div class="lutador" style=${{ '--lut': cor(i) }}>
           <${Pessoa} modo="match-" rotulo=${String(i + 1)} cor="lut" exemplo=${EXEMPLOS[i % EXEMPLOS.length]} nome=${nome} aoMudarNome=${(v) => setNomes((n) => mudar(n, i, v))}
-            arquivos=${arquivos[i]} aoMudarArquivos=${(v) => setArquivos((a) => mudar(a, i, v))} desabilitado=${ocupado}
+            arquivos=${arquivos[i]} aoMudarArquivos=${(v) => setArquivos((a) => mudar(a, i, v))} desabilitado=${ocupado} aoEstado=${avisarLeitura(i)}
             extra=${i >= 1 && html`<button type="button" class="tirar tirar-lutador" aria-label=${`Tirar a pessoa ${i + 1}`} onClick=${() => tirar(i)} disabled=${ocupado}>×</button>`} />
         </div>`)}
     </div>
@@ -214,7 +215,7 @@ export function Match() {
       <button type="button" class="btn btn-verde" onClick=${combinar} disabled=${!pode} aria-describedby="dica-match">
         ${ocupado ? 'Combinando…' : 'Ver quem combina'}<span class="seta" aria-hidden="true">→</span></button>
       <button type="button" class="btn btn-borda superficie" onClick=${demo} disabled=${ocupado}>Ver um exemplo</button>
-      <small id="dica-match">${pode || ocupado || fase.tipo === 'resultado' ? '' : 'Junte pelo menos duas pessoas, com ZIP ou convite. Quem tem nome precisa de arquivo.'}</small>
+      <small id="dica-match">${lendo && !ocupado ? ESPERA_LEITURA : pode || ocupado || fase.tipo === 'resultado' ? '' : 'Junte pelo menos duas pessoas, com ZIP ou convite. Quem tem nome precisa de arquivo.'}</small>
     </div>
     <div aria-live="polite">
       ${fase.tipo === 'processando' && html`<${Processando} etapa=${fase.etapa} aoCancelar=${() => { cancelar(); setFase({ tipo: 'parado' }); }} aoMontar=${chegarPouco} />`}

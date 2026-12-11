@@ -3,7 +3,7 @@ import { html, useEffect, useMemo, useRef, useState } from 'preact-htm';
 import { CORES, fatosBatalha, janelaComum, validarNomes } from './batalha.js';
 import { iaDoApp } from './ia.js';
 import { chegarPouco, mostrarResultado } from './chegada.js';
-import { Pessoa, Processando, useLimparErro } from './envio.js';
+import { ESPERA_LEITURA, Pessoa, Processando, useLeituras, useLimparErro } from './envio.js';
 import { avisoPoster, compartilhar, desenharPosterBatalha } from './poster.js';
 import { Opcoes, PADRAO } from './opcoes.js';
 import { capasESom, destravarSom, ICONE, SomStories, TRILHA_EXEMPLO } from './som.js';
@@ -165,7 +165,8 @@ export function Batalha() {
   const [fase, setFase] = useState({ tipo: 'parado' });
   useLimparErro(setFase, [nomes, arquivos]);
   const ocupado = fase.tipo === 'processando';
-  const pode = !ocupado && arquivos.every((a) => a.length > 0);
+  const [lendo, avisarLeitura] = useLeituras();
+  const pode = !ocupado && !lendo && arquivos.every((a) => a.length > 0);
   const ultima = useRef(null); // "batalhar" ou "demo", para o "Tentar de novo"
   const worker = useRef(null);
   const rodada = useRef(0); // resposta de uma batalha já cancelada é ignorada
@@ -215,7 +216,6 @@ export function Batalha() {
   const demo = () => {
     ultima.current = 'demo';
     destravarSom();
-    setNomes(DEMO.map(([, n]) => n)); setArquivos(DEMO.map(() => []));
     rodar(() => Promise.all(DEMO.map(async ([arquivo]) => {
       const resposta = await fetch(arquivo).catch(() => null);
       if (!resposta?.ok) throw new Error('Não deu para baixar o exemplo. Confira a internet e tente de novo.');
@@ -236,7 +236,7 @@ export function Batalha() {
       ${nomes.map((nome, i) => html`
         <div class="lutador" style=${{ '--lut': CORES[i] }}>
           <${Pessoa} rotulo=${String(i + 1)} cor="lut" exemplo=${EXEMPLOS[i]} nome=${nome} aoMudarNome=${(v) => setNomes((n) => mudar(n, i, v))}
-            arquivos=${arquivos[i]} aoMudarArquivos=${(v) => setArquivos((a) => mudar(a, i, v))} desabilitado=${ocupado}
+            arquivos=${arquivos[i]} aoMudarArquivos=${(v) => setArquivos((a) => mudar(a, i, v))} desabilitado=${ocupado} aoEstado=${avisarLeitura(i)}
             extra=${i >= 3 && html`<button type="button" class="tirar tirar-lutador" aria-label=${`Tirar a pessoa ${i + 1}`} onClick=${() => tirar(i)} disabled=${ocupado}>×</button>`} />
         </div>`)}
     </div>
@@ -246,7 +246,7 @@ export function Batalha() {
       <button type="button" class="btn btn-verde" onClick=${batalhar} disabled=${!pode} aria-describedby="dica-batalhar">
         ${ocupado ? 'Batalhando…' : 'Começar a batalha'}<span class="seta" aria-hidden="true">→</span></button>
       <button type="button" class="btn btn-borda superficie" onClick=${demo} disabled=${ocupado}>Ver um exemplo</button>
-      <small id="dica-batalhar">${pode || ocupado || fase.tipo === 'resultado' ? '' : 'Envie pelo menos um arquivo para cada pessoa.'}</small>
+      <small id="dica-batalhar">${lendo && !ocupado ? ESPERA_LEITURA : pode || ocupado || fase.tipo === 'resultado' ? '' : 'Envie pelo menos um arquivo para cada pessoa.'}</small>
     </div>
     <div aria-live="polite">
       ${fase.tipo === 'processando' && html`<${Processando} etapa=${fase.etapa} aoCancelar=${() => { cancelar(); setFase({ tipo: 'parado' }); }} aoMontar=${chegarPouco} />`}

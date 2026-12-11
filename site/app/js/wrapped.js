@@ -7,7 +7,7 @@ import { criarBuscador } from './capas.js';
 import { iaDoApp } from './ia.js';
 import { chegar, chegarPouco, mostrarResultado } from './chegada.js';
 import { avisoPoster, compartilhar, desenharPoster, segundos } from './poster.js';
-import { Pessoa, Processando, useLimparErro } from './envio.js';
+import { Pessoa, Processando, useLeituras, useLimparErro } from './envio.js';
 import { Aurometro } from './aurometro.js';
 import { armazemLastfm, chave as chaveLastfm } from './lastfm.js';
 import { Opcoes, PADRAO } from './opcoes.js';
@@ -79,6 +79,7 @@ export function Wrapped() {
   const [opcoes, setOpcoes] = useState(PADRAO);
   const [fase, setFase] = useState({ tipo: 'parado' });
   useLimparErro(setFase, [nome, arquivos]);
+  const [lendo, avisarLeitura] = useLeituras();
   const [baixando, setBaixando] = useState(false);
   const [aviso, setAviso] = useState('');
   const [capas, setCapas] = useState(null); // null = desligadas; Map chave → { url, link }
@@ -149,11 +150,10 @@ export function Wrapped() {
       mostrarResultado(() => setFase({ tipo: 'resultado', r, ms: performance.now() - inicio, exemplo }), 'resultado-wrapped');
     } catch (e) { if (!signal.aborted && e.name !== 'AbortError') setFase({ tipo: 'erro', mensagem: e.message }); }
   };
-  const montar = () => { ultima.current = 'montar'; destravarSom(); return rodar(() => Promise.all(arquivos.map(async (f) => ({ nome: f.name, bytes: await f.arrayBuffer() }))), nome || 'Você'); };
+  const montar = () => { ultima.current = 'montar'; destravarSom(); return rodar(() => Promise.all(arquivos.map(async (f) => ({ nome: f.name, bytes: await f.arrayBuffer() }))), nome.trim() || 'Você'); };
   const demo = () => {
     ultima.current = 'demo';
     destravarSom();
-    setNome(DEMO); setArquivos([]);
     rodar(async () => {
       const resposta = await fetch('demo-wrapped.zip').catch(() => null);
       if (!resposta?.ok) throw new Error('Não deu para baixar o exemplo. Confira a internet e tente de novo.');
@@ -185,11 +185,11 @@ export function Wrapped() {
   return html`
     <${Aurometro} />
     <div class="pessoas uma">
-      <${Pessoa} rotulo="♪" titulo="Seu histórico" cor="verde" nome=${nome} aoMudarNome=${setNome} arquivos=${arquivos} aoMudarArquivos=${setArquivos} desabilitado=${ocupado} />
+      <${Pessoa} rotulo="♪" titulo="Seu histórico" cor="verde" nome=${nome} aoMudarNome=${setNome} arquivos=${arquivos} aoMudarArquivos=${setArquivos} desabilitado=${ocupado} aoEstado=${avisarLeitura(0)} />
     </div>
     <${Opcoes} valor=${opcoes} aoMudar=${setOpcoes} desabilitado=${ocupado} comPeriodo=${false} />
     <div class="barra-acao">
-      <button type="button" class="btn btn-verde" onClick=${montar} disabled=${ocupado || !arquivos.length}>
+      <button type="button" class="btn btn-verde" onClick=${montar} disabled=${ocupado || lendo || !arquivos.length}>
         ${ocupado ? 'Montando…' : 'Montar meu Wrapped'}<span class="seta" aria-hidden="true">→</span></button>
       <button type="button" class="btn btn-borda superficie" onClick=${demo} disabled=${ocupado}>Ver um exemplo</button>
     </div>

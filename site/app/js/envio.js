@@ -84,7 +84,7 @@ function BuscaLastfm({ id, desabilitado, aoPronto }) {
 
 const ICONE_ARQUIVO = html`<svg class="deck-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="M8.5 15v-2M11 17v-6M13.5 16v-4M16 14.5v-1" /></svg>`;
 
-export function Pessoa({ rotulo, cor, nome, aoMudarNome, arquivos, aoMudarArquivos, desabilitado, titulo = rotulo === 'A' || rotulo === 'B' ? `Lado ${rotulo}` : `Pessoa ${rotulo}`, exemplo = rotulo === 'A' ? 'Mari' : 'Juca', extra = null, modo = '' }) {
+export function Pessoa({ rotulo, cor, nome, aoMudarNome, arquivos, aoMudarArquivos, desabilitado, titulo = rotulo === 'A' || rotulo === 'B' ? `Lado ${rotulo}` : `Pessoa ${rotulo}`, exemplo = rotulo === 'A' ? 'Mari' : 'Juca', extra = null, modo = '', aoEstado }) {
   // `modo`: Batalha e Match ficam montados juntos e numeram as pessoas do mesmo jeito; o prefixo evita IDs repetidos.
   const entrada = useRef(null);
   const [arrastando, setArrastando] = useState(false);
@@ -113,6 +113,8 @@ export function Pessoa({ rotulo, cor, nome, aoMudarNome, arquivos, aoMudarArquiv
   const d = leitura?.dados;
   const estado = !arquivos.length ? 'vazio' : leitura?.erro ? 'erro' : d ? 'pronto' : 'lendo';
   const lastfm = arquivos.find((f) => f.lastfm)?.lastfm;
+  useEffect(() => { aoEstado?.(estado); }, [estado]);
+  useEffect(() => () => aoEstado?.('vazio'), []); // pessoa tirada não segura o botão
   return html`
     <section class=${`pessoa superficie ${cor}`} aria-labelledby=${idTitulo}>
       <div class="pessoa-topo">
@@ -122,7 +124,7 @@ export function Pessoa({ rotulo, cor, nome, aoMudarNome, arquivos, aoMudarArquiv
       </div>
       <label class="campo" for=${idNome}>Nome</label>
       <input id=${idNome} class="entrada" value=${nome} placeholder=${`Ex.: ${exemplo}`}
-        onInput=${(e) => aoMudarNome(e.target.value)} disabled=${desabilitado} autocomplete="off" />
+        onInput=${(e) => aoMudarNome(e.target.value)} onBlur=${(e) => e.target.value !== e.target.value.trim() && aoMudarNome(e.target.value.trim())} disabled=${desabilitado} autocomplete="off" />
       <div class=${`soltar ${estado}${arrastando ? ' sobre' : ''}`}
         onDragOver=${(e) => { e.preventDefault(); setArrastando(true); }}
         onDragLeave=${() => setArrastando(false)}
@@ -161,6 +163,15 @@ export function Pessoa({ rotulo, cor, nome, aoMudarNome, arquivos, aoMudarArquiv
             </li>`)}
         </ul>`}
     </section>`;
+}
+
+// Estado da leitura de cada cartão (vazio | lendo | pronto | erro): o botão principal espera enquanto um lê ou falhou.
+export const ESPERA_LEITURA = 'Espere a leitura dos arquivos ou troque o que não abriu.';
+export function useLeituras() {
+  const [estados, setEstados] = useState({});
+  const travado = Object.values(estados).some((v) => v === 'lendo' || v === 'erro');
+  const avisar = (i) => (v) => setEstados((o) => (o[i] === v ? o : { ...o, [i]: v }));
+  return [travado, avisar];
 }
 
 // "Calculando…" dos 4 modos, com a saída: Cancelar volta à tela de envio.

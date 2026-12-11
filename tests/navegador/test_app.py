@@ -577,3 +577,39 @@ def test_story_aberto_pausado_mostra_o_quadro_final(page, site_url):
         expect(titulo).to_be_visible()
         page.wait_for_timeout(400)  # numa entrada congelada, a opacidade ficaria em 0 para sempre
         assert titulo.evaluate('e => getComputedStyle(e).opacity') == '1', tipo
+
+
+def test_link_do_convite_abre_o_match_com_o_codigo(page, site_url):
+    """Fase 6: convite/#SYNCUP1.… cai no Match com o código na caixa, e o código sai do endereço."""
+    page.goto(f'{site_url}/app/')
+    ana, bia = _convites(page, 'Ana', 'Bia')
+    page.goto(f'{site_url}/convite/#{ana}')
+    expect(page).to_have_url(f'{site_url}/app/#match')
+    caixa = page.locator('.match-colar textarea')
+    expect(caixa).to_have_value(ana)
+    page.evaluate(
+        '(c) => { location.hash = `#match/${c}`; }', bia
+    )  # outro convite com o app aberto soma, sem apagar
+    expect(caixa).to_have_value(f'{ana}\n{bia}')
+    page.get_by_role('button', name='Ver quem combina').click()
+    expect(page.locator('.resultado .st-player:visible').first).to_be_visible(timeout=TEMPO)
+
+
+def test_link_de_convite_estragado_so_abre_o_match(page, site_url):
+    """Fase 6: um endereço #match/ sem convite válido abre o Match vazio, sem erro."""
+    page.goto(f'{site_url}/app/#match/oi%E0%A4')
+    expect(page).to_have_url(f'{site_url}/app/#match')
+    expect(page.locator('.match-colar textarea')).to_have_value('')
+
+
+def test_botao_copia_o_link_do_convite(page, site_url):
+    """Fase 6: "Copiar link do convite" copia .../convite/#SYNCUP1.…"""
+    page.context.grant_permissions(['clipboard-read', 'clipboard-write'])
+    page.goto(f'{site_url}/app/#match')
+    convite = page.locator('.match-convite')
+    convite.locator('summary').click()
+    convite.locator('input[type=file]').set_input_files(SITE / 'app' / 'demo-bruno.zip')
+    convite.get_by_role('button', name='Gerar o código').click()
+    convite.get_by_role('button', name='Copiar link do convite').click(timeout=TEMPO)
+    link = page.evaluate('navigator.clipboard.readText()')
+    assert re.match(rf'^{re.escape(site_url)}/convite/#SYNCUP1\.[\w-]+$', link), link

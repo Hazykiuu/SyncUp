@@ -2,6 +2,28 @@
 
 ## [Não lançado]
 
+## [2.5.0] — 2026-12-16
+
+Resultado com cara de encarte: título, números e controles à vista, e uma página inicial mais curta e direta.
+
+### Adicionado
+
+- Resultado: título visível nos 4 modos (os nomes da dupla, "Wrapped de…", pessoas e rodadas na Batalha e no Match).
+- Celular e telas médias: um seletor "Stories" acima do player para ir direto a qualquer story.
+- Wrapped: um balanço embaixo dos stories, com horas de música, artista mais ouvido e anos com escutas.
+- Player: as setas de story anterior e próximo ficam visíveis, não só no teclado.
+- Página inicial: um índice dos quatro modos e o vinil do encarte ao lado do exemplo do topo.
+
+### Mudado
+
+- Dock: deixou de flutuar sobre a tela. No celular virou uma faixa do trecho tocando (capa, música e silenciar) entre o story e as ações; o "Baixar pôster" e o "Salvar este story" ficam só nos botões.
+- Sem som tocando, o "Tocando agora" do PC vira "Story atual", com o vinil no lugar da capa vazia.
+- Topo de cada modo mais baixo, com "Capas e som" ao lado do texto e o que sai do aparelho dito por inteiro.
+- Área de envio com borda tracejada e texto mais curto. Some o aviso do Last.fm.
+- A nota de privacidade e créditos do som fica dentro de "Privacidade e créditos".
+- Batalha: cada rodada mostra o número dela. Match: a média dos pares em destaque.
+- Página inicial: textos mais curtos no topo, nos modos e no rodapé, e "Como pedir seu histórico" em três passos.
+
 ## [2.4.0] — 2026-12-11
 
 Salvar qualquer story como imagem, dois stories novos no Wrapped, playlist e convite por link para compartilhar, e uma página inicial que explica o SyncUp mais rápido.

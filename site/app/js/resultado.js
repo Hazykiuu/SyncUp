@@ -112,7 +112,7 @@ function Acoes({ d, csv, lista, aoRepetir, alvo }) {
     </div>
     ${aviso && html`<p ref=${chegarPouco} class="nota" role="status">${aviso}</p>`}
     ${erro && html`<p ref=${chegarPouco} class="erro superficie" role="alert">Não deu certo: ${erro}</p>`}
-    <${Dock} alvo=${alvo} aoPoster=${poster} ocupado=${ocupado === 'poster'} comSom=${!!d.trilha} /></div>`;
+    <${Dock} alvo=${alvo} comSom=${!!d.trilha} /></div>`;
 }
 
 const ABAS = ['Rankings', 'Gráficos', 'Detalhes técnicos'];
@@ -196,8 +196,10 @@ export function Resultado({ r, exemplo = false }) {
   ];
   return html`
     <section ref=${chegar} class="resultado" aria-labelledby="titulo-resultado">
-      <h2 id="titulo-resultado" class="sr-only">Resultado de ${a} e ${b}</h2>
-      <p class="periodo">${r.periodo}</p>
+      <header class="resultado-topo">
+        <h2 id="titulo-resultado"><span>${a}</span> e <span>${b}</span></h2>
+        <p class="periodo">${r.periodo}</p>
+      </header>
       <${Palco} alvo=${stories} slides=${slides} comSom=${!!r.dupla.trilha} lado=${html`
         ${r.dupla.trilha && html`<${SomStories} key=${r} trilha=${r.dupla.trilha} alvo=${stories} aoLigar=${() => ligarCapas(r.dupla, exemplo)} nota=${NOTA_DUPLA} />`}
         <${Acoes} d=${r.dupla} csv=${r.csv} lista=${r.lista} alvo=${stories} aoRepetir=${() => stories.current?.querySelector('.st-player')?.dispatchEvent(new Event('st-replay'))} />`}>

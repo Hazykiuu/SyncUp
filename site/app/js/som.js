@@ -210,7 +210,7 @@ export function SomStories({ trilha, alvo, aoLigar, nota = NOTA_WRAPPED }) {
     trilhaPronta.current = { fila, porSlide };
     setEstado('tocando');
     raiz()?.dispatchEvent(new Event('st-replay')); // recomeça do primeiro slide, já com som
-    rolarAte(raiz(), 'center');
+    // A chegada já enquadrou o resultado. A rede pode terminar depois que a pessoa rolou.
   };
 
   // Uma música por story: cada slide tem a sua (a própria do slide ou a próxima das mais ouvidas).
@@ -285,10 +285,13 @@ export function SomStories({ trilha, alvo, aoLigar, nota = NOTA_WRAPPED }) {
   return html`
     <div class="som-stories superficie">
       <div class="acoes">${estado === 'sem'
-        ? html`<button type="button" class="btn btn-verde" onClick=${comecar}>${ICONE.nota}Ligar capas e som</button>`
-        : estado === 'carregando' && html`<p class="nota">Buscando capas e trechos…</p>`}
+        ? html`<button type="button" class="btn btn-verde" onClick=${() => { comecar(); rolarAte(raiz()?.closest('.st-palco')); }}>${ICONE.nota}Ligar capas e som</button>`
+        : estado === 'carregando' && html`<p class="nota" role="status">Buscando capas e trechos…</p>`}
       </div>
-      <p class="nota">${nota}</p>
+      <details class="som-dados">
+        <summary>Privacidade e créditos</summary>
+        <p class="nota">${nota}</p>
+      </details>
       ${aviso && html`<p ref=${chegarPouco} class="nota" role="status">${aviso}</p>`}
       ${estado === 'tocando' && status && html`<p class="nota">${status}</p>`}
     </div>`;

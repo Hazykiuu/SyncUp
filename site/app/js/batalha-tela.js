@@ -65,7 +65,7 @@ function Rodadas({ b, nomes }) {
     const maior = Math.max(...r.valores) || 1;
     const venc = r.posicoes.map((p, i) => (p === 1 ? i : -1)).filter((i) => i >= 0);
     return html`<li class="rodada" style=${{ '--i': Math.min(n, 8) }}>
-      <h3>${r.titulo}${r.destaque && html` <span class="selo">${SELOS[r.destaque]}</span>`}</h3>
+      <h3><span class="rodada-num">${String(n + 1).padStart(2, '0')}</span> ${r.titulo}${r.destaque && html` <span class="selo">${SELOS[r.destaque]}</span>`}</h3>
       <p class="rodada-vence"><span class="lut-ponto" style=${{ '--lut': b.lutadores[venc[0]].cor }} aria-hidden="true"></span>${venc.map((i) => nomes[i]).join(' e ')}
         <b>${fmtNum(r.valores[venc[0]], r.casas)}${r.unidade.startsWith('%') ? '%' : ''}</b> <small>${r.unidade.replace(/^%\s*/, '')}${r.menor ? ' (menos vence)' : ''}</small></p>
       <ul class="barras" aria-label=${`${r.titulo}: todos`}>${r.valores.map((v, i) => html`
@@ -138,13 +138,16 @@ function ResultadoBatalha({ b, nomes, comum }) {
   useEffect(() => { setFrase(null); if (capasESom()) pedirFrase(); }, [b]);
   return html`
     <section class="resultado batalha-res" aria-labelledby="titulo-batalha">
-      <h2 id="titulo-batalha" class="sr-only">Resultado da batalha</h2>
+      <header class="resultado-topo">
+        <h2 id="titulo-batalha">Resultado da batalha</h2>
+        <p class="periodo">${nomes.length} pessoas · ${b.rodadas.length} rodadas</p>
+      </header>
       <${Palco} alvo=${stories} slides=${slides} comSom=${!!b.trilha} lado=${html`
       <div class="compartilhar"><div class="acoes">
         <button type="button" class="btn btn-verde" onClick=${poster} disabled=${ocupado}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" /></svg>${ocupado ? 'Gerando…' : 'Baixar pôster'}</button>
         <button type="button" class="btn btn-borda superficie" onClick=${() => stories.current?.querySelector('.st-player')?.dispatchEvent(new Event('st-replay'))}>${ICONE.repetir}Ver de novo</button><${SalvarStory} alvo=${stories} />
       </div>${aviso && html`<p ref=${chegarPouco} class="nota" role="status">${aviso}</p>`}
-      <${Dock} alvo=${stories} aoPoster=${poster} ocupado=${ocupado} comSom=${!!b.trilha} /></div>
+      <${Dock} alvo=${stories} comSom=${!!b.trilha} /></div>
       ${b.trilha && html`<${SomStories} key=${b} trilha=${b.trilha} alvo=${stories} aoLigar=${pedirFrase} nota=${NOTA_SOM} />`}`}>
         <${FraseCtx.Provider} value=${frase}><${Player} key=${b} slides=${slides} rotulo=${`Batalha de ${nomes.join(', ')}`} /><//>
       <//>

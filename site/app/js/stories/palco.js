@@ -39,15 +39,15 @@ function Agora({ alvo, titulo, comSom }) {
   const { trecho, tocando, mudo, semSom } = useSom();
   const t = comSom ? trecho : null;
   return html`<div class="palco-agora superficie">
-    <p class="palco-rotulo">Tocando agora</p>
+    <p class="palco-rotulo">${t ? 'Tocando agora' : 'Story atual'}</p>
     ${t ? html`<img class="palco-capa" src=${capaGrande(t.capa)} alt="" width="600" height="600" crossorigin="anonymous" />`
-      : html`<div class="palco-capa vazia" aria-hidden="true">${ICONE.nota}</div>`}
+      : html`<div class="palco-disco" aria-hidden="true"></div>`}
     <div class="palco-faixa">
       <b>${t ? t.faixa : titulo}</b>
       <small>${t ? `${t.artista} · trecho de 30 s` : comSom ? semSom.get(alvo) ?? 'Preparando o som…' : 'Stories sem som'}</small>
     </div>
     ${t && html`<span key=${t.url} class=${`dock-progresso palco-progresso${tocando ? '' : ' parado'}`} aria-hidden="true"><i></i></span>`}
-    ${comSom && html`<button type="button" class="palco-mudo btn btn-borda superficie" aria-pressed=${mudo} onClick=${() => definirMudo(!mudo)}>
+    ${t && html`<button type="button" class="palco-mudo btn btn-borda superficie" aria-pressed=${mudo} onClick=${() => definirMudo(!mudo)}>
       ${mudo ? ICONE.mudo : ICONE.som}${mudo ? 'Ligar o som' : 'Silenciar'}</button>`}
   </div>`;
 }
@@ -58,12 +58,20 @@ export function Palco({ alvo, slides, comSom = false, lado = null, children }) {
   const ir = (k) => alvo.current?.querySelector('.st-player')?.dispatchEvent(new CustomEvent('st-ir', { detail: k }));
   return html`<div class="st-palco">
     <nav class="palco-fila" aria-label="Fila dos stories">
-      <p class="palco-rotulo">Fila</p>
+      <p class="palco-rotulo">Stories <span class="num">${atual + 1} / ${slides.length}</span></p>
       <ol>${slides.map((s, k) => html`<li><button type="button" class=${k === atual ? 'atual' : ''} aria-current=${k === atual ? 'step' : null} onClick=${() => ir(k)} tabindex=${ativa ? 0 : -1}>
         <span class="palco-n">${k === atual ? html`<span class="eq tocando" aria-hidden="true"><i></i><i></i><i></i><i></i></span>` : k + 1}</span>
         <span class="palco-titulo">${tituloStory(s)}</span></button></li>`)}</ol>
     </nav>
-    <div ref=${alvo} class="nucleo">${children}</div>
+    <div ref=${alvo} class="nucleo">
+      <label class="palco-escolha">
+        <span>Stories</span>
+        <select value=${atual} tabindex=${ativa ? 0 : -1} onChange=${(e) => ir(Number(e.target.value))}>
+          ${slides.map((s, k) => html`<option value=${k}>${k + 1} · ${tituloStory(s)}</option>`)}
+        </select>
+      </label>
+      ${children}
+    </div>
     <aside class="palco-lado" aria-label="Som e ações dos stories">
       <${Agora} alvo=${alvo} titulo=${tituloStory(slides[atual] || slides[0])} comSom=${comSom} />
       ${lado}

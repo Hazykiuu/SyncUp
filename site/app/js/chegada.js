@@ -19,11 +19,16 @@ export const rolarAte = (el, block = 'start') => el?.scrollIntoView({ behavior: 
 // novo já no lugar, então o cartão "voa" até o palco. Sem suporte ou com "menos movimento": troca seca e rolagem.
 // No fim, o foco vai para o player (o botão que a pessoa apertou ficou desabilitado durante a conta).
 export function mostrarResultado(mudar, id) {
-  const rolar = (behavior) => document.getElementById(id)?.scrollIntoView({ behavior, block: 'start' });
+  // Com a barra inferior, reserva a primeira linha para o seletor e enquadra o story inteiro.
+  const destino = () => {
+    const resultado = document.getElementById(id);
+    return matchMedia('(max-width: 899px)').matches ? resultado?.querySelector('.st-palco') ?? resultado : resultado;
+  };
+  const rolar = (behavior) => destino()?.scrollIntoView({ behavior, block: 'start' });
   const focar = () => document.getElementById(id)?.querySelector('.st-player')?.focus({ preventScroll: true });
   if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
     mudar();
-    setTimeout(() => { rolarAte(document.getElementById(id)); focar(); }); // como no update: espera o Preact desenhar
+    setTimeout(() => { rolarAte(destino()); focar(); }); // como no update: espera o Preact desenhar
     return;
   }
   const update = async () => { mudar(); await new Promise((r) => setTimeout(r)); rolar('instant'); }; // espera o Preact desenhar

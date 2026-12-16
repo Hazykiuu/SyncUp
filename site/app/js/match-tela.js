@@ -79,17 +79,20 @@ function ResultadoMatch({ dados: { r, fontes, fora, exemplo } }) {
     } catch (e) { setAviso(`Não deu certo: ${e.message}`); } finally { setOcupado(false); }
   };
   return html`<section class="resultado" aria-labelledby="titulo-match">
-    <h2 id="titulo-match" class="dueto-titulo">Os duetos do grupo</h2>
+    <header class="resultado-topo">
+      <h2 id="titulo-match" class="dueto-titulo">Os duetos do grupo</h2>
+      <p class="periodo">${r.nomes.length} pessoas · ${slides.length} stories</p>
+    </header>
     <${Palco} alvo=${stories} slides=${slides} comSom=${trilha.fila.length > 0} lado=${html`
     <div class="compartilhar"><div class="acoes">
       <button type="button" class="btn btn-verde" onClick=${poster} disabled=${ocupado}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" /></svg>${ocupado ? 'Gerando…' : 'Baixar pôster'}</button>
       <button type="button" class="btn btn-borda superficie" onClick=${() => stories.current?.querySelector('.st-player')?.dispatchEvent(new Event('st-replay'))}>${ICONE.repetir}Ver de novo</button><${SalvarStory} alvo=${stories} />
     </div>${aviso && html`<p ref=${chegarPouco} class="nota" role="status">${aviso}</p>`}
-    <${Dock} alvo=${stories} aoPoster=${poster} ocupado=${ocupado} comSom=${!!trilha.fila.length} /></div>
+    <${Dock} alvo=${stories} comSom=${!!trilha.fila.length} /></div>
     ${trilha.fila.length > 0 && html`<${SomStories} key=${r} trilha=${trilha} alvo=${stories} aoLigar=${pedirFrase} nota=${NOTA_SOM} />`}`}>
       <${FraseCtx.Provider} value=${frase}><${Player} key=${r} slides=${slides} rotulo=${`Match de ${r.nomes.join(', ')}`} /><//>
     <//>
-    <p class="batalha-resumo">Média dos pares: <b>${pct(r.pontuacao_media_pares)}</b>. Os pares somam a maior compatibilidade possível do grupo${r.nomes.length % 2 ? '; com número ímpar, uma pessoa entra no par onde mais combina e vira trio' : ''}.</p>
+    <p class="batalha-resumo"><strong class="media-pares">${pct(r.pontuacao_media_pares)} <small>média dos pares</small></strong> Os pares somam a maior compatibilidade possível do grupo${r.nomes.length % 2 ? '; com número ímpar, uma pessoa entra no par onde mais combina e vira trio' : ''}.</p>
     <ul class="duetos">${duetos(r).map((d) => html`<${Dueto} d=${d} cor=${(n) => cores[n]} />`)}</ul>
     <details class="superficie detalhe"><summary>Como a nota é calculada</summary>
       <p>É o cosseno entre os rankings de artistas das duas pessoas, em que as primeiras posições pesam mais. Rankings de 50 artistas se repetem pouco, mesmo entre amigos, por isso a escala é baixa. A barra de cada par mede outra coisa: os artistas que as duas listas têm em comum.</p></details>

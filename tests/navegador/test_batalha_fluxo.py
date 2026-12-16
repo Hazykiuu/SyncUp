@@ -138,6 +138,7 @@ def _confere_rodadas(pagina, vistos):
         '#resultado-batalha .rodadas > li h3'
     ).all_text_contents()  # sem a caixa alta do CSS
     assert len(na_tela) == len(titulos)
+    na_tela = [re.sub(r'^\d{2} ', '', h) for h in na_tela]  # o número da rodada vem antes do título
     assert all(h.startswith(t) for h, t in zip(na_tela, titulos)), (na_tela, titulos)
     return rodadas
 

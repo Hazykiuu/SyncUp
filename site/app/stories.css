@@ -33,7 +33,7 @@
 .st-botao svg { fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; width: 19px; height: 19px; }
 .st-player .st-botao + .st-botao { margin-left: 1cqw; }
 .st-player .st-botao:focus-visible { outline: 2px solid white; outline-offset: -3px; }
-@media (hover: hover) { .st-player .st-botao:hover { background: rgb(0 0 0 / .76); } }
+@media (hover: hover) and (pointer: fine) { .st-player .st-botao:hover { background: rgb(0 0 0 / .76); } }
 .st-pausa::before { content: ''; width: 12px; height: 14px; border-left: 4px solid #fff; border-right: 4px solid #fff; }
 .st-pausa.parado::before { width: 0; height: 0; border-style: solid; border-width: 8px 0 8px 13px; border-color: transparent transparent transparent #fff; margin-left: 3px; }
 

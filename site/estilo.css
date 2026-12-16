@@ -202,7 +202,8 @@ section[id] { scroll-margin-top: 6rem; }
 .indice { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
 @media (max-width: 400px) { .indice { display: grid; grid-template-columns: 1fr 1fr; width: 100%; } }
 .indice a { display: flex; align-items: center; min-height: 44px; font-weight: 700; color: #ccc; border-bottom: 2px solid var(--linha); }
-.indice a:hover, .indice a:focus-visible { color: white; border-color: currentColor; }
+.indice a:focus-visible { color: white; border-color: currentColor; }
+@media (hover: hover) and (pointer: fine) { .indice a:hover { color: white; border-color: currentColor; } }
 .modo { scroll-margin-top: 6rem; }
 .modos { display: grid; gap: 1rem; }
 .modo { --campo: var(--campo-boa); --destaque: #faafc9; display: grid; grid-template-areas: "texto" "link" "mock"; gap: 1.25rem;

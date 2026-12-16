@@ -200,6 +200,10 @@ export function Wrapped() {
     </div>
     <div id="resultado-wrapped">${fase.tipo === 'resultado' && html`
       <section ref=${chegar} class="resultado" aria-label=${`Wrapped de ${fase.r.nome}`}>
+        <header class="resultado-topo">
+          <h2>Wrapped de ${fase.r.nome}</h2>
+          <p class="periodo">${slides.length} stories</p>
+        </header>
         <${Palco} alvo=${stories} slides=${slides} comSom lado=${html`
         <${SomStories} key=${fase.r} trilha=${fase.r.trilha} alvo=${stories} aoLigar=${() => ligarCapas(fase.r.dados, fase.exemplo)} />
         <div class="compartilhar"><div class="acoes">
@@ -209,13 +213,18 @@ export function Wrapped() {
         </div>
         ${aviso && html`<p ref=${chegarPouco} class="nota" role="status">${aviso}</p>`}
         ${MEDIR_FPS && html`<p class="nota">Montado em ${segundos(fase.ms)} s.</p>`}
-        <${Dock} alvo=${stories} aoPoster=${png} ocupado=${baixando} comSom />
+        <${Dock} alvo=${stories} comSom />
         <p class="nota">Dica: com “Salvar este story”, qualquer story vira imagem para postar e chamar os amigos para comparar.</p></div>`}>
           <${CapasCtx.Provider} value=${capas}><${GenerosCtx.Provider} value=${generos}><${FraseCtx.Provider} value=${linhaArquetipo}><${TitulosErasCtx.Provider} value=${titulosEras}>
             <${Player} key=${`${rodada.current}-${capas !== null}`} slides=${slides} rotulo=${`Wrapped de ${fase.r.nome}`} />
           <//><//><//><//>
           ${fase.r.dados.avisos.map((a) => html`<p class="su-note">${a}</p>`)}
         <//>
+        <dl class="wrapped-balanco">
+          <div><dt>Horas de música</dt><dd>${fase.r.dados.aproximado ? '≈ ' : ''}${Math.round(fase.r.dados.horas).toLocaleString('pt-BR')}</dd></div>
+          <div><dt>Artista mais ouvido</dt><dd>${fase.r.dados.top_artistas[0]?.nome || '—'}</dd></div>
+          <div><dt>Anos com escutas</dt><dd>${fase.r.dados.anos.length}</dd></div>
+        </dl>
         <details class="superficie detalhe"><summary>Como o arquétipo foi calculado</summary><${ArquetiposDetalhe} arquetipos=${fase.r.dados.arquetipos} /></details>
       </section>`}</div>`;
 }

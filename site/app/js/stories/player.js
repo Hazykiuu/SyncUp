@@ -187,8 +187,8 @@ export function Player({ slides, rotulo, aoMudar }) {
       </div>
       <div class="st-controles">
         <span class="st-contador" aria-live="polite">${estado.i + 1}/${slides.length}</span>
-        <button type="button" class="st-botao vidro-ctrl sr-only-foco" aria-label="Story anterior" onClick=${() => despachar({ tipo: 'VOLTAR' })}>‹</button>
-        <button type="button" class="st-botao vidro-ctrl sr-only-foco" aria-label="Próximo story" onClick=${() => despachar({ tipo: 'AVANCAR' })}>›</button>
+        <button type="button" class="st-botao vidro-ctrl" aria-label="Story anterior" onClick=${() => despachar({ tipo: 'VOLTAR' })}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+        <button type="button" class="st-botao vidro-ctrl" aria-label="Próximo story" onClick=${() => despachar({ tipo: 'AVANCAR' })}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
         <button type="button" class=${`st-botao st-pausa vidro-ctrl${paradoVisivel ? ' parado' : ''}`} aria-label=${paradoVisivel ? 'Continuar' : 'Pausar'}
           onClick=${() => despachar({ tipo: estado.fim ? 'REPLAY' : 'ALTERNAR' })}></button>
       </div>

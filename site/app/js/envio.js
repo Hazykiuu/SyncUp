@@ -131,7 +131,7 @@ export function Pessoa({ rotulo, cor, nome, aoMudarNome, arquivos, aoMudarArquiv
         onDrop=${(e) => { e.preventDefault(); setArrastando(false); if (!desabilitado) somar(e.dataTransfer.files); }}>
         ${estado === 'vazio' ? html`
           ${ICONE_ARQUIVO}
-          <p><b>Arraste seu my_spotify_data.zip</b> ou escolha o arquivo</p>`
+          <p class="soltar-titulo"><b>Histórico do Spotify</b> <span>Arraste o ZIP aqui ou use o botão abaixo.</span></p>`
         : html`<div class="deck" aria-live="polite">
           ${estado === 'lendo' && html`<span class="selo-deck"><span class="giro" aria-hidden="true"></span>Lendo neste aparelho…</span>`}
           ${estado === 'pronto' && html`<span class="selo-deck ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>${lastfm ? 'Do Last.fm' : 'Lido neste aparelho'}</span>
@@ -148,11 +148,10 @@ export function Pessoa({ rotulo, cor, nome, aoMudarNome, arquivos, aoMudarArquiv
         </button>`}
         <input ref=${entrada} type="file" accept=".zip,.json" multiple hidden
           onChange=${(e) => { somar(e.target.files); e.target.value = ''; }} />
-        ${estado === 'vazio' && html`<small>Pode enviar várias partes, em ZIP ou JSON.</small>`}
+        ${estado === 'vazio' && html`<small>ZIP ou JSON · Aceita várias partes</small>`}
         ${aviso && html`<p class="erro" role="alert">${aviso}</p>`}
       </div>
       ${/* shortcut: Last.fm desligado desde 09/12/2026 (a API passou a exigir o Pro do dono da chave, erro 33); BuscaLastfm e lastfm.js ficam para religar se a chave voltar */ ''}
-      ${!arquivos.length && html`<small class="lastfm-fora">O Last.fm passou a cobrar pelo acesso às escutas, então por enquanto o SyncUp só lê o ZIP do Spotify.</small>`}
       ${arquivos.length > 0 && html`
         <ul class="lista-arquivos" aria-label=${`Arquivos: ${titulo}`}>
           ${arquivos.map((f, i) => html`

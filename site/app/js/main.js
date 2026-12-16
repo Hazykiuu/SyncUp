@@ -125,8 +125,8 @@ function cliqueFader(paraDireita) {
 
 // Título, a linha do topo e, junto do "Capas e som", o que sai do aparelho quando ele está ligado.
 const CABECA = {
-  dupla: ['Compare dois históricos', 'Envie o Histórico Estendido do Spotify de duas pessoas. O histórico não sai do seu aparelho.', 'códigos e nomes das músicas e dos artistas dos stories vão para o Spotify, o MusicBrainz e o iTunes, e um resumo sem nomes vai para a IA do Google'],
-  wrapped: ['Seu Wrapped da vida toda', 'Envie o seu Histórico Estendido do Spotify e veja a sua vida musical em stories. O histórico não sai do seu aparelho.', 'busca capas e trechos no Spotify, no MusicBrainz e na Apple, e os gêneros dos artistas no Google (IA)'],
+  dupla: ['Compare dois históricos', 'Escolha um ZIP do Spotify por pessoa. O histórico não sai do seu aparelho.', 'códigos e nomes das músicas e dos artistas dos stories vão para o Spotify, o MusicBrainz e o iTunes, e um resumo sem nomes vai para a IA do Google'],
+  wrapped: ['Seu Wrapped da vida toda', 'Escolha seu ZIP do Spotify para ver sua história musical. O histórico não sai do seu aparelho.', 'o SyncUp busca capas e trechos no Spotify, no MusicBrainz e na Apple, e os gêneros dos artistas no Google (IA)'],
   match: ['Match do grupo', `Junte históricos e convites de 2 a ${MAXIMO_PESSOAS} pessoas e veja quem combina com quem. O histórico não sai do seu aparelho.`, 'nomes de artistas vão para o iTunes, e um resumo sem nomes vai para a IA do Google'],
   batalha: ['Batalha de históricos', 'Junte de 3 a 6 históricos do Spotify e veja quem leva cada rodada. O histórico não sai do seu aparelho.', 'nomes de artistas vão para o iTunes'],
 };
@@ -175,13 +175,15 @@ function App() {
       <div class="shell">
         <div class="app-cabeca">
           <div class="app-cabeca-texto">
-            <span class="app-tipo">Modo · ${MODOS.find(([id]) => id === modo)[1]}</span>
+            <span class="app-tipo">Faixa 0${MODOS.findIndex(([id]) => id === modo) + 1} · ${MODOS.find(([id]) => id === modo)[1]}</span>
             <h1>${CABECA[modo][0]}</h1>
             <p class="sub">${CABECA[modo][1]}</p>
-            <label class="marcar app-capas-som"><input type="checkbox" checked=${comCapas} onChange=${(e) => { definirCapasESom(e.target.checked); setComCapas(e.target.checked); }} />
-              <span>Capas e som <small>(${CABECA[modo][2]})</small></span></label>
-            <a class="app-como-pedir" href="../#como-pedir">Ainda não tem o ZIP? Veja como pedir</a>
+            <a class="app-como-pedir" href="../#como-pedir">Como pedir o ZIP do Spotify →</a>
           </div>
+          <label class="marcar app-capas-som">
+            <input type="checkbox" checked=${comCapas} onChange=${(e) => { definirCapasESom(e.target.checked); setComCapas(e.target.checked); }} />
+            <span>Capas e som <small>Quando ativado, ${CABECA[modo][2]}.</small></span>
+          </label>
         </div>
         ${[['dupla', Dupla], ['wrapped', Wrapped], ['batalha', Batalha], ['match', Match]].map(([id, Tela]) => html`
           <div key=${id} hidden=${modo !== id}><${TelaAtiva.Provider} value=${modo === id}><${Tela} /><//></div>`)}

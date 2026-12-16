@@ -48,23 +48,24 @@
     <div class="shell">
       <div class="hero-texto">
         <h1 id="titulo" style="--d:300ms;--dy:28px">Quanto <em>você</em> e seus amigos combinam?</h1>
-        <p class="hero-sub" style="--d:600ms">Solte o ZIP que o Spotify manda com o seu histórico e veja em stories o que vocês têm em comum, quem apresentou quem e quem leva cada rodada. O arquivo é lido no seu navegador e não vai para servidor nenhum.</p>
+        <p class="hero-sub" style="--d:600ms">Compare dois históricos do Spotify e veja em stories os artistas em comum e as músicas que vocês ouviram ao mesmo tempo.</p>
         <div class="hero-ctas" style="--d:750ms;--dy:14px">
           <a class="btn btn-verde" href="app/#dupla">Comparar com um amigo <span class="seta" aria-hidden="true">→</span></a>
           <a class="btn btn-borda superficie" href="app/#wrapped">Gerar meu Wrapped</a>
         </div>
-        <p class="hero-garantias" style="--d:850ms">Sem login · Sem upload do histórico · Código aberto<br>Ainda não tem o ZIP? <a href="#como-pedir">Veja como pedir</a> (chega em menos de 1 dia).</p>
+        <p class="hero-garantias" style="--d:850ms"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>Sem login. Seu histórico fica no aparelho.</span><a href="#como-pedir">Como pedir o ZIP do Spotify</a></p>
       </div>
 
       <!-- V2.0: a abertura da Dupla em dois tempos, com o mesmo HTML/CSS dos stories (gerado pelo app, nomes de exemplo).
            A pergunta e as barras da logo girando; em 2,4 s (ou num clique) o campo violeta sobe com a resposta. -->
       <div class="palco">
+        <div class="disco" aria-hidden="true"></div>
         <p class="sr-only">Exemplo de story da Dupla: quanto Rafa e Lu combinam?</p>
         <div class="mock frente" aria-hidden="true">
           <div class="st-barra vidro-ctrl"><span class="st-seg"><i></i></span><span class="st-seg"></span><span class="st-seg"></span><span class="st-seg"></span><span class="st-seg"></span><span class="st-seg"></span><span class="st-seg"></span></div>
-          <div class="st-slot ativo"><section class="su-story ativo st s-abertura st-mundo mn-dois-tempos st-duo" data-faixa="alta"><div class="st-fundo" aria-hidden="true"></div><div class="st-veu" aria-hidden="true"></div><div class="st-conteudo"><div class="mn-campo" aria-hidden="true"></div><h2 class="mn-pergunta" style="--e: 1;">Quanto <span class="st-a">Rafa</span> e <span class="st-b">Lu</span> combinam?</h2><div class="mn-palco" aria-hidden="true"><div class="mn-grupo"><div class="mn-barra" style="--x: -25.5; --h: 55; --c: var(--logo-1);"><b style="--z: -4.40;"></b><b style="--z: -3.60;"></b><b style="--z: -2.80;"></b><b style="--z: -2.00;"></b><b style="--z: -1.20;"></b><b style="--z: -0.40;"></b><b style="--z: 0.40;"></b><b style="--z: 1.20;"></b><b style="--z: 2.00;"></b><b style="--z: 2.80;"></b><b style="--z: 3.60;"></b><b style="--z: 4.40;"></b></div><div class="mn-barra" style="--x: -8.5; --h: 100; --c: var(--logo-2);"><b style="--z: -4.40;"></b><b style="--z: -3.60;"></b><b style="--z: -2.80;"></b><b style="--z: -2.00;"></b><b style="--z: -1.20;"></b><b style="--z: -0.40;"></b><b style="--z: 0.40;"></b><b style="--z: 1.20;"></b><b style="--z: 2.00;"></b><b style="--z: 2.80;"></b><b style="--z: 3.60;"></b><b style="--z: 4.40;"></b></div><div class="mn-barra" style="--x: 8.5; --h: 40; --c: var(--logo-3);"><b style="--z: -4.40;"></b><b style="--z: -3.60;"></b><b style="--z: -2.80;"></b><b style="--z: -2.00;"></b><b style="--z: -1.20;"></b><b style="--z: -0.40;"></b><b style="--z: 0.40;"></b><b style="--z: 1.20;"></b><b style="--z: 2.00;"></b><b style="--z: 2.80;"></b><b style="--z: 3.60;"></b><b style="--z: 4.40;"></b></div><div class="mn-barra" style="--x: 25.5; --h: 75; --c: var(--logo-4);"><b style="--z: -4.40;"></b><b style="--z: -3.60;"></b><b style="--z: -2.80;"></b><b style="--z: -2.00;"></b><b style="--z: -1.20;"></b><b style="--z: -0.40;"></b><b style="--z: 0.40;"></b><b style="--z: 1.20;"></b><b style="--z: 2.00;"></b><b style="--z: 2.80;"></b><b style="--z: 3.60;"></b><b style="--z: 4.40;"></b></div></div></div><button type="button" class="mn-toque" tabindex="-1"><span>Toque para revelar</span></button><div class="mn-revela"><p class="mn-numero" data-digitos="2">93<small>%</small></p><p class="mn-rotulo">de escuta em comum · −3 cents</p><h3 class="mn-nomes" style="--e: 1;"><span class="st-a">Rafa</span> + <span class="st-b">Lu</span></h3><p class="mn-frase"><mark>Na mesma trilha.</mark> 251 artistas em comum · jan/2020 → fev/2021</p><p class="mn-nota">Conta só o que vocês ouviram neste período.</p></div></div></section></div>
+          <div class="st-slot ativo"><section class="su-story ativo st s-abertura st-mundo mn-dois-tempos st-duo" data-faixa="alta"><div class="st-fundo" aria-hidden="true"></div><div class="st-veu" aria-hidden="true"></div><div class="st-conteudo"><div class="mn-campo" aria-hidden="true"></div><h2 class="mn-pergunta" style="--e: 1;">Quanto <span class="st-a">Rafa</span> e <span class="st-b">Lu</span> combinam?</h2><div class="mn-palco" aria-hidden="true"><div class="mn-grupo"><div class="mn-barra" style="--x: -25.5; --h: 55; --c: var(--logo-1);"><b style="--z: -4.40;"></b><b style="--z: -3.60;"></b><b style="--z: -2.80;"></b><b style="--z: -2.00;"></b><b style="--z: -1.20;"></b><b style="--z: -0.40;"></b><b style="--z: 0.40;"></b><b style="--z: 1.20;"></b><b style="--z: 2.00;"></b><b style="--z: 2.80;"></b><b style="--z: 3.60;"></b><b style="--z: 4.40;"></b></div><div class="mn-barra" style="--x: -8.5; --h: 100; --c: var(--logo-2);"><b style="--z: -4.40;"></b><b style="--z: -3.60;"></b><b style="--z: -2.80;"></b><b style="--z: -2.00;"></b><b style="--z: -1.20;"></b><b style="--z: -0.40;"></b><b style="--z: 0.40;"></b><b style="--z: 1.20;"></b><b style="--z: 2.00;"></b><b style="--z: 2.80;"></b><b style="--z: 3.60;"></b><b style="--z: 4.40;"></b></div><div class="mn-barra" style="--x: 8.5; --h: 40; --c: var(--logo-3);"><b style="--z: -4.40;"></b><b style="--z: -3.60;"></b><b style="--z: -2.80;"></b><b style="--z: -2.00;"></b><b style="--z: -1.20;"></b><b style="--z: -0.40;"></b><b style="--z: 0.40;"></b><b style="--z: 1.20;"></b><b style="--z: 2.00;"></b><b style="--z: 2.80;"></b><b style="--z: 3.60;"></b><b style="--z: 4.40;"></b></div><div class="mn-barra" style="--x: 25.5; --h: 75; --c: var(--logo-4);"><b style="--z: -4.40;"></b><b style="--z: -3.60;"></b><b style="--z: -2.80;"></b><b style="--z: -2.00;"></b><b style="--z: -1.20;"></b><b style="--z: -0.40;"></b><b style="--z: 0.40;"></b><b style="--z: 1.20;"></b><b style="--z: 2.00;"></b><b style="--z: 2.80;"></b><b style="--z: 3.60;"></b><b style="--z: 4.40;"></b></div></div></div><button type="button" class="mn-toque" tabindex="-1"><span>Toque para revelar</span></button><div class="mn-revela"><p class="mn-numero" data-digitos="2">93<small>%</small></p><p class="mn-rotulo">de escuta em comum</p><h3 class="mn-nomes" style="--e: 1;"><span class="st-a">Rafa</span> + <span class="st-b">Lu</span></h3><p class="mn-frase"><mark>Na mesma trilha.</mark> 251 artistas em comum</p><p class="mn-nota">Conta só o que vocês ouviram neste período.</p></div></div></section></div>
         </div>
-        <p class="palco-legenda">Um exemplo do resultado, antes de você enviar qualquer arquivo. <button type="button" class="palco-revelar" aria-controls="palco-resultado">Revelar o resultado</button></p>
+        <div class="palco-legenda"><span>Exemplo · Dupla</span><button type="button" class="palco-revelar" aria-controls="palco-resultado">Revelar o resultado</button></div>
         <p class="sr-only" id="palco-resultado" aria-live="polite"></p>
       </div>
     </div>
@@ -73,22 +74,25 @@
   <section class="recursos" id="recursos" aria-labelledby="recursos-titulo">
     <div class="shell">
       <div class="cabeca">
-        <h2 id="recursos-titulo" class="titulo-secao">Dupla, Wrapped, Batalha e Match</h2>
-        <p class="cabeca-sub">Primeira vez? Comece pela <a href="app/#dupla">Dupla</a>: você e uma pessoa, sem precisar juntar o grupo.</p>
+        <h2 id="recursos-titulo" class="titulo-secao">Qual é a sua faixa?</h2>
+        <nav class="indice" aria-label="Escolha um modo">
+          <a href="#modo-dupla">Dupla</a><a href="#modo-wrapped">Wrapped</a>
+          <a href="#modo-batalha">Batalha</a><a href="#modo-match">Match</a>
+        </nav>
       </div>
       <ol class="modos">
-        <li class="modo modo-dupla">
+        <li id="modo-dupla" class="modo modo-dupla">
           <div class="modo-texto">
             <span class="modo-n num" aria-hidden="true"><small>faixa</small>01</span>
             <h3>Dupla</h3>
-            <p class="modo-pergunta">Quem apresentou mais música para quem?</p>
-            <p>Duas pessoas, até oito stories: o quanto a escuta se parece, o que une vocês, quem apresenta o quê e os minutos em que ouviram a mesma música ao mesmo tempo.</p>
-            <p class="modo-fatos">para começar · até 8 stories · pôster · playlist em comum</p>
+            <p class="modo-pergunta">Quem mostrou mais músicas para quem?</p>
+            <p>Descubram os artistas que ligam vocês e os minutos em que deram play na mesma música ao mesmo tempo.</p>
+            <p class="modo-fatos">2 pessoas · até 8 stories · playlist em comum</p>
           </div>
           <img class="modo-story" src="assets/stories/dupla.jpg" alt="Story da Dupla: 251 artistas em comum, com os plays de cada um." width="558" height="993" loading="lazy" decoding="async">
           <a class="modo-abrir" href="app/#dupla">Abrir a Dupla <span aria-hidden="true">→</span></a>
         </li>
-        <li class="modo modo-wrapped">
+        <li id="modo-wrapped" class="modo modo-wrapped">
           <div class="modo-texto">
             <span class="modo-n num" aria-hidden="true"><small>faixa</small>02</span>
             <h3>Wrapped</h3>
@@ -99,7 +103,7 @@
           <img class="modo-story" src="assets/stories/wrapped.jpg" alt="Story do Wrapped: o artista da vida, com 361 horas juntos." width="558" height="993" loading="lazy" decoding="async">
           <a class="modo-abrir" href="app/#wrapped">Abrir o Wrapped <span aria-hidden="true">→</span></a>
         </li>
-        <li class="modo modo-batalha">
+        <li id="modo-batalha" class="modo modo-batalha">
           <div class="modo-texto">
             <span class="modo-n num" aria-hidden="true"><small>faixa</small>03</span>
             <h3>Batalha</h3>
@@ -110,7 +114,7 @@
           <img class="modo-story" src="assets/stories/batalha.jpg" alt="Story da Batalha: o pódio, com Lu em primeiro." width="558" height="993" loading="lazy" decoding="async">
           <a class="modo-abrir" href="app/#batalha">Abrir a Batalha <span aria-hidden="true">→</span></a>
         </li>
-        <li class="modo modo-match">
+        <li id="modo-match" class="modo modo-match">
           <div class="modo-texto">
             <span class="modo-n num" aria-hidden="true"><small>faixa</small>04</span>
             <h3>Match</h3>
@@ -139,15 +143,11 @@
 
   <section class="passos" id="como-usar" aria-labelledby="passos-titulo">
     <div class="shell">
-      <h2 id="passos-titulo" class="titulo-secao" style="margin-top:1.25rem">Antes de tudo, peça o seu histórico</h2>
-      <ol class="tracklist">
-        <li id="como-pedir"><span class="faixa-n num" aria-hidden="true"><b>01</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></span><div><h3>Pelo site do Spotify, não pelo app</h3>
-          <ol class="como-pedir">
-            <li>Abra <a href="https://www.spotify.com/account/privacy/" target="_blank" rel="noopener">spotify.com/account/privacy</a> no navegador. No celular também funciona, mas pelo navegador, não pelo app do Spotify.</li>
-            <li>Em "Baixe seus dados", marque só o "Histórico ampliado de streams" e peça.</li>
-            <li>Se chegar um e-mail de confirmação, confirme por ele.</li>
-            <li>Quando o e-mail com os dados chegar, baixe o ZIP. Não precisa extrair.</li>
-          </ol></div><span class="duracao num">menos de 1 dia</span></li>
+      <h2 id="passos-titulo" class="titulo-secao">Como pedir seu histórico</h2>
+      <ol class="tracklist" id="como-pedir">
+        <li><span class="faixa-n num" aria-hidden="true">01</span><div><h3>Abra o Spotify no navegador</h3><p>Acesse as <a href="https://www.spotify.com/account/privacy/" target="_blank" rel="noopener">configurações de privacidade</a> pelo computador ou celular.</p></div></li>
+        <li><span class="faixa-n num" aria-hidden="true">02</span><div><h3>Peça o histórico ampliado</h3><p>Em “Baixe seus dados”, selecione apenas “Histórico ampliado de streams”. Confirme por e-mail se o Spotify solicitar.</p></div></li>
+        <li><span class="faixa-n num" aria-hidden="true">03</span><div><h3>Baixe o ZIP pelo e-mail</h3><p>Abra o <a href="app/">SyncUp</a> e escolha o arquivo como veio, sem extrair.</p></div></li>
       </ol>
     </div>
   </section>
@@ -174,7 +174,7 @@
                 <div><dt>Partes</dt><dd class="num">6</dd></div>
               </dl>
               <span class="jt-progresso"><i></i></span>
-              <span class="jt-nota">Parte 6 de 6 · Web Worker · 0 bytes enviados</span>
+              <span class="jt-nota">Parte 6 de 6 · Leitura local</span>
             </div>
             <div class="jt jt-3">
               <section class="su-story ativo st s-artista" style="--capa: 120 96 200">
@@ -198,7 +198,7 @@
               <li><span>Streaming_History_Audio_2023-2025_2.json</span><span class="num">9,6 MB</span></li>
               <li class="jornada-mais"><span>+ 3 partes e os podcasts, que ficam de fora</span></li>
             </ul></li>
-          <li><h3>O navegador lê, aqui</h3><p>Um Web Worker abre o ZIP no seu aparelho e mostra o período e o total de reproduções antes de qualquer conta. O histórico não vai para um servidor.</p>
+          <li><h3>O navegador lê, aqui</h3><p>Confira o período e o total de reproduções antes de começar. Seu histórico fica no aparelho.</p>
             <ol class="jornada-etapas">
               <li>Abre o ZIP sem extrair</li>
               <li>Lê as 6 partes</li>
@@ -245,11 +245,10 @@
     <div class="rodape-cta">
       <!-- Pauta: as 4 barras do logo sentam nela como notas. Único lugar com pauta. -->
       <div class="pauta" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <h2 class="titulo-secao">Peça hoje, compare amanhã</h2>
+      <h2 class="titulo-secao">Com o ZIP em mãos?</h2>
       <div class="lado">
         <a class="btn btn-verde" href="app/#dupla">Comparar com um amigo <span class="seta" aria-hidden="true">→</span></a>
         <a class="rodape-pedir" href="https://www.spotify.com/account/privacy/" target="_blank" rel="noopener">Pedir o histórico ao Spotify</a>
-        <small>O ZIP costuma chegar em menos de 1 dia.</small>
       </div>
     </div>
     <div class="cols">
@@ -367,7 +366,7 @@ if (abertura) {
   const tocar = () => { abertura.classList.remove('mn-revelado'); botao.textContent = 'Revelar o resultado'; saida.textContent = ''; clearTimeout(espera); espera = setTimeout(revelar, calmo ? 0 : 2400); };
   botao.addEventListener('click', (e) => { e.stopPropagation(); abertura.classList.contains('mn-revelado') ? tocar() : revelar(); });
   new IntersectionObserver(([e], obs) => { if (e.isIntersecting) { tocar(); obs.disconnect(); } }, { threshold: .5 }).observe(abertura);
-  document.querySelector('.palco').addEventListener('click', () => (abertura.classList.contains('mn-revelado') ? tocar() : revelar()));
+  document.querySelector('.palco .frente').addEventListener('click', () => (abertura.classList.contains('mn-revelado') ? tocar() : revelar()));
 }
 
 document.querySelectorAll('a[href^="app/"]').forEach((a) => a.addEventListener('click', () => {

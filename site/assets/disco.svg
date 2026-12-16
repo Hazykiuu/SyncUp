@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-250 -250 500 500">
+  <circle r="248" fill="#161619" stroke="#424248" stroke-width="2"/>
+  <g fill="none" stroke="#eee"><circle r="88" opacity="0.12"/><circle r="92" opacity="0.12"/><circle r="96" opacity="0.12"/><circle r="100" opacity="0.12"/><circle r="104" opacity="0.12"/><circle r="108" opacity="0.12"/><circle r="112" opacity="0.12"/><circle r="116" opacity="0.12"/><circle r="120" opacity="0.35"/><circle r="124" opacity="0.12"/><circle r="128" opacity="0.12"/><circle r="132" opacity="0.12"/><circle r="136" opacity="0.12"/><circle r="140" opacity="0.12"/><circle r="144" opacity="0.12"/><circle r="148" opacity="0.12"/><circle r="152" opacity="0.12"/><circle r="156" opacity="0.12"/><circle r="160" opacity="0.35"/><circle r="164" opacity="0.12"/><circle r="168" opacity="0.12"/><circle r="172" opacity="0.12"/><circle r="176" opacity="0.12"/><circle r="180" opacity="0.12"/><circle r="184" opacity="0.12"/><circle r="188" opacity="0.12"/><circle r="192" opacity="0.12"/><circle r="196" opacity="0.12"/><circle r="200" opacity="0.35"/><circle r="204" opacity="0.12"/><circle r="208" opacity="0.12"/><circle r="212" opacity="0.12"/><circle r="216" opacity="0.12"/><circle r="220" opacity="0.12"/><circle r="224" opacity="0.12"/><circle r="228" opacity="0.12"/><circle r="232" opacity="0.12"/><circle r="236" opacity="0.12"/></g>
+  <g fill="#fff" opacity=".06">
+    <path d="M0 0 128-205A242 242 0 0 1 204-130Z M0 0-128 205A242 242 0 0 1-204 130Z"/>
+    <path d="M0 0 213-115A242 242 0 0 1 221-98Z M0 0-213 115A242 242 0 0 1-221 98Z"/>
+  </g>
+  <circle r="81" fill="#faafc9"/><circle r="73" fill="none" stroke="#4f1430"/>
+  <g stroke="#4f1430" stroke-width="7" stroke-linecap="round"><path d="M-18-29v-13M-6-29v-26M6-29v-9M18-29v-19"/></g>
+  <circle r="9" fill="#0a0a0c"/>
+  <path d="M-47 29h94M-39 36h78M-22 43h44" stroke="#4f1430" stroke-width="3"/>
+</svg>

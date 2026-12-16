@@ -122,30 +122,52 @@ section[id] { scroll-margin-top: 6rem; }
 @media (hover: hover) and (pointer: fine) { .menu nav a:hover { color: #fff; } }
 
 /* Topo da página: o texto e o produto (os stories do app, com nomes de exemplo) */
-.hero { position: relative; padding-top: 7.5rem; padding-bottom: 4rem; overflow-x: clip; }
-.hero .shell { display: grid; gap: 3rem; align-items: center; }
-@media (min-width: 1024px) { .hero { min-height: 100svh; display: grid; align-items: center; padding-top: 6rem; padding-bottom: 2rem; } .hero .shell { grid-template-columns: 7fr 5fr; } }
-.hero-texto { display: flex; flex-direction: column; gap: 1.75rem; }
-.hero h1 { max-width: 21ch; font-size: clamp(2.5rem, 4.8vw, 4.25rem); font-weight: 900; line-height: 1; letter-spacing: -.045em; text-wrap: balance; }
-.hero h1 em { font-style: normal; color: var(--verde); } /* Verde É Você */
-.hero-sub { max-width: 36rem; font-size: clamp(1.05rem, 1.4vw, 1.25rem); line-height: 1.55; color: rgba(255, 255, 255, .78); text-wrap: pretty; }
+.hero { padding-block: 6.5rem 3rem; overflow: clip; }
+.hero .shell { width: 100%; display: grid; gap: 2rem; align-items: center; }
+.hero-texto { display: grid; gap: 1.25rem; min-width: 0; }
+.hero h1 { max-width: 15ch; font-size: clamp(2.5rem, 10.8vw, 4.5rem); font-weight: 900; line-height: .98; letter-spacing: -.05em; text-wrap: balance; }
+.hero h1 em { font-style: normal; color: var(--verde); }
+.hero-sub { max-width: 46ch; font-size: clamp(1.05rem, 1.4vw, 1.25rem); line-height: 1.45; color: #ceced2; }
 .hero-ctas { display: flex; flex-wrap: wrap; gap: .75rem; }
-.hero-garantias { margin-top: -.75rem; font-size: .95rem; line-height: 1.6; color: rgba(255, 255, 255, .7); }
-.hero-garantias a, .cabeca-sub a { color: var(--texto); text-decoration: underline; text-underline-offset: .2em; }
-.cabeca-sub { max-width: 40rem; font-size: 1.1rem; line-height: 1.55; color: rgba(255, 255, 255, .78); }
-
+.hero-ctas .btn { min-height: 3.25rem; justify-content: center; }
+.hero-garantias { color: var(--sub); font-size: .925rem; line-height: 1.4; }
+.hero-garantias span { display: flex; align-items: center; gap: .45rem; }
+.hero-garantias a, .tracklist a { color: var(--texto); text-decoration: underline; text-underline-offset: .22em; }
+.hero-garantias a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 539px) {
+  .hero-ctas .btn { width: 100%; }
+  .hero-texto { gap: 1rem; }
+  .hero .shell { gap: 1rem; }
+}
+@media (min-width: 800px) {
+  .hero { min-height: 100svh; display: grid; align-items: center; padding-block: 7rem 2rem; }
+  .hero .shell { grid-template-columns: 1.1fr 1fr; }
+  .hero h1 { font-size: clamp(3rem, 6.15vw, 5.5rem); }
+  .hero-texto { gap: 1.5rem; }
+}
 /* Moldura de story (9:16) com o mesmo HTML/CSS dos stories do app (app/stories.css) */
 .mock { position: relative; aspect-ratio: 9 / 16; border-radius: 28px; overflow: hidden; container-type: inline-size; background: #0b0b0c; color: #fff; }
 .mock .su-story { position: absolute; inset: 0; display: flex; overflow: hidden; }
 .mock .st-conteudo { justify-content: flex-start; }
 .mock .st-barra { pointer-events: none; }
 /* Palco do topo (V2.0): só o story da abertura em dois tempos, sem luz nem placa atrás. */
-.palco-legenda { margin-top: 1rem; font-size: .9rem; line-height: 1.5; color: rgba(255, 255, 255, .7); text-align: center; text-wrap: balance; }
-.palco-revelar { display: inline-flex; align-items: center; min-height: 44px; margin-top: .5rem; padding: 0 1.25rem; border: 1px solid rgb(255 255 255 / .35); border-radius: 99px; background: transparent; color: var(--texto); font: inherit; font-weight: 700; cursor: pointer; }
-@media (hover: hover) and (pointer: fine) { .palco-revelar:hover { background: rgb(255 255 255 / .08); border-color: rgb(255 255 255 / .6); } }
-.palco-revelar:focus-visible { outline: 3px solid var(--verde); outline-offset: 3px; }
-.palco { position: relative; width: min(23rem, 78vw); justify-self: center; isolation: isolate; }
-.palco .frente { position: relative; z-index: 1; width: 100%; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 255, 255, .08); }
+.palco { position: relative; width: min(100%, 33rem); justify-self: center; isolation: isolate; }
+.palco .disco { position: absolute; width: 86%; top: 45%; right: -16%; transform: translateY(-50%); aspect-ratio: 1; background: url("assets/disco.svg") center / contain no-repeat; transition: rotate .8s var(--sai); transform-origin: center top; }
+.palco:has(.mn-revelado) .disco { rotate: 32deg; }
+.palco-legenda { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; margin-top: .75rem; color: var(--sub); font-size: .9rem; font-weight: 700; }
+.palco-revelar { min-height: 44px; color: white; text-decoration: underline; text-underline-offset: .24em; }
+@media (min-width: 800px) { .palco { width: min(100%, max(24rem, 55svh), 33rem); max-width: 100%; } }
+.palco .frente { position: relative; z-index: 1; cursor: pointer; width: 64%; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 255, 255, .08); }
+@media (max-width: 799px) {
+  .palco .frente { width: min(100%, max(15rem, 68%)); }
+  .palco .disco { right: -24%; }
+}
+@media (max-width: 374px) {
+  .palco .frente { width: 100%; }
+  .palco .disco { display: none; }
+}
+.palco .mn-revela .mn-nota { top: 154cqw; }
+.palco .mn-revela .mn-rotulo { font-size: clamp(12px, 4cqw, 14px); }
 /* Micro-equalizador: 4 barras que sobem e descem enquanto o trecho toca (parado com "menos movimento"). */
 .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; flex: none; }
 .eq i { width: 3px; height: 100%; border-radius: 2px; background: var(--verde); transform-origin: bottom; transform: scaleY(.5); }
@@ -174,33 +196,34 @@ section[id] { scroll-margin-top: 6rem; }
 /* No celular o texto é a primeira coisa na tela: a sequência fica mais curta (a última linha entra em 300 ms, não 750). */
 @media (prefers-reduced-motion: no-preference) and (max-width: 759px) { .hero-texto > * { animation-delay: calc(var(--d, 0ms) * .4); } }
 
-/* Recursos (1.19): cada modo é uma faixa editorial, separada por fios, sem caixa. Número grande, nome, texto,
-   uma linha de fatos em texto corrido, o mock vivo e o link. No PC o mock alterna de lado; no celular a ordem é
-   fixa: número e título, texto, fatos, mock e link. */
-.recursos { position: relative; isolation: isolate; overflow-x: clip; padding-block: 6rem; }
-.recursos .cabeca { display: flex; flex-direction: column; gap: 1.25rem; margin-bottom: 2rem; }
-/* V2.0: cada modo numa faixa chapada com um campo dos stories (nunca verde: Verde É Você), num campo diferente do
-   campo do próprio story, para a imagem não sumir no fundo. A imagem é o story de verdade (tools/capturar_stories.py). */
+/* Índice e faixas do encarte */
+.recursos { padding-block: 3rem; }
+.recursos .cabeca { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 2rem; }
+.indice { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+@media (max-width: 400px) { .indice { display: grid; grid-template-columns: 1fr 1fr; width: 100%; } }
+.indice a { display: flex; align-items: center; min-height: 44px; font-weight: 700; color: #ccc; border-bottom: 2px solid var(--linha); }
+.indice a:hover, .indice a:focus-visible { color: white; border-color: currentColor; }
+.modo { scroll-margin-top: 6rem; }
 .modos { display: grid; gap: 1rem; }
-.modo { --campo: var(--campo-boa); --destaque: #faafc9; display: grid; grid-template-areas: "texto" "mock" "link"; gap: 1.25rem;
-  padding: clamp(1.75rem, 5vw, 3.5rem); border-radius: var(--r-card, 26px); background: var(--campo); color: #fff; }
+.modo { --campo: var(--campo-boa); --destaque: #faafc9; display: grid; grid-template-areas: "texto" "link" "mock"; gap: 1.25rem;
+  padding: clamp(1.25rem, 5vw, 3.5rem); border-radius: var(--r-card, 26px); background: var(--campo); color: #fff; }
 .modo-wrapped { --campo: var(--campo-media); --destaque: #f6efe2; }
 .modo-batalha { --campo: var(--campo-baixa); --destaque: #ffffff; }
 .modo-match { --campo: var(--campo-alta); --destaque: #ffd23f; }
 .modo-texto { grid-area: texto; display: grid; gap: .6rem; align-content: start; }
 .modo-story { grid-area: mock; width: 100%; max-width: 15rem; height: auto; justify-self: center; border-radius: 22px; box-shadow: 0 24px 48px -16px rgb(0 0 0 / .7); }
-.modo-abrir { grid-area: link; width: fit-content; min-height: 44px; display: inline-flex; align-items: center; gap: .4em; font-weight: 800; color: var(--destaque); }
+.modo-abrir { grid-area: link; width: fit-content; min-height: 46px; padding-inline: 1.25rem; border: 1px solid currentColor; border-radius: var(--pilula); display: inline-flex; align-items: center; gap: .75em; font-weight: 800; color: var(--destaque); }
 @media (hover: hover) and (pointer: fine) { .modo-abrir:hover { text-decoration: underline; text-underline-offset: .2em; } }
-.modo-n { font-size: clamp(3rem, 7vw, 5rem); font-weight: 900; line-height: .9; color: var(--destaque); }
-/* Cada modo é uma faixa do disco: "faixa" pequeno em cima do número. */
-.modo-n small { display: block; margin-bottom: .35rem; font-size: .9rem; font-weight: 800; letter-spacing: 0; }
-.modo h3 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 900; letter-spacing: -.035em; line-height: 1; }
+.modo-n { font-size: .95rem; font-weight: 800; color: var(--destaque); display: flex; align-items: center; gap: .25em; }
+.modo-n small { font-size: inherit; letter-spacing: 0; }
+.modo-n::after { content: ""; height: 1px; width: 4rem; background: currentColor; opacity: .55; margin-left: .5rem; }
+.modo h3 { font-size: clamp(2.6rem, 5vw, 4.5rem); font-weight: 900; letter-spacing: -.035em; line-height: 1; }
 .modo p { max-width: 34rem; font-size: 1.05rem; line-height: 1.55; color: rgb(255 255 255 / .82); }
 .modo .modo-pergunta { font-size: clamp(1.2rem, 2vw, 1.5rem); font-weight: 800; line-height: 1.25; color: #fff; text-wrap: balance; }
 .modo .modo-fatos { font-size: .95rem; font-weight: 700; color: var(--destaque); }
 @media (min-width: 768px) {
   .modo { grid-template-columns: minmax(0, 1fr) 16rem; grid-template-areas: "texto mock" "link mock"; column-gap: clamp(3rem, 7vw, 7rem); align-items: center; }
-  .modo-abrir { align-self: start; }
+  .modo-texto { align-self: end; } .modo-abrir { align-self: start; }
   .modo:nth-child(even) { grid-template-columns: 16rem minmax(0, 1fr); grid-template-areas: "mock texto" "mock link"; }
 }
 @media (forced-colors: active) { .modo { border: 1px solid CanvasText; } }
@@ -226,20 +249,15 @@ section[id] { scroll-margin-top: 6rem; }
 @media (hover: hover) and (pointer: fine) { .tracklist > li:hover { background: rgba(255, 255, 255, .06); } }
 .faixa-n { position: relative; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; justify-self: center; border-radius: 50%; font-size: .95rem;
   color: var(--cor-passo, var(--sub)); background: var(--bg); border: 2px solid var(--cor-passo, var(--linha)); }
-.faixa-n svg { position: absolute; width: 1rem; height: 1rem; color: var(--cor-passo, var(--verde)); opacity: 0; transition: opacity .15s; }
-.faixa-n b { font-weight: 800; transition: opacity .15s; }
-.tracklist > li:focus-within .faixa-n b { opacity: 0; }
-@media (hover: hover) and (pointer: fine) { .tracklist > li:hover .faixa-n b { opacity: 0; } }
-.tracklist > li:focus-within .faixa-n svg { opacity: 1; }
-@media (hover: hover) and (pointer: fine) { .tracklist > li:hover .faixa-n svg { opacity: 1; } }
+.faixa-n { font-weight: 800; }
 .tracklist h3 { font-size: 1.15rem; font-weight: 800; letter-spacing: -.01em; }
 .tracklist p { margin-top: .25rem; font-size: .95rem; line-height: 1.5; color: var(--sub); }
-.como-pedir { margin-top: .5rem; padding-left: 1.2rem; list-style: decimal; display: grid; gap: .35rem; font-size: .95rem; line-height: 1.5; color: var(--sub); }
-.como-pedir a { color: var(--texto); text-decoration: underline; text-underline-offset: 2px; }
-#como-pedir { scroll-margin-top: 6rem; }
-#como-pedir .faixa-n { align-self: start; } /* passo alto: o círculo fica no topo, onde o fio começa */
-.duracao { font-size: .9rem; color: var(--sub); text-align: right; white-space: nowrap; }
-@media (max-width: 479px) { .tracklist > li { grid-template-columns: 2rem minmax(0, 1fr); } .duracao { grid-column: 2; text-align: left; } }
+#como-pedir { scroll-margin-top: 7rem; }
+@media (max-width: 540px) {
+  .tracklist > li { grid-template-columns: 3rem minmax(0, 1fr); padding-inline: 0; gap: .75rem; }
+  .tracklist::before { left: calc(1.5rem - 1px); }
+  .passos { padding-block: 2rem; }
+}
 
 /* Espectro de escuta: 24 horas de Rafa (verde) e Lu (violeta). Cada hora é um botão: o mouse,
    o toque e as setas mostram os plays daquela hora na dica. Sem Hz: hora de escuta não é frequência. */
@@ -281,7 +299,7 @@ section[id] { scroll-margin-top: 6rem; }
    pelo meio da tela (uma view-timeline por passo, timeline-scope na seção). Sem suporte ou com "menos movimento",
    nada fica preso: a tela mostra só o story final e os passos vêm empilhados. Só opacidade e translate. */
 .jornada { padding-block: 5rem 2rem; }
-.jornada-corpo { display: grid; margin-top: 2.5rem; }
+.jornada-corpo { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 2.5rem; }
 .jornada-tela { align-self: start; margin-bottom: 1.5rem; }
 .jornada-mock { width: min(11rem, 42vw); margin-inline: auto; background: var(--sup-1); border: 1px solid var(--linha); }
 .jt { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 5cqw; padding: 8cqw; text-align: center; }
@@ -304,10 +322,11 @@ section[id] { scroll-margin-top: 6rem; }
 .jornada-passos > li:nth-child(1) { --cor-passo: var(--logo-1); } .jornada-passos > li:nth-child(2) { --cor-passo: var(--logo-2); } .jornada-passos > li:nth-child(3) { --cor-passo: var(--logo-4); }
 /* Detalhes do app embaixo de cada passo: as partes do ZIP, o que o Worker faz e os stories que saem. */
 .jornada-arquivos, .jornada-etapas { margin-top: 1rem; max-width: 30rem; }
-.jornada-arquivos { display: grid; gap: .4rem; }
+.jornada-arquivos { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: .4rem; }
 .jornada-arquivos li { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem .9rem; border-radius: var(--r-campo, 12px); background: rgba(255, 255, 255, .05); font-size: .85rem; }
 .jornada-arquivos li span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.jornada-arquivos .num { color: var(--fraco); }
+.jornada-arquivos .num { flex: none; color: var(--fraco); }
+.jornada-arquivos .jornada-mais span { white-space: normal; }
 .jornada-arquivos .jornada-mais { background: none; padding-block: .2rem; color: var(--fraco); }
 .jornada-etapas { display: grid; gap: .55rem; counter-reset: etapa; }
 .jornada-etapas li { display: flex; align-items: center; gap: .7rem; font-size: .95rem; color: var(--sub); }
@@ -385,7 +404,7 @@ section[id] { scroll-margin-top: 6rem; }
 /* Números (1.22): três medidas reais em colunas com fios, como os pilares da privacidade. */
 /* V2.0: os números numa faixa chapada (campo cobre), como os modos; os valores no destaque do campo. */
 .numeros { padding-block: 4rem 0; }
-.numeros .shell > .numeros-lista { margin-top: 0; padding: clamp(1.75rem, 5vw, 3.5rem); border-radius: 26px; background: var(--campo-media); }
+.numeros .shell > .numeros-lista { margin-top: 0; padding: clamp(1.25rem, 5vw, 3.5rem); border-radius: 26px; background: var(--campo-media); }
 .numeros-lista > div { display: grid; align-content: start; gap: .5rem; border-color: rgb(255 255 255 / .18) !important; }
 .numeros-rotulo { font-size: .9rem; font-weight: 700; color: rgb(255 255 255 / .8); }
 .numeros-valor { font-size: clamp(4rem, 10vw, 7.5rem); font-weight: 900; line-height: .9; color: #f6efe2; font-variant-numeric: tabular-nums; }

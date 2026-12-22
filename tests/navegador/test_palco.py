@@ -100,7 +100,7 @@ def test_fora_dos_stories_o_story_para(nova_pagina, site_url):
     )
     pagina.keyboard.press('Escape')
     expect(_tela(pagina)).to_have_count(0)
-    assert 'pausado' in player.get_attribute('class')
+    expect(player).to_have_class(re.compile(r'\bpausado\b'))
     _reabrir(pagina).click()
     pagina.wait_for_function(
         '!document.querySelector("dialog.pc .st-player").classList.contains("pausado")'
@@ -565,3 +565,21 @@ def test_foco_visivel_no_poster_e_na_segunda_tela(nova_pagina, site_url):
         if escondido:
             escondidos.append(escondido)
     assert escondidos == []
+
+
+def test_deitado_respeita_o_recorte_da_camera(nova_pagina, site_url):
+    pagina = _abrir(nova_pagina, site_url)
+    pagina.set_viewport_size({'width': 844, 'height': 390})
+    cdp = pagina.context.new_cdp_session(pagina)
+    cdp.send('Emulation.setSafeAreaInsetsOverride', {'insets': {'left': 59, 'right': 59}})
+    fora = """(sel) => [...document.querySelectorAll(sel)].map((e) => [e.className.baseVal ?? e.className, e.getBoundingClientRect()])
+      .filter(([, r]) => r.width && (r.left < 59 || r.right > innerWidth - 59)).map(([c, r]) => `${c} ${r.left}-${r.right}`)"""
+    pagina.locator('dialog.pc .st-player').press('End')
+    assert pagina.evaluate(fora, 'dialog.pc .pc-faixa button') == []
+    pagina.locator('.pc-faixa').get_by_role('button', name='Rankings e gráficos').click()
+    assert (
+        pagina.evaluate(
+            fora, 'dialog.pc .pc-voltar svg, dialog.pc .sub-abas button, dialog.pc .btn'
+        )
+        == []
+    )

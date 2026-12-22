@@ -1,6 +1,7 @@
 /* Palco no celular (js/stories/tela-cheia.js): o resultado num <dialog> de tela cheia. Só vale para `.pc`:
    no computador e com o celular deitado, o layout é o do app.css. #0c0b10 é a tinta dos stories (--mn-tinta). */
 .pc { --pe: max(.5rem, env(safe-area-inset-bottom, 0px)); --topo: env(safe-area-inset-top, 0px); --faixa: calc(3.5rem + var(--pe));
+  --lado: max(1rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); /* deitado, a câmera fica de lado */
   position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0;
   background: #0c0b10; color: inherit; overflow: hidden; overscroll-behavior: contain; -webkit-tap-highlight-color: transparent; }
 .resultado.pc:not([open]) { display: none; }
@@ -45,7 +46,7 @@
 .pc[data-tela="stories"] .st-mundo.s-poster .st-conteudo { padding-top: calc(5cqw + 50px); }
 
 /* Faixa de baixo, na cor do story. */
-.pc-faixa { position: absolute; inset: auto 0 0; z-index: 5; display: flex; align-items: center; gap: .5rem; height: var(--faixa); padding: .25rem 1rem var(--pe); }
+.pc-faixa { position: absolute; inset: auto 0 0; z-index: 5; display: flex; align-items: center; gap: .5rem; height: var(--faixa); padding: .25rem var(--lado) var(--pe); }
 .pc-faixa .dock { flex: 1; width: auto; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 .pc-faixa .dock-faixa small { color: rgb(255 255 255 / .8); }
 .pc-faixa :is(.dock-mudo, .dock-ligar) { flex: none; min-width: 44px; height: 44px; border-radius: 99px; background: rgb(0 0 0 / .34); color: #fff; }
@@ -62,7 +63,7 @@
 
 /* Lista de stories. */
 .pc-lista { position: absolute; inset: 0; z-index: 10; display: flex; align-items: flex-end; background: rgb(0 0 0 / .62); }
-.pc-lista nav { width: 100%; max-height: 84%; overflow-y: auto; overscroll-behavior: contain; padding: .5rem 1rem max(1rem, env(safe-area-inset-bottom, 0px)); background: var(--sup-1); border-radius: var(--r-cartao) var(--r-cartao) 0 0; animation: pc-sobe .28s var(--sai) both; }
+.pc-lista nav { width: 100%; max-height: 84%; overflow-y: auto; overscroll-behavior: contain; padding: .5rem var(--lado) max(1rem, env(safe-area-inset-bottom, 0px)); background: var(--sup-1); border-radius: var(--r-cartao) var(--r-cartao) 0 0; animation: pc-sobe .28s var(--sai) both; }
 .pc-lista header { position: sticky; top: -.5rem; display: flex; align-items: center; gap: 1rem; min-height: 3.5rem; background: var(--sup-1); }
 .pc-lista header b { flex: 1; min-width: 0; font-size: 1.25rem; font-weight: 900; letter-spacing: -.02em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .pc-lista .pc-fechar-lista { display: grid; place-items: center; flex: none; width: 44px; height: 44px; min-height: 0; border: 0; border-radius: 50%; color: #fff; }
@@ -75,11 +76,11 @@
 @keyframes pc-sobe { from { transform: translateY(40%); opacity: 0; } }
 
 /* Segunda tela: o que ficava embaixo dos stories, com os botões no fim. */
-.pc[data-tela="verso"] { display: flex; flex-direction: column; gap: var(--e4); overflow-y: auto; scroll-padding-top: calc(3.25rem + var(--topo)); padding: 0 1rem calc(2rem + env(safe-area-inset-bottom, 0px)); reading-flow: flex-visual; }
+.pc[data-tela="verso"] { display: flex; flex-direction: column; gap: var(--e4); overflow-y: auto; scroll-padding-top: calc(3.25rem + var(--topo)); padding: 0 var(--lado) calc(2rem + env(safe-area-inset-bottom, 0px)); reading-flow: flex-visual; }
 .pc[data-tela="verso"] > * { flex: none; min-width: 0; margin-block: 0; }
 .pc[data-tela="verso"] > .st-palco { order: 1; display: block; margin: 0; padding: 0; }
 .pc[data-tela="verso"] :is(.nucleo:has(> .st-player), .palco-fila, .palco-agora, .do-story), .pc[data-tela="verso"] > .pc-faixa { display: none; }
-.pc-voltar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: .5rem; min-height: calc(3.25rem + var(--topo)); margin-inline: -1rem; padding: var(--topo) 1rem 0; background: #0c0b10; border-bottom: 1px solid var(--linha); font-weight: 700; text-align: left; }
+.pc-voltar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: .5rem; min-height: calc(3.25rem + var(--topo)); margin-inline: calc(-1 * var(--lado)); padding: var(--topo) var(--lado) 0; background: #0c0b10; border-bottom: 1px solid var(--linha); font-weight: 700; text-align: left; }
 
 /* Fechado: a barra que traz o resultado de volta. */
 .pc-reabrir { display: flex; align-items: center; gap: 1rem; margin-top: var(--e5); padding: 1rem; border-radius: var(--r-cartao); background: var(--campo-boa); }

@@ -7,11 +7,12 @@ import { Opcoes, PADRAO } from './opcoes.js';
 import { AMOSTRA_MINIMA, chave, duetos, fatosMatch, MAXIMO_PESSOAS, melhorPar, TOPO_DA_ESCALA, trilhaMatch } from './match.js';
 import { iaDoApp } from './ia.js';
 import { FraseCtx } from './stories/slides.js';
-import { avisoPoster, compartilhar, desenharPosterMatch } from './poster.js';
+import { desenharPosterMatch } from './poster.js';
 import { capasESom, destravarSom, ICONE, SomStories, TRILHA_EXEMPLO } from './som.js';
 import { Dock } from './stories/dock.js';
 import { SalvarStory } from './stories/foto.js';
 import { Palco } from './stories/palco.js';
+import { TelaCheia, usePoster } from './stories/tela-cheia.js';
 import { Faixas, Nomes, slidesDoMatch } from './stories/match.js';
 import { Player } from './stories/player.js';
 import { fmtNum } from './stories/logica.js';
@@ -54,11 +55,9 @@ function ResultadoMatch({ dados: { r, fontes, fora, exemplo } }) {
   const pequena = (x, y) => r.detalhes[chave(x, y)]?.amostra_pequena; // aviso da auditoria: a nota diz pouco
   const cores = Object.fromEntries(r.nomes.map((n, i) => [n, cor(i)]));
   const stories = useRef(null);
-  const [ocupado, setOcupado] = useState(false);
-  const [aviso, setAviso] = useState('');
   const slides = useMemo(() => slidesDoMatch(r), [r]);
   const trilha = useMemo(() => (exemplo ? TRILHA_EXEMPLO : trilhaMatch(r)), [r, exemplo]);
-  // Frase da IA: só fora do exemplo e com o aviso de privacidade na tela (ele mora no SomStories, que só monta com trilha).
+  // Frase da IA: só fora do exemplo e com o aviso de privacidade dado (o de "Capas e som", no formulário; o texto completo mora no SomStories, que só monta com trilha).
   const [frase, setFrase] = useState(null);
   const pedida = useRef(null), atual = useRef(r);
   atual.current = r;
@@ -68,26 +67,17 @@ function ResultadoMatch({ dados: { r, fontes, fora, exemplo } }) {
     iaDoApp().frase(fatosMatch(r), melhorPar(r)).then((f) => { if (meu === atual.current) setFrase(f); });
   };
   useEffect(() => { setFrase(null); if (capasESom()) pedirFrase(); }, [r, exemplo]);
-  const poster = async () => {
-    setOcupado(true); setAviso('');
-    try {
-      const inicio = performance.now();
-      const blob = await desenharPosterMatch(r, ...melhorPar(r), cores);
-      const ms = performance.now() - inicio;
-      const como = await compartilhar(blob, 'syncup-match.png', 'Match no SyncUp');
-      setAviso(avisoPoster(como, ms, 'syncup-match.png'));
-    } catch (e) { setAviso(`Não deu certo: ${e.message}`); } finally { setOcupado(false); }
-  };
-  return html`<section class="resultado" aria-labelledby="titulo-match">
+  const poster = usePoster(() => desenharPosterMatch(r, ...melhorPar(r), cores), 'syncup-match.png', 'Match no SyncUp');
+  return html`<${TelaCheia} modo="match" rotulo="Os duetos do grupo" rotuloVerso="Ver os duetos" poster=${poster} attrs=${{ 'aria-labelledby': 'titulo-match' }}>
     <header class="resultado-topo">
       <h2 id="titulo-match" class="dueto-titulo">Os duetos do grupo</h2>
       <p class="periodo">${r.nomes.length} pessoas · ${slides.length} stories</p>
     </header>
     <${Palco} alvo=${stories} slides=${slides} comSom=${trilha.fila.length > 0} lado=${html`
     <div class="compartilhar"><div class="acoes">
-      <button type="button" class="btn btn-verde" onClick=${poster} disabled=${ocupado}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" /></svg>${ocupado ? 'Gerando…' : 'Baixar pôster'}</button>
-      <button type="button" class="btn btn-borda superficie" onClick=${() => stories.current?.querySelector('.st-player')?.dispatchEvent(new Event('st-replay'))}>${ICONE.repetir}Ver de novo</button><${SalvarStory} alvo=${stories} />
-    </div>${aviso && html`<p ref=${chegarPouco} class="nota" role="status">${aviso}</p>`}
+      <button type="button" class="btn btn-verde" onClick=${poster.mandar} disabled=${poster.ocupado}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" /></svg>${poster.ocupado ? 'Gerando…' : 'Baixar pôster'}</button>
+      <button type="button" class="btn btn-borda superficie do-story" onClick=${() => stories.current?.querySelector('.st-player')?.dispatchEvent(new Event('st-replay'))}>${ICONE.repetir}Ver de novo</button><${SalvarStory} alvo=${stories} />
+    </div>${poster.aviso && html`<p ref=${chegarPouco} class="nota" role="status">${poster.aviso}</p>`}
     <${Dock} alvo=${stories} comSom=${!!trilha.fila.length} /></div>
     ${trilha.fila.length > 0 && html`<${SomStories} key=${r} trilha=${trilha} alvo=${stories} aoLigar=${pedirFrase} nota=${NOTA_SOM} />`}`}>
       <${FraseCtx.Provider} value=${frase}><${Player} key=${r} slides=${slides} rotulo=${`Match de ${r.nomes.join(', ')}`} /><//>
@@ -104,7 +94,7 @@ function ResultadoMatch({ dados: { r, fontes, fora, exemplo } }) {
       ${r.nomes.some((n) => r.melhores[n].slice(0, 2).some(([o]) => pequena(n, o))) && html`<p class="nota">* Amostra pequena: menos de ${AMOSTRA_MINIMA} artistas em um dos rankings, a nota pode mudar muito com mais dados.</p>`}</details>
     ${fora.length > 0 && html`<p class="nota">Ficaram de fora: ${fora.join(' · ')}</p>`}
     <p class="nota">${AVISO}</p>
-  </section>`;
+  <//>`;
 }
 
 // Gera o código para mandar a um amigo: ZIP + nome → "SYNCUP1.…". Só os rankings viajam.

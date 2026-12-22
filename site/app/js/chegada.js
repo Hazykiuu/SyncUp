@@ -20,8 +20,10 @@ export const rolarAte = (el, block = 'start') => el?.scrollIntoView({ behavior: 
 // No fim, o foco vai para o player (o botão que a pessoa apertou ficou desabilitado durante a conta).
 export function mostrarResultado(mudar, id) {
   // Com a barra inferior, reserva a primeira linha para o seletor e enquadra o story inteiro.
+  // No palco (celular em pé) o resultado cobre a tela: não há o que rolar.
   const destino = () => {
     const resultado = document.getElementById(id);
+    if (resultado?.querySelector('dialog.pc[open]')) return null;
     return matchMedia('(max-width: 899px)').matches ? resultado?.querySelector('.st-palco') ?? resultado : resultado;
   };
   const rolar = (behavior) => destino()?.scrollIntoView({ behavior, block: 'start' });

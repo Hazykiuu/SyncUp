@@ -93,14 +93,15 @@ export let silenciado = lerMudo();
 
 // Estado do som que o dock dos stories mostra (stories/dock.js): o trecho atual, se toca e o mudo.
 // Um só para a página: só o modo na tela toca (a troca de modo pausa o <audio>).
-const estadoSom = { trecho: null, tocando: false, mudo: silenciado, semSom: new Map() }; // semSom: por player (alvo), o que o painel dele diz quando não há som
+const estadoSom = { trecho: null, tocando: false, mudo: silenciado, semSom: new Map(), falhou: new Map() }; // por player (alvo): o que o painel diz sem som, e se foi falha (não escolha)
 const ouvintes = new Set();
 const avisar = (mudanca) => { Object.assign(estadoSom, mudanca); ouvintes.forEach((f) => f({ ...estadoSom })); };
 // Os quatro modos ficam montados: o "sem som" de um não pode aparecer no painel de outro.
-const marcarSemSom = (alvo, texto) => avisar({ semSom: new Map(estadoSom.semSom).set(alvo, texto) });
+const marcarSemSom = (alvo, texto, falhou = false) => avisar({ semSom: new Map(estadoSom.semSom).set(alvo, texto), falhou: new Map(estadoSom.falhou).set(alvo, falhou) });
 export function useSom() {
   const [s, setS] = useState(() => ({ ...estadoSom }));
-  useEffect(() => { ouvintes.add(setS); return () => ouvintes.delete(setS); }, []);
+  // O que mudou entre desenhar e se inscrever entra aqui (ex.: o "sem som" avisado ao montar).
+  useEffect(() => { ouvintes.add(setS); setS({ ...estadoSom }); return () => ouvintes.delete(setS); }, []);
   return s;
 }
 export function definirMudo(mudo) {
@@ -172,7 +173,7 @@ export function SomStories({ trilha, alvo, aoLigar, nota = NOTA_WRAPPED }) {
   const raiz = () => alvo.current?.querySelector('.st-player');
   const [aviso, setAviso] = useState('');
   // "Sem som" muda o aviso (aqui) e o painel do palco juntos: um não pode dizer "Preparando" e o outro "sem som".
-  const ficarSem = (texto, painel = 'Stories sem som') => { setEstado('sem'); setAviso(texto); marcarSemSom(alvo, painel); };
+  const ficarSem = (texto, painel = 'Stories sem som') => { setEstado('sem'); setAviso(texto); marcarSemSom(alvo, painel, !!texto); };
 
   const rampa = (valor, segundos = ENTRA) => {
     const m = som; if (!m) return;
@@ -192,6 +193,13 @@ export function SomStories({ trilha, alvo, aoLigar, nota = NOTA_WRAPPED }) {
   const vivo = useRef(true);
   // Com "Capas e som" desligado nada é pedido para fora; o botão "Ligar capas e som" continua valendo neste resultado.
   useEffect(() => { if (capasESom()) comecar(); else ficarSem(''); return () => { vivo.current = false; cancelarBuscas(); }; }, []);
+  // "Ligar capas e som" da faixa do palco (stories/dock.js).
+  const ligar = useRef(null); ligar.current = comecar;
+  useEffect(() => {
+    const el = alvo.current, aoLigarSom = () => ligar.current();
+    el?.addEventListener('som-ligar', aoLigarSom);
+    return () => el?.removeEventListener('som-ligar', aoLigarSom);
+  }, []);
   const iniciarSom = async () => {
     destravarSom(); // no botão "Ligar", dentro do toque e antes de qualquer await
     if (!som) throw new Error('sem Web Audio'); // vira "sem som" no catch de comecar

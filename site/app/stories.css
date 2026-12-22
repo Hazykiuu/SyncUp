@@ -488,8 +488,9 @@
 /* Revelação em dois tempos (Revelacao, slides.js): suspense e revelação em camadas fixas (cqw), abaixo dos controles do player (até ~20cqw). */
 .st-mundo.mn-dois-tempos .st-conteudo { display: block; padding: 0; }
 /* O campo é mais alto que o story: passa do topo ainda com velocidade. Se terminasse rente, a desaceleração deixava uma
-   barra preta em cima. É transform (e não clip-path) para subir liso em celular fraco. */
-.mn-campo { position: absolute; inset: -40% 0 0; background: var(--mn-campo); transform: translateY(100%); }
+   barra preta em cima. Cresce da base com scaleY: sobe liso em celular fraco e, esperando,
+   não ocupa lugar embaixo do story (um foco de teclado rolaria até ele). */
+.mn-campo { position: absolute; inset: -40% 0 0; background: var(--mn-campo); transform: scaleY(0); transform-origin: 50% 100%; }
 .mn-revelado .mn-campo { transform: none; transition: transform .75s var(--sai); }
 /* Depois da subida, o fundo do próprio story assume a cor: quem volta a ele não vê o preto de antes. */
 .st-player .st.su-story.st-mundo.mn-revelado { --st-borda: var(--mn-campo); background: var(--mn-campo); transition: background-color 0s .75s, box-shadow 0s .75s; }

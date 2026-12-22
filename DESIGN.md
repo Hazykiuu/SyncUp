@@ -244,6 +244,12 @@ Quadro 9:16 de raio 26 px. A cor média da capa vira um degradê radial no topo,
 ### Dock
 Pílula flutuante de vidro, centrada sobre a barra de modos, com a capa da música atual, o botão de mudo, o progresso de 30 s (em branco) e "Compartilhar pôster". Entra subindo 1.5rem em .25s.
 
+### Palco no celular
+Com a tela em pé e até 899 px, o resultado é um `<dialog>` de tela cheia (`tela-cheia.js`, `palco.css`) com três estados no histórico do navegador: fechado, stories e segunda tela. O "voltar" fecha um por vez. No computador e com o celular deitado ao abrir, continua a seção de sempre.
+- **Cor até as bordas:** cada fundo de story declara `--st-borda` ao lado do `background`; o palco estende essa cor para fora do quadro 9:16. Fundo novo sem `--st-borda` aparece com emenda.
+- **Só o story na tela:** controles em cima (contador que abre a lista, pausar, fechar) e uma faixa embaixo, sem blur, com alvos de 44 px ou mais. Nada passa por cima das capas.
+- **Troca de story:** o fundo entra inteiro no primeiro quadro e só o conteúdo aparece aos poucos. Campo de cor que sobe passa do topo com velocidade; rente, a desaceleração deixa uma barra preta.
+
 ## Do's and Don'ts
 
 ### Named Rules

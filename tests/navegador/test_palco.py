@@ -343,6 +343,10 @@ def _pixel(pagina, x, y):
 def test_troca_de_story_sem_clarao_preto(nova_pagina, site_url):
     """No primeiro quadro do story novo, o fundo dele já está inteiro: nada de preto entre um e outro."""
     pagina = _abrir(nova_pagina, site_url, reduced_motion='no-preference')
+    # a chegada do palco (fade da tela inteira) termina antes
+    pagina.wait_for_function(
+        "document.querySelector('dialog.pc').getAnimations().every((a) => a.playState === 'finished')"
+    )
     pagina.locator('dialog.pc .st-player').press('End')
     expect(pagina.locator('.st-slot.ativo .s-poster')).to_have_count(1)  # o pôster, de fundo roxo
     _parar_em(pagina, 0)

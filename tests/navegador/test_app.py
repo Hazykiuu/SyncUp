@@ -104,10 +104,10 @@ def test_revela_em_dois_tempos(nova_pagina, site_url, modo, movimento):
         expect(story.locator('.mn-revela')).to_be_hidden()  # sem spoiler, nem para o leitor de tela
         pagina.wait_for_timeout(400)
         # Nada da revelação vaza no suspense: o campo ainda fechado, o fundo do story no preto e a pergunta à vista.
-        suspense = story.evaluate("""s => [getComputedStyle(s.querySelector('.mn-campo')).clipPath, getComputedStyle(s).backgroundColor,
+        suspense = story.evaluate("""s => [s.querySelector('.mn-campo').getBoundingClientRect().height, getComputedStyle(s).backgroundColor,
           getComputedStyle(s.querySelector('.mn-pergunta')).visibility]""")
         assert (
-            suspense[0].startswith('inset(100%')
+            suspense[0] == 0
             and suspense[1] in ('rgb(12, 11, 16)', 'rgba(0, 0, 0, 0)')
             and suspense[2] == 'visible'
         ), (tipo, suspense)
@@ -186,6 +186,14 @@ def test_foco_do_teclado_nao_fica_sob_a_barra_no_celular(nova_pagina, site_url):
     """R2-02 (WCAG 2.4.11): nenhum elemento focado fica inteiro atrás da barra de modos."""
     pagina = nova_pagina(viewport={'width': 390, 'height': 844}, reduced_motion='reduce')
     _abrir_exemplo(pagina, site_url, 'dupla').focus()
+    # Com o palco aberto, o Tab não sai dele (a página de trás está coberta); fechado, vale a regra da barra.
+    for _ in range(12):
+        pagina.keyboard.press('Tab')
+        assert pagina.evaluate(
+            "document.activeElement === document.body || !!document.activeElement.closest('dialog[open]')"
+        )
+    pagina.get_by_role('button', name='Fechar o resultado').click()
+    expect(pagina.get_by_role('button', name='Abrir o resultado')).to_be_focused()
     coberto = """() => { const e = document.activeElement;
       if (!e || e === document.body || e.closest('.nav-app')) return null;
       const r = e.getBoundingClientRect(), n = document.querySelector('.nav-app').getBoundingClientRect();
@@ -371,7 +379,6 @@ def test_transparencia_reduzida_tira_todo_o_vidro(page, site_url):
     page.set_viewport_size({'width': 390, 'height': 844})
     _abrir_exemplo(page, site_url, 'wrapped')
     page.wait_for_timeout(1_500)  # a transição para o resultado troca os elementos
-    page.evaluate("document.querySelector('.resultado .st-player').scrollIntoView()")
     expect(page.locator('.dock.visivel')).to_be_visible()
     borrados = page.evaluate("""() => [...document.querySelectorAll('*')].filter((e) => {
       const c = getComputedStyle(e), r = e.getBoundingClientRect();
@@ -503,7 +510,8 @@ def test_trocar_de_modo_volta_ao_topo(page, site_url):
 def test_dupla_em_360px_abas_e_diagnostico_cabem(page, site_url):
     """QA-10: em 360 px as três abas cabem e o Diagnóstico não alarga a página nem a caixa."""
     page.set_viewport_size({'width': 360, 'height': 800})
-    _abrir_exemplo(page, site_url, 'dupla')
+    _abrir_exemplo(page, site_url, 'dupla').press('End')
+    page.locator('.pc-faixa').get_by_role('button', name='Rankings e gráficos').click()
     abas = page.locator('.sub-abas:visible')
     fim = abas.evaluate(
         'a => Math.max(...[...a.children].map((b) => b.getBoundingClientRect().right))'

@@ -2,6 +2,24 @@
 
 ## [Não lançado]
 
+## [2.6.0] — 2026-12-22
+
+No celular, o resultado agora abre em tela cheia, só com o story.
+
+### Adicionado
+
+- Celular em pé: Dupla, Wrapped, Batalha e Match abrem em tela cheia, com a cor do story até as bordas. Em cima, a lista de stories, pausar e fechar; embaixo, a música, o som e salvar o story.
+- Rankings, números, rodadas e duetos ficam numa segunda tela, aberta pelo último story ou pela lista.
+- O "voltar" do celular fecha uma tela por vez, e "Abrir o resultado" traz tudo de volta sem recalcular.
+- "Ligar capas e som" direto nos stories.
+
+### Corrigido
+
+- Stories: ao revelar uma resposta, sobrava por um instante uma barra preta em cima.
+- Stories: a tela piscava preto a cada troca de story colorido.
+- Wrapped: o desfile dos artistas ficava vazio entre um e outro, e deixava um fio de cor na borda.
+- Wrapped: em Descobertas, a coluna cobria por um instante o número em cima dela.
+
 ## [2.5.0] — 2026-12-16
 
 Resultado com cara de encarte: título, números e controles à vista, e uma página inicial mais curta e direta.

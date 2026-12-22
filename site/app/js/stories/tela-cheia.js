@@ -5,6 +5,7 @@ import { createContext, html, useContext, useEffect, useLayoutEffect, useRef, us
 import { chegar } from '../chegada.js';
 import { avisoPoster, compartilhar } from '../poster.js';
 import { telaDoEstado } from './logica.js';
+import { TelaAtiva } from './player.js';
 
 // null fora do palco. Dentro: { tela, ir(n), lista, abrirLista(bool), verPrivacidade(), rotulo, rotuloVerso, poster }.
 export const PalcoCtx = createContext(null);
@@ -25,7 +26,7 @@ export function usePoster(desenhar, arquivo, texto) {
       setAviso(avisoPoster(await compartilhar(blob, arquivo, texto), ms, arquivo));
     } catch (e) { setAviso(`Não deu certo: ${e.message}`); } finally { setOcupado(false); }
   };
-  return { mandar, ocupado, aviso };
+  return { mandar, ocupado, aviso, limpar: () => setAviso('') };
 }
 
 // Botão do topo da segunda tela.
@@ -35,14 +36,18 @@ const Voltar = ({ ir }) => html`<button type="button" class="pc-voltar" onClick=
 export function TelaCheia({ modo, rotulo, rotuloVerso, poster, classe = '', attrs, children }) {
   // Medido uma vez: girar ou redimensionar não troca <dialog> por <section>, o que reiniciaria a música.
   const [cheio] = useState(() => matchMedia(EM_PE).matches);
-  const [n, setN] = useState(cheio ? 1 : 0);
+  // Trocou de modo durante o cálculo: o resultado espera fechado, sem um <dialog> invisível travando a página.
+  const naTela = useContext(TelaAtiva);
+  const [n, setN] = useState(cheio && naTela ? 1 : 0);
   const [lista, abrirLista] = useState(false);
   const caixa = useRef(null), reabrir = useRef(null);
   const agora = useRef(n); agora.current = n;
+  const voltando = useRef(false); // history.go é assíncrono: um segundo toque antes do popstate voltaria demais
 
   const ir = (k) => {
     abrirLista(false);
-    if (k < agora.current) { history.go(k - agora.current); return; }
+    if (voltando.current) return;
+    if (k < agora.current) { voltando.current = true; history.go(k - agora.current); return; }
     history.pushState({ palco: { modo, n: k } }, '');
     setN(k);
   };
@@ -53,8 +58,8 @@ export function TelaCheia({ modo, rotulo, rotuloVerso, poster, classe = '', attr
     // Página recarregada com o palco aberto: o passo antigo ainda está no histórico e é reaproveitado.
     const antigo = telaDoEstado(history.state, modo);
     if (antigo === 2) history.back();
-    else if (!antigo) history.pushState({ palco: { modo, n: 1 } }, '');
-    const aoVoltar = (e) => { abrirLista(false); setN(telaDoEstado(e.state, modo)); };
+    else if (!antigo && n) history.pushState({ palco: { modo, n: 1 } }, '');
+    const aoVoltar = (e) => { voltando.current = false; abrirLista(false); setN(telaDoEstado(e.state, modo)); };
     addEventListener('popstate', aoVoltar);
     return () => removeEventListener('popstate', aoVoltar);
   }, []);
@@ -86,12 +91,13 @@ export function TelaCheia({ modo, rotulo, rotuloVerso, poster, classe = '', attr
   const verPrivacidade = () => {
     const dados = caixa.current.querySelector('.som-dados');
     ir(2);
-    setTimeout(() => { if (dados) { dados.open = true; dados.scrollIntoView({ block: 'center' }); } });
+    setTimeout(() => { if (dados) { dados.open = true; dados.querySelector('summary').focus({ preventScroll: true }); dados.scrollIntoView({ block: 'center' }); } });
   };
-  // Esc e o "voltar" do Android pedem para fechar: sai uma camada por vez.
-  const aoCancelar = (e) => { e.preventDefault(); if (lista) abrirLista(false); else ir(n - 1); };
+  // Esc e o "voltar" do Android pedem para fechar: sai uma camada por vez. Sem um toque desde o último pedido,
+  // o navegador fecha de qualquer jeito (cancelable falso): aí quem anda no histórico é só o aoFechar.
+  const aoCancelar = (e) => { if (!e.cancelable) return; e.preventDefault(); if (lista) abrirLista(false); else ir(n - 1); };
   // O navegador também pode fechar sem pedir: o histórico acompanha.
-  const aoFechar = () => { if (agora.current) { history.go(-agora.current); setN(0); } };
+  const aoFechar = () => { if (agora.current) ir(0); };
   const ctx = { tela: n, ir, lista, abrirLista, verPrivacidade, rotulo, rotuloVerso, poster };
   return html`
     ${!n && html`<div class="pc-reabrir"><b>${rotulo}</b><button ref=${reabrir} type="button" class="btn btn-borda" onClick=${() => ir(1)}>Abrir o resultado</button></div>`}

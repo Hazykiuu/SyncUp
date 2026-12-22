@@ -23,6 +23,7 @@ export const tituloStory = (s) => s.titulo || TITULOS[s.tipo] || s.tipo;
 // Índice do story na tela, lido das classes do player (o mesmo sinal que o som.js usa).
 function useAtual(alvo) {
   const [i, setI] = useState(0);
+  // Sem lista de dependências: ligar as capas remonta o player dentro do mesmo alvo.
   useEffect(() => {
     const el = alvo.current?.querySelector('.st-player');
     if (!el) return undefined;
@@ -31,7 +32,7 @@ function useAtual(alvo) {
     obs.observe(el, { attributes: true, attributeFilter: ['class'], subtree: true });
     ler();
     return () => obs.disconnect();
-  }, [alvo.current]);
+  });
   return i;
 }
 
@@ -56,14 +57,21 @@ function Agora({ alvo, titulo, comSom }) {
 }
 
 // Palco no celular: a linha de baixo. No último story, a música dá lugar ao pôster e à segunda tela.
-function Faixa({ palco, alvo, comSom, fim }) {
-  const { mandar, ocupado, aviso } = palco.poster;
+function Faixa({ palco, alvo, comSom, atual, fim }) {
+  const { mandar, ocupado, aviso, limpar } = palco.poster;
+  // O aviso fica por cima do pôster: some sozinho e não passa para o próximo resultado.
+  useEffect(() => {
+    if (!aviso || palco.tela !== 1) return undefined;
+    const t = setTimeout(limpar, 5000);
+    return () => clearTimeout(t);
+  }, [aviso, palco.tela]);
+  useEffect(() => limpar, []);
   return html`<div class=${`pc-faixa${fim ? ' fim' : ''}`} inert=${palco.lista}>
     <${Dock} alvo=${alvo} comSom=${comSom} faixa />
     ${fim ? html`<button type="button" class="btn btn-borda" onClick=${() => palco.ir(2)}>${palco.rotuloVerso}</button>
       <button type="button" class="btn btn-verde" onClick=${mandar} disabled=${ocupado}>${ocupado ? 'Gerando…' : 'Mandar o pôster'}</button>
       ${aviso && html`<p class="pc-aviso" role="status">${aviso}</p>`}`
-      : html`<${SalvarStory} alvo=${alvo} compacto />`}
+      : html`<${SalvarStory} alvo=${alvo} story=${atual} compacto />`}
   </div>`;
 }
 
@@ -106,6 +114,6 @@ export function Palco({ alvo, slides, comSom = false, lado = null, children }) {
       ${lado}
     </aside>
   </div>
-  ${palco && html`<${Faixa} palco=${palco} alvo=${alvo} comSom=${comSom} fim=${atual === slides.length - 1} />`}
+  ${palco && html`<${Faixa} palco=${palco} alvo=${alvo} comSom=${comSom} atual=${atual} fim=${atual === slides.length - 1} />`}
   ${palco?.lista && html`<${Lista} palco=${palco} slides=${slides} atual=${atual} comSom=${comSom} ir=${ir} />`}`;
 }

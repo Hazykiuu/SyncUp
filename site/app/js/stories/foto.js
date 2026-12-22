@@ -1,5 +1,5 @@
 // "Salvar este story": o story da tela vira PNG 1080×1920 (modern-screenshot, em vendor/, só baixada no clique).
-import { html, useState } from 'preact-htm';
+import { html, useEffect, useState } from 'preact-htm';
 import { compartilhar } from '../poster.js';
 
 const LARGURA = 1080;
@@ -35,10 +35,16 @@ export async function fotoDoStory(story) {
   });
 }
 
-// `compacto` (Dock): só o ícone, com nome acessível.
-export function SalvarStory({ alvo, compacto = false }) {
+// `compacto` (faixa do palco): só o ícone, com nome acessível; o aviso cobre o story, então some em 5 s ou ao trocar de `story`.
+export function SalvarStory({ alvo, story: atual, compacto = false }) {
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState('');
+  useEffect(() => {
+    if (!compacto || !aviso) return undefined;
+    const t = setTimeout(() => setAviso(''), 5000);
+    return () => clearTimeout(t);
+  }, [aviso]);
+  useEffect(() => { setAviso(''); }, [atual]);
   const salvar = async () => {
     const story = alvo.current?.querySelector('.st-slot.ativo section');
     if (!story) return;

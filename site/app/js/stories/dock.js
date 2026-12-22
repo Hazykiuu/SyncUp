@@ -8,13 +8,14 @@ import { usePalco } from './tela-cheia.js';
 // `faixa`: o dock da faixa de baixo do palco no celular. Lá, o dock das ações não aparece (seriam dois).
 export function Dock({ alvo, comSom = false, faixa = false }) {
   const ativo = useContext(TelaAtiva);
-  const { trecho, tocando, mudo, semSom } = useSom();
+  const { trecho, tocando, mudo, semSom, falhou } = useSom();
+  const ligar = falhou.get(alvo) ? 'Sem som agora. Tentar de novo' : 'Ligar capas e som';
   const palco = usePalco();
   if (!ativo || !comSom || (palco && !faixa)) return null;
   // Sem som no palco: o botão "Ligar capas e som" das ações está na outra tela, então a faixa tem o dela.
   // O evento chega ao SomStories dentro do toque, que é o que destrava o áudio.
-  if (faixa && semSom.get(alvo)) return html`<div class="dock visivel dock-estado">
-    <button type="button" class="dock-ligar" aria-label="Ligar capas e som" onClick=${() => alvo.current.dispatchEvent(new Event('som-ligar'))}>${ICONE.nota}<span>Ligar capas e som</span></button>
+  if (faixa && semSom.get(alvo)) return html`<div class="dock visivel dock-estado" role="status">
+    <button type="button" class="dock-ligar" aria-label=${ligar} onClick=${() => alvo.current.dispatchEvent(new Event('som-ligar'))}>${ICONE.nota}<span>${ligar}</span></button>
   </div>`;
   if (!trecho) return html`<div class="dock visivel dock-estado">
     ${ICONE.nota}<span>${semSom.get(alvo) ?? 'Preparando o som…'}</span>

@@ -22,6 +22,13 @@
 .pc[data-tela="stories"] .st-player .st.su-story { overflow: visible; border-radius: 0; box-shadow: 0 0 0 100vmax var(--st-borda, #0c0b10); }
 .pc[data-tela="stories"] .mn-campo { inset: -45vh -30vw -25vh; }
 
+/* O toque vale na tela inteira, não só no quadro. */
+.pc[data-tela="stories"] .st-player::before, .pc[data-tela="stories"] .mn-toque::after { content: ''; position: absolute; inset: 0 -50vw -50vh; }
+/* Duas cenas do Wrapped iam só até o quadro: o halo dos discos termina antes da borda; a faixa do desfile vai até a da tela. */
+.pc[data-tela="stories"] .st-player .st.su-story.st-mundo.mn-discos { background: radial-gradient(26% 34% at 28% 34%, rgb(var(--capa) / .38), transparent 100%), var(--mn-tinta); }
+.pc[data-tela="stories"] .mn-desfile { margin-inline: calc(50% - 50vw); }
+.pc[data-tela="stories"] .mn-desfile-pos { left: calc(50vw - 44cqw); }
+
 /* Topo: contador (abre a lista), pausar e fechar. As setas são para o teclado: no toque, as laterais já trocam. */
 .pc .st-player .st-contador { display: inline-flex; align-items: center; gap: .35rem; min-width: 44px; height: 44px; padding: 0 .8rem; font-size: .875rem; font-weight: 700; text-shadow: none; }
 .pc :is(.st-contador, .pc-voltar, .pc-fechar-lista) svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
@@ -33,6 +40,7 @@
 .pc .st-player.limpo .st-controles { opacity: 1; }
 .pc .st-player :is(.st-contador, .st-pausa) { transition: opacity .4s ease; }
 .pc .st-player.limpo :is(.st-contador, .st-pausa) { opacity: 0; pointer-events: none; }
+.pc .st-player.limpo:focus-visible .st-barra, .pc .st-player.limpo :is(.st-contador, .st-pausa):focus-visible { opacity: 1; }
 /* O pôster começa abaixo dos botões, que são maiores que no layout antigo. */
 .pc[data-tela="stories"] .st-mundo.s-poster .st-conteudo { padding-top: calc(5cqw + 50px); }
 
@@ -67,7 +75,7 @@
 @keyframes pc-sobe { from { transform: translateY(40%); opacity: 0; } }
 
 /* Segunda tela: o que ficava embaixo dos stories, com os botões no fim. */
-.pc[data-tela="verso"] { display: flex; flex-direction: column; gap: var(--e4); overflow-y: auto; padding: 0 1rem calc(2rem + env(safe-area-inset-bottom, 0px)); reading-flow: flex-visual; }
+.pc[data-tela="verso"] { display: flex; flex-direction: column; gap: var(--e4); overflow-y: auto; scroll-padding-top: calc(3.25rem + var(--topo)); padding: 0 1rem calc(2rem + env(safe-area-inset-bottom, 0px)); reading-flow: flex-visual; }
 .pc[data-tela="verso"] > * { flex: none; min-width: 0; margin-block: 0; }
 .pc[data-tela="verso"] > .st-palco { order: 1; display: block; margin: 0; padding: 0; }
 .pc[data-tela="verso"] :is(.nucleo:has(> .st-player), .palco-fila, .palco-agora, .do-story), .pc[data-tela="verso"] > .pc-faixa { display: none; }
@@ -83,6 +91,7 @@
   .pc[data-tela="stories"] .st-palco { overflow-y: auto; }
   .pc[data-tela="stories"] :is(.st-palco, .st-player) { touch-action: pan-y pinch-zoom; }
   .pc[data-tela="stories"] .nucleo { width: min(100vw, 430px); }
+  .pc[data-tela="stories"] .st-player::before { content: none; }
   .pc[data-tela="stories"] .st-player .st.su-story { overflow: hidden; } /* o campo que espera embaixo não vira rolagem */
 }
 @media (prefers-reduced-motion: reduce) { .pc-lista nav { animation: none; } }

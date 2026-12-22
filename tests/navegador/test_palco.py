@@ -174,6 +174,10 @@ def test_lista_leva_ao_story(nova_pagina, site_url):
     itens = pagina.locator('.pc-lista li button')
     expect(itens.first).to_be_focused()
     expect(itens.first).to_have_attribute('aria-current', 'step')
+    assert pagina.evaluate(
+        "['.st-palco', '.pc-faixa'].every((c) => document.querySelector(`dialog.pc[open] ${c}`).inert)"
+    )
+    expect(pagina.locator('dialog.pc .st-player')).to_have_class(re.compile(r'\bpausado\b'))
     itens.nth(2).click()
     expect(pagina.locator('.pc-lista')).to_have_count(0)
     expect(contador).to_have_text(re.compile(r'^3/\d+$'))
@@ -208,6 +212,8 @@ def test_privacidade_pela_lista(nova_pagina, site_url):
     texto = pagina.locator('dialog.pc .som-dados p')
     expect(texto).to_be_visible()
     expect(texto).to_be_in_viewport()
+    expect(pagina.locator('dialog.pc .som-dados summary')).to_be_focused()
+    expect(pagina.locator('dialog.pc .st-player')).to_have_class(re.compile(r'\bpausado\b'))
 
 
 def test_nomes_longos(nova_pagina, site_url, tmp_path):
@@ -408,8 +414,8 @@ def test_cor_ate_a_borda(nova_pagina, site_url, modo, tamanho):
     lateral = caixa['x'] > 4  # tela baixa: sobra dos lados; tela alta: sobra embaixo
     ruins = []
 
-    def medir(rotulo):
-        y, x = int(caixa['y'] + caixa['height'] * 0.93), int(caixa['x'] + 2)
+    def medir(rotulo, altura=0.93):
+        y, x = int(caixa['y'] + caixa['height'] * altura), int(caixa['x'] + 2)
         dentro = (x, y) if lateral else (3, int(caixa['y'] + caixa['height']) - 3)
         fora = (int(caixa['x']) - 3, y) if lateral else (3, int(caixa['y'] + caixa['height']) + 3)
         a, b = _pixel(pagina, *dentro), _pixel(pagina, *fora)
@@ -420,9 +426,142 @@ def test_cor_ate_a_borda(nova_pagina, site_url, modo, tamanho):
         player.evaluate("(p, i) => p.dispatchEvent(new CustomEvent('st-ir', { detail: i }))", k)
         expect(player.locator('.st-contador')).to_have_text(f'{k + 1}/{total}')
         medir(f'{k + 1}')
+        if lateral and player.locator('.st-slot.ativo .mn-discos').count():
+            medir(f'{k + 1} halo', 0.34)
+        faixa = player.locator('.st-slot.ativo .mn-desfile')
+        if lateral and faixa.count():
+            medir(
+                f'{k + 1} desfile', (faixa.bounding_box()['y'] + 5 - caixa['y']) / caixa['height']
+            )
         toque = player.locator('.st-slot.ativo .mn-dois-tempos .mn-toque')
         if toque.count() and toque.is_visible():
             toque.click()
             expect(player.locator('.st-slot.ativo .mn-revelado')).to_have_count(1)
             medir(f'{k + 1} revelado')
     assert ruins == []
+
+
+def test_dois_voltar_seguidos_nao_saem_do_app(nova_pagina, site_url):
+    """Sem toque entre um e outro, o navegador fecha o <dialog> à força no segundo: o histórico anda um passo só."""
+    pagina = nova_pagina(viewport=CELULAR, reduced_motion='reduce')
+    pagina.goto(f'{site_url}/')  # a página inicial antes: sair do app seria cair nela
+    pagina.goto(f'{site_url}/app/?capas=teste#dupla')
+    _exemplo(pagina)
+    pagina.locator('dialog.pc .st-player').press('End')
+    pagina.locator('.pc-faixa').get_by_role('button', name='Rankings e gráficos').click()
+    pagina.keyboard.press('Escape')
+    pagina.wait_for_timeout(400)
+    pagina.keyboard.press('Escape')
+    pagina.wait_for_timeout(600)
+    assert '/app/' in pagina.url
+    expect(_reabrir(pagina)).to_be_visible()
+
+
+def test_toque_duplo_no_fechar_nao_sai_do_app(nova_pagina, site_url):
+    pagina = nova_pagina(viewport=CELULAR, reduced_motion='reduce')
+    pagina.goto(f'{site_url}/')
+    pagina.goto(f'{site_url}/app/?capas=teste#dupla')
+    _exemplo(pagina)
+    pagina.evaluate(
+        "(() => { const b = document.querySelector('dialog.pc .pc-fechar'); b.click(); b.click(); })()"
+    )
+    pagina.wait_for_timeout(600)
+    assert '/app/' in pagina.url
+    expect(_reabrir(pagina)).to_be_visible()
+
+
+def test_resultado_que_chega_com_outro_modo_na_tela(nova_pagina, site_url):
+    """Trocou de modo durante o cálculo: o resultado espera fechado, sem um <dialog> invisível travando a página."""
+    pagina = nova_pagina(viewport=CELULAR, reduced_motion='reduce')
+    presas = []
+    pagina.route('**/demo-*.zip', lambda rota: presas.append(rota))
+    pagina.goto(f'{site_url}/app/?capas=teste#dupla')
+    pagina.get_by_role('button', name='Ver um exemplo').locator('visible=true').click()
+    pagina.wait_for_timeout(500)
+    pagina.locator('.nav-app a[href="#wrapped"]').click()
+    pagina.unroute('**/demo-*.zip')
+    for rota in presas:
+        rota.continue_()
+    expect(pagina.locator('dialog.pc')).to_have_count(1, timeout=TEMPO)
+    expect(pagina.locator('dialog.pc[open]')).to_have_count(0)
+    assert pagina.evaluate('history.state') is None
+    pagina.locator('.nav-app a[href="#dupla"]').click()
+    _reabrir(pagina).click()
+    expect(_tela(pagina)).to_be_visible()
+
+
+def test_ligar_o_som_no_meio_do_wrapped(nova_pagina, site_url):
+    """Ligar capas e som remonta o player: a faixa e a lista passam a seguir o novo."""
+    pagina = nova_pagina(viewport=CELULAR, reduced_motion='reduce')
+    pagina.add_init_script("localStorage.setItem('syncup-capas-e-som', '0')")
+    pagina.route('**/itunes.apple.com/**', lambda rota: rota.abort())
+    pagina.goto(f'{site_url}/app/#wrapped')
+    _exemplo(pagina)
+    player = pagina.locator('dialog.pc .st-player')
+    player.press('ArrowRight')
+    pagina.locator('.pc-faixa').get_by_role('button', name='Ligar capas e som').click()
+    expect(player.locator('.st-contador')).to_have_text(re.compile(r'^1/'))
+    player.press('End')
+    expect(pagina.locator('dialog.pc .pc-faixa.fim')).to_be_visible()
+
+
+def test_som_que_falha_diz_o_que_houve(nova_pagina, site_url):
+    pagina = nova_pagina(viewport={'width': 360, 'height': 640}, reduced_motion='reduce')
+    pagina.route('**/itunes.apple.com/**', lambda rota: rota.abort())
+    pagina.goto(f'{site_url}/app/#dupla')
+    _exemplo(pagina)
+    botao = pagina.locator('.pc-faixa').get_by_role('button', name='Sem som agora. Tentar de novo')
+    expect(botao).to_be_visible(timeout=TEMPO)
+
+
+@pytest.mark.parametrize(
+    'tamanho, ponto',
+    [((390, 844), (300, 765)), ((390, 664), (387, 300)), ((768, 1024), (760, 500))],
+)
+def test_a_tela_inteira_responde_ao_toque(nova_pagina, site_url, tamanho, ponto):
+    """A cor cobre a tela toda, então o toque também: fora do quadro 9:16 avança e revela como dentro."""
+    pagina = _abrir(nova_pagina, site_url, viewport={'width': tamanho[0], 'height': tamanho[1]})
+    player = pagina.locator('dialog.pc .st-player')
+    pagina.mouse.click(*ponto)
+    expect(player.locator('.st-slot.ativo .mn-revelado')).to_have_count(1)
+    expect(player.locator('.st-contador')).to_have_text(re.compile(r'^1/'))
+    player.evaluate("(p) => p.dispatchEvent(new CustomEvent('st-ir', { detail: 4 }))")
+    expect(player.locator('.st-contador')).to_have_text(re.compile(r'^5/'))
+    pagina.mouse.click(*ponto)
+    expect(player.locator('.st-contador')).to_have_text(re.compile(r'^6/'))
+
+
+def test_avisos_nao_ficam_sobre_o_story(nova_pagina, site_url):
+    pagina = _abrir(nova_pagina, site_url, 'wrapped')
+    pagina.wait_for_timeout(1_500)
+    player, aviso = pagina.locator('dialog.pc .st-player'), pagina.locator('dialog.pc .pc-aviso')
+    player.press('Home')
+    pagina.locator('.pc-faixa').get_by_role('button', name='Salvar este story').click()
+    expect(aviso).to_be_visible(timeout=TEMPO)
+    player.press('ArrowRight')
+    expect(aviso).to_have_count(0, timeout=1_000)
+    player.press('End')
+    pagina.get_by_role('button', name='Mandar o pôster').click()
+    expect(aviso).to_be_visible(timeout=TEMPO)
+    expect(aviso).to_have_count(0, timeout=7_000)
+
+
+def test_foco_visivel_no_poster_e_na_segunda_tela(nova_pagina, site_url):
+    """No pôster limpo, o anel do teclado continua; na segunda tela, nada focado fica atrás da barra de voltar."""
+    pagina = _abrir(nova_pagina, site_url)
+    player = pagina.locator('dialog.pc .st-player')
+    player.press('End')
+    expect(player).to_have_class(re.compile(r'\blimpo\b'), timeout=5_000)
+    pagina.wait_for_timeout(500)
+    assert player.locator('.st-barra').evaluate('(b) => getComputedStyle(b).opacity') == '1'
+    pagina.locator('.pc-faixa').get_by_role('button', name='Rankings e gráficos').click()
+    for _ in range(25):
+        pagina.keyboard.press('Tab')
+    escondidos = []
+    for _ in range(25):
+        pagina.keyboard.press('Shift+Tab')
+        escondido = pagina.evaluate("""() => { const e = document.activeElement, v = document.querySelector('dialog.pc[open] .pc-voltar');
+          return e.closest('dialog') && e !== v && e.getBoundingClientRect().bottom <= v.getBoundingClientRect().bottom ? e.innerText.slice(0, 30) || e.className : null; }""")
+        if escondido:
+            escondidos.append(escondido)
+    assert escondidos == []

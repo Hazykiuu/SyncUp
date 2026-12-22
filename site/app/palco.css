@@ -23,7 +23,7 @@
 .pc[data-tela="stories"] .mn-campo { inset: -45vh -30vw -25vh; }
 
 /* O toque vale na tela inteira, não só no quadro. */
-.pc[data-tela="stories"] .st-player::before, .pc[data-tela="stories"] .mn-toque::after { content: ''; position: absolute; inset: 0 -50vw -50vh; }
+.pc[data-tela="stories"] .st-player::before { content: ''; position: absolute; inset: 0 -50vw -50vh; }
 /* Duas cenas do Wrapped iam só até o quadro: o halo dos discos termina antes da borda; a faixa do desfile vai até a da tela. */
 .pc[data-tela="stories"] .st-player .st.su-story.st-mundo.mn-discos { background: radial-gradient(26% 34% at 28% 34%, rgb(var(--capa) / .38), transparent 100%), var(--mn-tinta); }
 .pc[data-tela="stories"] .mn-desfile { margin-inline: calc(50% - 50vw); }

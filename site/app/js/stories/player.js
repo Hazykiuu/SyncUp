@@ -168,6 +168,9 @@ export function Player({ slides, rotulo, aoMudar }) {
     const dx = e.clientX - t.x;
     if (Math.abs(dx) > ARRASTO_PX && Math.abs(dx) > Math.abs(e.clientY - t.y)) despachar({ tipo: dx < 0 ? 'AVANCAR' : 'VOLTAR' });
     else {
+      // No palco o toque vale fora do quadro: lá, a pergunta fechada revela, como dentro.
+      const revelar = e.currentTarget.querySelector('.st-slot.ativo .mn-dois-tempos:not(.mn-revelado) .mn-toque');
+      if (revelar) { revelar.click(); return; }
       const caixa = e.currentTarget.getBoundingClientRect();
       despachar({ tipo: e.clientX - caixa.left < caixa.width * 0.3 ? 'VOLTAR' : 'AVANCAR' });
     }

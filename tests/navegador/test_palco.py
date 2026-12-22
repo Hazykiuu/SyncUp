@@ -359,10 +359,11 @@ def test_troca_de_story_sem_clarao_preto(nova_pagina, site_url):
     assert _pixel(pagina, 4, 300) == ROXO
 
 
-def test_revelar_sem_barra_preta_em_cima(nova_pagina, site_url):
-    """O campo de cor passa do topo com velocidade: não sobra uma faixa preta em volta da barra de progresso.
-    No computador, onde o quadro do story é justo (no palco, o campo já passa das bordas)."""
-    pagina = nova_pagina(viewport={'width': 1280, 'height': 800})
+@pytest.mark.parametrize('tamanho', [(1280, 800), (390, 844), (390, 664)])
+def test_revelar_sem_barra_preta_em_cima(nova_pagina, site_url, tamanho):
+    """O campo de cor passa do topo com velocidade: não sobra uma faixa preta em volta da barra de progresso,
+    nem no computador, onde o quadro é justo, nem no palco, onde a cor enche a tela."""
+    pagina = nova_pagina(viewport={'width': tamanho[0], 'height': tamanho[1]})
     pagina.goto(f'{site_url}/app/?capas=teste#dupla')
     pagina.get_by_role('button', name='Ver um exemplo').locator('visible=true').click()
     player = pagina.locator('.resultado .st-player:visible')
@@ -374,6 +375,8 @@ def test_revelar_sem_barra_preta_em_cima(nova_pagina, site_url):
     _parar_em(pagina, 250)
     caixa = player.bounding_box()
     assert _pixel(pagina, int(caixa['x'] + 60), int(caixa['y'] + 3)) == ROXO
+    if tamanho[0] < 900:
+        assert _pixel(pagina, 2, 2) == ROXO  # e o canto da tela, fora do quadro
 
 
 def test_desfile_de_artistas_sem_buraco(nova_pagina, site_url):

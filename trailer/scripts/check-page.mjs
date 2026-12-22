@@ -1,0 +1,6 @@
+// node scripts/check-page.mjs <html>   opens the page offline, headless and muted; reports errors, web requests, clock, pause, sound switch
+import path from 'path'; import { open } from './chrome.mjs';
+const { browser, page, errors } = await open(path.resolve(process.argv[2])), req = []; page.on('request', r => { if (/^https?:/.test(r.url())) req.push(r.url()); });
+await page.setOfflineMode(true); await page.reload(); await page.waitForFunction('window.ready===true', { timeout: 120000 });
+const r = await page.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); let n = 0, go = true; const f = () => { n++; go && requestAnimationFrame(f); }; f(); const a = performance.now(); await w(14500); go = false; const s = (performance.now() - a) / 1000, sb = document.getElementById('sound'), pad = document.getElementById('pad'); sb.click(); const lab = sb.textContent; await w(900); const p1 = playing(); await w(500); const p2 = playing(); pad.click(); await w(300); const h1 = playing(); await w(400); return { fps: +(n / s).toFixed(1), samples: samples(), clockRuns: p1 !== p2, soundLabel: lab, pauseHolds: playing() === h1 }; });
+console.log(JSON.stringify(r), 'errors:', errors.length, errors.slice(0, 3).join(' | '), 'web requests:', req.length); await browser.close();

@@ -1,0 +1,7 @@
+{
+  "name": "syncup-trailer",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node scripts/build.mjs film.html", "render": "node scripts/render.mjs film.html assets/score.m4a film.mp4", "check": "node scripts/check-page.mjs film.html" },
+  "dependencies": { "esbuild": "0.28.2", "puppeteer-core": "26.3.0", "three": "0.188.0" }
+}

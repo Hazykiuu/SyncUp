@@ -1,0 +1,9 @@
+// node render.mjs <html> <score.wav> <out.mp4> [--fps 60] [--from 0] [--to 13.92] [--scale 1] [--crf 14] [--n 32 samples per frame]
+import path from 'path'; import { spawn } from 'child_process'; import { open } from './chrome.mjs';
+const [html, wav, out, ...r] = process.argv.slice(2), o = { fps: 60, from: 0, to: 13.92, scale: 1, crf: 14, n: 32 }; for (let i = 0; i < r.length; i += 2) o[r[i].slice(2)] = +r[i + 1];
+const { browser, page, errors } = await open(path.resolve(html), '?render=1'); if (errors.length) console.log(errors.slice(0, 3).join('\n'));
+const n = Math.floor((o.to - o.from) * o.fps + 1e-6), vf = `scale=${1920 * o.scale}:${1080 * o.scale}:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p`;
+const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(o.fps), '-c:v', 'png', '-i', '-', '-ss', String(o.from), '-t', String(n / o.fps), '-i', wav, '-map', '0:v', '-map', '1:a', '-vf', vf, '-c:v', 'libx264', '-preset', 'slow', '-crf', String(o.crf), '-profile:v', 'high', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-c:a', 'aac', '-b:a', '256k', '-ac', '2', '-ar', '48000', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+const done = new Promise(f => ff.on('close', f)), t0 = Date.now();
+for (let i = 0; i < n; i++) { const d = await page.evaluate((t, k) => { window.renderAt(t, k); return document.getElementById('film').toDataURL('image/png').slice(22); }, o.from + i / o.fps, o.n); if (!ff.stdin.write(Buffer.from(d, 'base64'))) await new Promise(f => ff.stdin.once('drain', f)); if (i % 200 === 0) console.log(i + '/' + n, ((Date.now() - t0) / 1000).toFixed(0) + 's'); }
+ff.stdin.end(); const code = await done; console.log('ffmpeg', code, 'frames', n, 'seconds', ((Date.now() - t0) / 1000).toFixed(0), 'page errors', errors.length); await browser.close(); process.exit(code);

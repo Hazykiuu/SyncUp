@@ -1,0 +1,272 @@
+"""Palco no celular: o resultado em tela cheia, a segunda tela e o "voltar" do aparelho."""
+
+import json
+import re
+
+import pytest
+from playwright.sync_api import expect
+
+pytestmark = pytest.mark.navegador
+
+TEMPO = 45_000  # o cálculo roda no Worker; o CI é mais lento que o PC
+CELULAR = {'width': 390, 'height': 844}
+
+
+def _exemplo(pagina):
+    pagina.get_by_role('button', name='Ver um exemplo').locator('visible=true').click()
+    expect(pagina.locator('dialog.pc[open] .st-player')).to_be_visible(timeout=TEMPO)
+
+
+def _abrir(nova_pagina, url, modo='dupla', **opcoes):
+    pagina = nova_pagina(**{'viewport': CELULAR, 'reduced_motion': 'reduce', **opcoes})
+    pagina.goto(f'{url}/app/?capas=teste#{modo}')
+    _exemplo(pagina)
+    return pagina
+
+
+def _tela(pagina):
+    return pagina.locator('dialog.pc[open]')
+
+
+def _reabrir(pagina):
+    return pagina.get_by_role('button', name='Abrir o resultado').locator('visible=true')
+
+
+def test_voltar_fecha_uma_tela_por_vez(nova_pagina, site_url):
+    pagina = _abrir(nova_pagina, site_url)
+    player = pagina.locator('dialog.pc .st-player')
+    expect(player).to_be_focused()
+    player.press('End')
+    pagina.get_by_role('button', name='Rankings e gráficos').locator('visible=true').click()
+    expect(_tela(pagina)).to_have_attribute('data-tela', 'verso')
+    expect(pagina.get_by_role('button', name='Voltar aos stories')).to_be_focused()
+    pagina.go_back()
+    expect(_tela(pagina)).to_have_attribute('data-tela', 'stories')
+    expect(player).to_be_focused()
+    pagina.go_back()
+    expect(_tela(pagina)).to_have_count(0)
+    expect(_reabrir(pagina)).to_be_focused()
+    assert pagina.evaluate('history.state') is None
+    _reabrir(pagina).click()
+    expect(_tela(pagina)).to_have_attribute('data-tela', 'stories')
+
+
+def test_voltar_nao_mexe_em_outro_modo(nova_pagina, site_url):
+    """Os quatro modos ficam montados: cada passo do histórico só vale para o dono dele."""
+    pagina = _abrir(nova_pagina, site_url)
+    pagina.keyboard.press('Escape')
+    expect(_tela(pagina)).to_have_count(0)
+    pagina.locator('.nav-app a[href="#wrapped"]').click()
+    _exemplo(pagina)
+    aberto = '[...document.querySelectorAll("dialog.pc[open]")].map((d) => d.parentElement.closest("[id^=resultado]").id)'
+    assert pagina.evaluate(aberto) == ['resultado-wrapped']
+    pagina.go_back()
+    expect(_tela(pagina)).to_have_count(0)
+    pagina.go_forward()
+    expect(_tela(pagina)).to_be_visible()
+    assert pagina.evaluate(aberto) == ['resultado-wrapped']
+
+
+def test_recarregar_com_o_palco_aberto(nova_pagina, site_url):
+    """O passo antigo continua no histórico depois de recarregar: um "voltar" só ainda chega ao formulário."""
+    pagina = _abrir(nova_pagina, site_url)
+    pagina.locator('dialog.pc .st-player').press('End')
+    pagina.get_by_role('button', name='Rankings e gráficos').locator('visible=true').click()
+    expect(_tela(pagina)).to_have_attribute('data-tela', 'verso')
+    pagina.reload()
+    _exemplo(pagina)
+    expect(_tela(pagina)).to_have_attribute('data-tela', 'stories')
+    pagina.wait_for_function('history.state?.palco?.n === 1')
+    pagina.go_back()
+    expect(_tela(pagina)).to_have_count(0)
+    assert pagina.evaluate('history.state') is None
+
+
+def test_fechamento_do_navegador(nova_pagina, site_url):
+    """O Android pode fechar o <dialog> sem avisar antes (sem "cancel"): tela e histórico continuam de acordo."""
+    pagina = _abrir(nova_pagina, site_url)
+    pagina.evaluate('document.querySelector("dialog.pc").close()')
+    expect(_reabrir(pagina)).to_be_visible()
+    pagina.wait_for_function('history.state === null')
+
+
+def test_fora_dos_stories_o_story_para(nova_pagina, site_url):
+    pagina = _abrir(nova_pagina, site_url, reduced_motion='no-preference')
+    player = pagina.locator('dialog.pc .st-player')
+    pagina.wait_for_function(
+        '!document.querySelector("dialog.pc .st-player").classList.contains("pausado")'
+    )
+    pagina.keyboard.press('Escape')
+    expect(_tela(pagina)).to_have_count(0)
+    assert 'pausado' in player.get_attribute('class')
+    _reabrir(pagina).click()
+    pagina.wait_for_function(
+        '!document.querySelector("dialog.pc .st-player").classList.contains("pausado")'
+    )
+
+
+@pytest.mark.parametrize('tamanho', [(1280, 800), (844, 390)])
+def test_pc_e_celular_deitado_sem_palco(nova_pagina, site_url, tamanho):
+    pagina = nova_pagina(
+        viewport={'width': tamanho[0], 'height': tamanho[1]}, reduced_motion='reduce'
+    )
+    pagina.goto(f'{site_url}/app/#dupla')
+    pagina.get_by_role('button', name='Ver um exemplo').locator('visible=true').click()
+    expect(pagina.locator('section.resultado .st-player:visible')).to_be_visible(timeout=TEMPO)
+    expect(pagina.locator('dialog.pc')).to_have_count(0)
+    assert pagina.evaluate('history.state') is None
+
+
+# Cada texto solto do story contra cada controle do palco: [] = nada embaixo de nada.
+SOB_CONTROLES = """() => {
+  const d = document.querySelector('dialog.pc[open]'), caixa = (e) => e.getBoundingClientRect();
+  // Só a altura das letras: a caixa da linha tem folga em cima e embaixo.
+  const letras = (e) => { const r = caixa(e), h = Math.min(r.height, parseFloat(getComputedStyle(e).fontSize) * .8), m = (r.height - h) / 2;
+    return { left: r.left, right: r.right, top: r.top + m, bottom: r.bottom - m }; };
+  const controles = [...d.querySelectorAll('.st-controles button:not(.st-passo), .pc-faixa')].filter((e) => caixa(e).width);
+  const textos = [...d.querySelectorAll('.st-slot.ativo *')].filter((e) => !e.childElementCount && e.textContent.trim() && caixa(e).width);
+  return textos.flatMap((t) => controles.filter((c) => {
+    const a = letras(t), b = caixa(c);
+    return a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+  }).map((c) => `${t.textContent.trim().slice(0, 24)} sob ${c.className}`)); }"""
+
+
+@pytest.mark.parametrize('tamanho', [(360, 640), (390, 664), (390, 844)])
+def test_nada_sob_os_botoes(nova_pagina, site_url, tamanho):
+    pagina = _abrir(nova_pagina, site_url, viewport={'width': tamanho[0], 'height': tamanho[1]})
+    player = pagina.locator('dialog.pc .st-player')
+    total = int(player.locator('.st-contador').inner_text().split('/')[1])
+    ruins = []
+    for k in range(total):
+        player.press('Home')
+        for _ in range(k):
+            player.press('ArrowRight')
+        toque = player.locator('.st-slot.ativo .mn-toque')
+        if toque.count():
+            toque.click()
+        pagina.wait_for_timeout(120)
+        ruins += [f'{k + 1}: {r}' for r in pagina.evaluate(SOB_CONTROLES)]
+    assert ruins == []
+
+
+def test_alvos_de_toque(nova_pagina, site_url):
+    """Todo botão do palco tem 44 px ou mais. As setas são só para o teclado (o toque nas laterais já faz isso)."""
+    pagina = _abrir(nova_pagina, site_url, viewport={'width': 360, 'height': 640})
+    pequenos = """() => [...document.querySelectorAll('dialog.pc :is(.st-controles, .pc-faixa, .pc-lista) button:not(.st-passo)')]
+      .map((b) => [b.ariaLabel || b.innerText, b.getBoundingClientRect()]).filter(([, r]) => r.width && (r.width < 43.5 || r.height < 43.5))
+      .map(([nome, r]) => `${nome}: ${r.width} x ${r.height}`)"""
+    assert pagina.evaluate(pequenos) == []
+    pagina.locator('dialog.pc .st-contador').click()
+    expect(pagina.locator('.pc-lista')).to_be_visible()
+    assert pagina.evaluate(pequenos) == []
+    pagina.keyboard.press('Escape')
+    pagina.locator('dialog.pc .st-player').press('End')
+    expect(pagina.get_by_role('button', name='Mandar o pôster')).to_be_visible()
+    assert pagina.evaluate(pequenos) == []
+
+
+def test_lista_leva_ao_story(nova_pagina, site_url):
+    pagina = _abrir(nova_pagina, site_url)
+    contador = pagina.locator('dialog.pc .st-contador')
+    contador.click()
+    itens = pagina.locator('.pc-lista li button')
+    expect(itens.first).to_be_focused()
+    expect(itens.first).to_have_attribute('aria-current', 'step')
+    itens.nth(2).click()
+    expect(pagina.locator('.pc-lista')).to_have_count(0)
+    expect(contador).to_have_text(re.compile(r'^3/\d+$'))
+    contador.click()
+    expect(itens.nth(2)).to_be_focused()
+    pagina.keyboard.press('Escape')  # fecha só a lista
+    expect(pagina.locator('.pc-lista')).to_have_count(0)
+    expect(_tela(pagina)).to_have_attribute('data-tela', 'stories')
+    expect(contador).to_be_focused()
+
+
+def test_ligar_som_pela_faixa(nova_pagina, site_url):
+    """Com "Capas e som" desligado, dá para ligar sem sair dos stories."""
+    pagina = nova_pagina(viewport=CELULAR, reduced_motion='reduce')
+    pagina.add_init_script("localStorage.setItem('syncup-capas-e-som', '0')")
+    pagina.route(
+        '**/itunes.apple.com/**', lambda rota: None
+    )  # a busca fica no ar: dá para ver que começou
+    pagina.goto(f'{site_url}/app/#dupla')
+    _exemplo(pagina)
+    ligar = pagina.locator('.pc-faixa').get_by_role('button', name='Ligar capas e som')
+    ligar.click()
+    expect(ligar).to_have_count(0)
+    expect(pagina.locator('.pc-faixa')).to_contain_text('Preparando o som')
+
+
+def test_privacidade_pela_lista(nova_pagina, site_url):
+    pagina = _abrir(nova_pagina, site_url)
+    pagina.locator('dialog.pc .st-contador').click()
+    pagina.locator('.pc-lista').get_by_role('button', name='Privacidade e créditos').click()
+    expect(_tela(pagina)).to_have_attribute('data-tela', 'verso')
+    texto = pagina.locator('dialog.pc .som-dados p')
+    expect(texto).to_be_visible()
+    expect(texto).to_be_in_viewport()
+
+
+def test_nomes_longos(nova_pagina, site_url, tmp_path):
+    """Em 360 px, nomes longos cortam com reticências: nada alarga a faixa, a lista, a segunda tela ou a barra."""
+    pagina = nova_pagina(viewport={'width': 360, 'height': 640}, reduced_motion='reduce')
+    pagina.goto(f'{site_url}/app/#dupla')
+    pessoas = pagina.locator('#principal section.pessoa:visible')
+    nomes = ['Maria Eduarda Albuquerque Figueiredo dos Santos', 'Anticonstitucionalissimamente']
+    for j, nome in enumerate(nomes):
+        eventos = [
+            {'ts': f'2023-{1 + i % 12:02d}-{1 + i % 27:02d}T{i % 24:02d}:00:00Z', 'ms_played': 200_000,
+             'master_metadata_track_name': f'Faixa {(i * (j + 3)) % 30}', 'spotify_track_uri': f'spotify:track:{i % 40}',
+             'master_metadata_album_artist_name': f'Banda {(i * (j + 5)) % 12}'}
+            for i in range(400)
+        ]  # fmt: skip
+        caminho = tmp_path / f'{j}.json'
+        caminho.write_text(json.dumps(eventos), encoding='utf-8')
+        pessoas.nth(j).locator('input.entrada').first.fill(nome)
+        pessoas.nth(j).locator('input[type=file]').first.set_input_files(caminho)
+    pagina.get_by_role('button', name=re.compile('Comparar hist')).first.click()
+    expect(_tela(pagina)).to_be_visible(timeout=TEMPO)
+    largo = """() => [...document.querySelectorAll('dialog.pc[open], .pc-faixa, .pc-lista nav, .pc-reabrir')].filter((e) => {
+      if (!e.getBoundingClientRect().width) return false;
+      e.scrollLeft = 99; const rola = e.scrollLeft > 0; e.scrollLeft = 0;
+      return rola || e.getBoundingClientRect().right > innerWidth + 1 || [...e.querySelectorAll(':scope > .btn, :scope > button')].some((b) => b.getBoundingClientRect().right > innerWidth); }).map((e) => e.className)"""
+    assert pagina.evaluate(largo) == []
+    pagina.locator('dialog.pc .st-contador').click()
+    assert pagina.evaluate(largo) == []
+    pagina.locator('.pc-lista').get_by_role('button', name='Rankings e gráficos').click()
+    expect(_tela(pagina)).to_have_attribute('data-tela', 'verso')
+    assert pagina.evaluate(largo) == []
+    pagina.keyboard.press('Escape')
+    pagina.keyboard.press('Escape')
+    expect(_reabrir(pagina)).to_be_in_viewport()
+    assert pagina.evaluate(largo) == []
+    assert pagina.evaluate('document.documentElement.scrollWidth <= innerWidth')
+
+
+def test_girar_nao_remonta(nova_pagina, site_url):
+    """Girar o celular com o palco aberto mantém o mesmo player: a música e o story não recomeçam."""
+    pagina = _abrir(nova_pagina, site_url)
+    player = pagina.locator('dialog.pc .st-player')
+    player.press('ArrowRight')
+    player.evaluate('(p) => { p.dataset.marca = "1"; }')
+    pagina.set_viewport_size({'width': 844, 'height': 390})
+    expect(player).to_have_attribute('data-marca', '1')
+    expect(player.locator('.st-contador')).to_have_text(re.compile(r'^2/'))
+    assert player.bounding_box()['width'] >= 360  # deitado, o story continua legível e a tela rola
+    assert pagina.evaluate(
+        "(() => { const p = document.querySelector('dialog.pc .st-palco'); return p.scrollHeight > p.clientHeight; })()"
+    )
+
+
+def test_segunda_tela_so_mostra_o_que_vale_nela(nova_pagina, site_url):
+    """ "Ver de novo", "Salvar este story" e o som são do story: somem na segunda tela. As outras ações ficam."""
+    pagina = _abrir(nova_pagina, site_url)
+    pagina.locator('dialog.pc .st-player').press('End')
+    pagina.get_by_role('button', name='Rankings e gráficos').locator('visible=true').click()
+    tela = _tela(pagina)
+    for nome in ('Baixar pôster', 'Playlist comum · CSV'):
+        expect(tela.get_by_role('button', name=nome)).to_be_visible()
+    for nome in ('Ver de novo', 'Salvar este story'):
+        expect(tela.get_by_role('button', name=nome).locator('visible=true')).to_have_count(0)
+    expect(tela.locator('.dock:visible')).to_have_count(0)

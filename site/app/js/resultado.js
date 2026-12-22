@@ -2,11 +2,11 @@
 // Nas abas, o HTML ainda vem pronto do núcleo (textos externos já escapados lá).
 import { html, useEffect, useMemo, useRef, useState } from 'preact-htm';
 import { buscadorDoApp } from './capas.js';
-import { chegar, chegarPouco } from './chegada.js';
+import { chegarPouco } from './chegada.js';
 import { ligarCorrida } from './corrida.js';
 import { pedidosCapasDupla } from './dupla.js';
 import { GraficosDupla } from './graficos.js';
-import { avisoPoster, compartilhar, desenharPosterDupla } from './poster.js';
+import { desenharPosterDupla } from './poster.js';
 import { ICONE, SomStories } from './som.js';
 import { SLIDES_DUPLA } from './stories/dupla.js';
 import { tiposDaDupla } from './stories/logica.js';
@@ -14,6 +14,7 @@ import { Player } from './stories/player.js';
 import { Dock } from './stories/dock.js';
 import { SalvarStory } from './stories/foto.js';
 import { Palco } from './stories/palco.js';
+import { TelaCheia, usePoster } from './stories/tela-cheia.js';
 import { capaLocal, CapasCtx, chaveCapa, FraseCtx } from './stories/slides.js';
 import { iaDoApp } from './ia.js';
 import { fatosDupla } from './stories/logica.js';
@@ -78,7 +79,7 @@ function Medidas({ metricas }) {
 }
 
 // Ações embaixo dos stories: pôster em PNG (Canvas, no aparelho), playlist em CSV e "ver de novo".
-function Acoes({ d, csv, lista, aoRepetir, alvo }) {
+function Acoes({ d, csv, lista, aoRepetir, alvo, poster }) {
   const [ocupado, setOcupado] = useState('');
   const [aviso, setAviso] = useState('');
   const [erro, setErro] = useState('');
@@ -86,13 +87,6 @@ function Acoes({ d, csv, lista, aoRepetir, alvo }) {
     setOcupado(qual); setAviso(''); setErro('');
     try { await tarefa(); } catch (e) { setErro(e.message); } finally { setOcupado(''); }
   };
-  const poster = () => fazer('poster', async () => {
-    const inicio = performance.now();
-    const blob = await desenharPosterDupla(d);
-    const ms = performance.now() - inicio;
-    const como = await compartilhar(blob, 'syncup-dupla.png', 'Nossa sintonia no SyncUp');
-    setAviso(avisoPoster(como, ms, 'syncup-dupla.png'));
-  });
   // A playlist comum inteira vem pronta do Worker (dupla.csvPlaylist): só vira arquivo para baixar.
   const playlist = () => fazer('playlist', async () => {
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
@@ -105,11 +99,12 @@ function Acoes({ d, csv, lista, aoRepetir, alvo }) {
   });
   return html`
     <div class="compartilhar"><div class="acoes">
-      <button type="button" class="btn btn-verde" onClick=${poster} disabled=${!!ocupado}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" /></svg>${ocupado === 'poster' ? 'Gerando…' : 'Baixar pôster'}</button>
+      <button type="button" class="btn btn-verde" onClick=${poster.mandar} disabled=${poster.ocupado}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" /></svg>${poster.ocupado ? 'Gerando…' : 'Baixar pôster'}</button>
       <button type="button" class="btn btn-borda superficie" onClick=${playlist} disabled=${!!ocupado}>${ocupado === 'playlist' ? 'Gerando…' : 'Playlist comum · CSV'}</button>
       ${lista && html`<button type="button" class="btn btn-borda superficie" onClick=${copiar} disabled=${!!ocupado}>Copiar playlist</button>`}
-      <button type="button" class="btn btn-borda superficie" onClick=${aoRepetir}>${ICONE.repetir}Ver de novo</button><${SalvarStory} alvo=${alvo} />
+      <button type="button" class="btn btn-borda superficie do-story" onClick=${aoRepetir}>${ICONE.repetir}Ver de novo</button><${SalvarStory} alvo=${alvo} />
     </div>
+    ${poster.aviso && html`<p ref=${chegarPouco} class="nota" role="status">${poster.aviso}</p>`}
     ${aviso && html`<p ref=${chegarPouco} class="nota" role="status">${aviso}</p>`}
     ${erro && html`<p ref=${chegarPouco} class="erro superficie" role="alert">Não deu certo: ${erro}</p>`}
     <${Dock} alvo=${alvo} comSom=${!!d.trilha} /></div>`;
@@ -172,6 +167,7 @@ export function Resultado({ r, exemplo = false }) {
   const [a, b] = r.nomes;
   const g = r.graficos, t = r.tabelas, h = r.html;
   const stories = useRef(null);
+  const poster = usePoster(() => desenharPosterDupla(r.dupla), 'syncup-dupla.png', 'Nossa sintonia no SyncUp');
   const slides = useMemo(() => tiposDaDupla(r.dupla).map((tipo) => {
     const Slide = SLIDES_DUPLA[tipo];
     return { tipo, render: (p) => html`<${Slide} d=${r.dupla} ...${p} />` };
@@ -192,17 +188,17 @@ export function Resultado({ r, exemplo = false }) {
       <details class="superficie detalhe"><summary>Exemplos de quase juntos</summary><${Tabela} titulo="Mesmo artista" tabela=${t.quase_artistas} /><${Tabela} titulo="Mesma música" tabela=${t.quase_musicas} /></details>
       <${Tabela} titulo="Contribuição de cada artista ao cosseno" tabela=${t.contribuicoes} /><${Tabela} titulo="Diversidade" tabela=${t.diversidade} />
       <${Tabela} titulo="Minutos por execução" tabela=${t.estatisticas} /><${Tabela} titulo="Diagnóstico dos arquivos" tabela=${t.diagnostico} transposta /><${Tabela} titulo="Playlist comum" tabela=${t.playlist} />
-      <p class="nota">As tabelas mostram as 20 primeiras linhas. A playlist inteira está no botão “Playlist comum · CSV”, logo abaixo dos stories.</p>`,
+      <p class="nota">As tabelas mostram as 20 primeiras linhas. A playlist inteira está no botão “Playlist comum · CSV”.</p>`,
   ];
   return html`
-    <section ref=${chegar} class="resultado" aria-labelledby="titulo-resultado">
+    <${TelaCheia} modo="dupla" rotulo=${`${a} e ${b}`} rotuloVerso="Rankings e gráficos" poster=${poster} attrs=${{ 'aria-labelledby': 'titulo-resultado' }}>
       <header class="resultado-topo">
         <h2 id="titulo-resultado"><span>${a}</span> e <span>${b}</span></h2>
         <p class="periodo">${r.periodo}</p>
       </header>
       <${Palco} alvo=${stories} slides=${slides} comSom=${!!r.dupla.trilha} lado=${html`
         ${r.dupla.trilha && html`<${SomStories} key=${r} trilha=${r.dupla.trilha} alvo=${stories} aoLigar=${() => ligarCapas(r.dupla, exemplo)} nota=${NOTA_DUPLA} />`}
-        <${Acoes} d=${r.dupla} csv=${r.csv} lista=${r.lista} alvo=${stories} aoRepetir=${() => stories.current?.querySelector('.st-player')?.dispatchEvent(new Event('st-replay'))} />`}>
+        <${Acoes} d=${r.dupla} csv=${r.csv} lista=${r.lista} alvo=${stories} aoRepetir=${() => stories.current?.querySelector('.st-player')?.dispatchEvent(new Event('st-replay'))} poster=${poster} />`}>
         <${CapasCtx.Provider} value=${capas}><${FraseCtx.Provider} value=${frase}>
           <${Player} key=${r} slides=${slides} rotulo=${`Dupla de ${a} e ${b}`} />
         <//><//>
@@ -211,5 +207,5 @@ export function Resultado({ r, exemplo = false }) {
         ${ABAS.map((rotulo, i) => html`<button ref=${(el) => (botoes.current[i] = el)} role="tab" id=${`aba-${i}`} aria-selected=${aba === i} tabindex=${aba === i ? 0 : -1} onClick=${() => setAba(i)}>${rotulo}</button>`)}
       </div>
       <div class="painel-aba" role="tabpanel" id=${`painel-${aba}`} aria-labelledby=${`aba-${aba}`} tabindex="0">${paineis[aba]()}</div>
-    </section>`;
+    <//>`;
 }

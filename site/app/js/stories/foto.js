@@ -50,6 +50,6 @@ export function SalvarStory({ alvo, compacto = false }) {
   };
   const icone = html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3" /><path d="m9 13 3 3 3-3" /><path d="M12 7v9" /></svg>`;
   const texto = ocupado ? 'Salvando…' : 'Salvar este story';
-  if (compacto) return html`<button type="button" class="dock-mudo dock-story" aria-label=${texto} title=${texto} onClick=${salvar} disabled=${ocupado}>${icone}</button>`;
-  return html`<button type="button" class="btn btn-borda superficie" onClick=${salvar} disabled=${ocupado}>${icone}${texto}</button>${aviso && html`<p class="nota" role="status">${aviso}</p>`}`;
+  if (compacto) return html`<button type="button" class="dock-mudo dock-story" aria-label=${texto} title=${texto} onClick=${salvar} disabled=${ocupado}>${icone}</button>${aviso && html`<p class="pc-aviso" role="status">${aviso}</p>`}`;
+  return html`<button type="button" class="btn btn-borda superficie do-story" onClick=${salvar} disabled=${ocupado}>${icone}${texto}</button>${aviso && html`<p class="nota do-story" role="status">${aviso}</p>`}`;
 }

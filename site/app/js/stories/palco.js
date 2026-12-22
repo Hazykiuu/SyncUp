@@ -2,9 +2,12 @@
 // a fila dos stories à esquerda, o player no meio e "Tocando agora" à direita. Abaixo disso, uma coluna só:
 // o player e, embaixo, o que vai em `lado` (som e botões de cada tela), como antes.
 // `lado` fica sempre montado nos dois tamanhos: redimensionar a janela não reinicia a música nem a trilha.
-import { html, useContext, useEffect, useState } from 'preact-htm';
+import { html, useContext, useEffect, useRef, useState } from 'preact-htm';
 import { definirMudo, ICONE, useSom } from '../som.js';
+import { Dock } from './dock.js';
+import { SalvarStory } from './foto.js';
 import { TelaAtiva } from './player.js';
+import { usePalco } from './tela-cheia.js';
 
 // Títulos curtos da fila. Os slides da Batalha e do Match trazem `titulo` próprio (a rodada, o par).
 const TITULOS = {
@@ -52,11 +55,37 @@ function Agora({ alvo, titulo, comSom }) {
   </div>`;
 }
 
+// Palco no celular: a linha de baixo. No último story, a música dá lugar ao pôster e à segunda tela.
+function Faixa({ palco, alvo, comSom, fim }) {
+  const { mandar, ocupado, aviso } = palco.poster;
+  return html`<div class=${`pc-faixa${fim ? ' fim' : ''}`} inert=${palco.lista}>
+    <${Dock} alvo=${alvo} comSom=${comSom} faixa />
+    ${fim ? html`<button type="button" class="btn btn-borda" onClick=${() => palco.ir(2)}>${palco.rotuloVerso}</button>
+      <button type="button" class="btn btn-verde" onClick=${mandar} disabled=${ocupado}>${ocupado ? 'Gerando…' : 'Mandar o pôster'}</button>
+      ${aviso && html`<p class="pc-aviso" role="status">${aviso}</p>`}`
+      : html`<${SalvarStory} alvo=${alvo} compacto />`}
+  </div>`;
+}
+
+// A lista de stories, aberta pelo contador.
+function Lista({ palco, slides, atual, comSom, ir }) {
+  const aqui = useRef(null);
+  useEffect(() => { aqui.current?.focus(); }, []);
+  return html`<div class="pc-lista" onClick=${(e) => e.target === e.currentTarget && palco.abrirLista(false)}>
+    <nav aria-label="Lista dos stories">
+      <header><b>${palco.rotulo}</b><button type="button" class="pc-fechar-lista" aria-label="Fechar a lista" onClick=${() => palco.abrirLista(false)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></header>
+      <ol>${slides.map((s, k) => html`<li><button type="button" ref=${k === atual ? aqui : null} aria-current=${k === atual ? 'step' : null}
+        onClick=${() => { ir(k); palco.abrirLista(false); }}><span class="num">${k + 1}</span><span>${tituloStory(s)}</span></button></li>`)}</ol>
+      <button type="button" onClick=${() => palco.ir(2)}>${palco.rotuloVerso}</button>
+      ${comSom && html`<button type="button" onClick=${palco.verPrivacidade}>Privacidade e créditos</button>`}
+    </nav></div>`;
+}
+
 export function Palco({ alvo, slides, comSom = false, lado = null, children }) {
   const atual = useAtual(alvo);
-  const ativa = useContext(TelaAtiva);
+  const ativa = useContext(TelaAtiva), palco = usePalco();
   const ir = (k) => alvo.current?.querySelector('.st-player')?.dispatchEvent(new CustomEvent('st-ir', { detail: k }));
-  return html`<div class="st-palco">
+  return html`<div class="st-palco" inert=${!!palco?.lista}>
     <nav class="palco-fila" aria-label="Fila dos stories">
       <p class="palco-rotulo">Stories <span class="num">${atual + 1} / ${slides.length}</span></p>
       <ol>${slides.map((s, k) => html`<li><button type="button" class=${k === atual ? 'atual' : ''} aria-current=${k === atual ? 'step' : null} onClick=${() => ir(k)} tabindex=${ativa ? 0 : -1}>
@@ -76,5 +105,7 @@ export function Palco({ alvo, slides, comSom = false, lado = null, children }) {
       <${Agora} alvo=${alvo} titulo=${tituloStory(slides[atual] || slides[0])} comSom=${comSom} />
       ${lado}
     </aside>
-  </div>`;
+  </div>
+  ${palco && html`<${Faixa} palco=${palco} alvo=${alvo} comSom=${comSom} fim=${atual === slides.length - 1} />`}
+  ${palco?.lista && html`<${Lista} palco=${palco} slides=${slides} atual=${atual} comSom=${comSom} ir=${ir} />`}`;
 }

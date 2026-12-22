@@ -5,6 +5,7 @@
 import { createContext, html, useContext, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'preact-htm';
 import { correr, duracaoMs, inicial, parar, pausado, player, relogio, restanteEm } from './logica.js';
 import { luzAmbiente } from './slides.js';
+import { usePalco } from './tela-cheia.js';
 
 // Os modos ficam montados e escondidos (main.js): cada um diz ao seu player se está na tela.
 export const TelaAtiva = createContext(true);
@@ -86,6 +87,11 @@ export function Player({ slides, rotulo, aoMudar }) {
     if (!ativo) { saiu.current = true; despachar({ tipo: 'PAUSAR', motivo: 'escondido' }); return; }
     if (saiu.current) { saiu.current = false; tempo.current = null; despachar({ tipo: 'RETOMAR', motivo: 'escondido' }); }
   }, [ativo]);
+
+  // Palco no celular: fora dos stories ou com a lista aberta, o story para (e o som com ele, pela classe .pausado).
+  const palco = usePalco();
+  const foraDoPalco = !!palco && (palco.tela !== 1 || palco.lista);
+  useEffect(() => { despachar({ tipo: foraDoPalco ? 'PAUSAR' : 'RETOMAR', motivo: 'palco' }); }, [foraDoPalco]);
 
   // Relógio: recomeça a cada slide (ou replay), corre ou para com o estado e avança sozinho no fim.
   // A barra (WAAPI) recebe o mesmo tempo restante a cada mudança; sem animação com "menos movimento".
@@ -186,11 +192,14 @@ export function Player({ slides, rotulo, aoMudar }) {
           <i key=${`${estado.i}-${estado.volta}`} ref=${barra}></i>`}</span>`)}
       </div>
       <div class="st-controles">
-        <span class="st-contador" aria-live="polite">${estado.i + 1}/${slides.length}</span>
-        <button type="button" class="st-botao vidro-ctrl" aria-label="Story anterior" onClick=${() => despachar({ tipo: 'VOLTAR' })}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
-        <button type="button" class="st-botao vidro-ctrl" aria-label="Próximo story" onClick=${() => despachar({ tipo: 'AVANCAR' })}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        ${palco ? html`<button type="button" class="st-contador" aria-label=${`Story ${estado.i + 1} de ${slides.length}: abrir a lista`} onClick=${() => palco.abrirLista(true)}>${estado.i + 1}/${slides.length}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <span class="sr-only" aria-live="polite">Story ${estado.i + 1} de ${slides.length}</span>`
+          : html`<span class="st-contador" aria-live="polite">${estado.i + 1}/${slides.length}</span>`}
+        <button type="button" class="st-botao st-passo vidro-ctrl" aria-label="Story anterior" onClick=${() => despachar({ tipo: 'VOLTAR' })}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+        <button type="button" class="st-botao st-passo vidro-ctrl" aria-label="Próximo story" onClick=${() => despachar({ tipo: 'AVANCAR' })}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
         <button type="button" class=${`st-botao st-pausa vidro-ctrl${paradoVisivel ? ' parado' : ''}`} aria-label=${paradoVisivel ? 'Continuar' : 'Pausar'}
           onClick=${() => despachar({ tipo: estado.fim ? 'REPLAY' : 'ALTERNAR' })}></button>
+        ${palco && html`<button type="button" class="st-botao pc-fechar vidro-ctrl" aria-label="Fechar o resultado" onClick=${() => palco.ir(0)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`}
       </div>
       <div class="su-stories-frame">
         ${slides.map((s, k) => html`<div class=${`st-slot${k === estado.i ? ` ativo${chegada.current.parado ? ' quieto' : ''}` : ''}`} hidden=${k !== estado.i} key=${s.tipo}>${s.render({ ativo: k === estado.i, i: k, replay, controle })}</div>`)}

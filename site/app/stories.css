@@ -478,9 +478,10 @@
 .st-mundo[data-faixa="media"] { --mn-campo: var(--campo-media); --mn-destaque: #f6efe2; }
 .st-mundo[data-faixa="boa"] { --mn-campo: var(--campo-boa); --mn-destaque: #faafc9; }
 .st-mundo[data-faixa="alta"] { --mn-campo: var(--campo-alta); --mn-destaque: #ffd23f; }
-.st-player .st.su-story.st-mundo { background: var(--mn-tinta); }
-.st-player .st.su-story.st-mundo:is(.s-sintonia, .s-sintonia_musica, .mn-suspense-ameixa, .sb.s-afinada) { background: var(--mn-sintonia); }
-.st-player .st.su-story.st-mundo.s-poster[data-faixa] { background: var(--mn-campo); }
+/* --st-borda: a cor das bordas do fundo, que o palco no celular estende até o fim da tela (palco.css). */
+.st-player .st.su-story.st-mundo { --st-borda: var(--mn-tinta); background: var(--mn-tinta); }
+.st-player .st.su-story.st-mundo:is(.s-sintonia, .s-sintonia_musica, .mn-suspense-ameixa, .sb.s-afinada) { --st-borda: var(--mn-sintonia); background: var(--mn-sintonia); }
+.st-player .st.su-story.st-mundo.s-poster[data-faixa] { --st-borda: var(--mn-campo); background: var(--mn-campo); }
 .st-mundo .st-fundo, .st-mundo .st-veu { display: none; }
 .st-mundo .st-conteudo { justify-content: flex-start; gap: 4cqw; padding: 22cqw 6cqw 18cqw; }
 
@@ -1063,7 +1064,7 @@
 .st-mundo .mn-resumo-fatos { margin: 0; text-align: center; font-size: calc(3.3cqw * var(--e, 1)); font-weight: 700; color: rgb(255 255 255 / .82); }
 .mn-resumo-fatos b { color: var(--mn-destaque); }
 /* nucleo.css pinta .s-resumo com !important (pôster antigo do PC); no mundo novo o campo é o da faixa. */
-.st-player .st.su-story.st-mundo.s-resumo { background: var(--mn-campo) !important; }
+.st-player .st.su-story.st-mundo.s-resumo { --st-borda: var(--mn-campo); background: var(--mn-campo) !important; }
 
 /* Match e Batalha no mundo novo: abertura com a logo em 3D e o elenco nas cores de cada pessoa. */
 .st-mundo:is(.sm, .sb).s-abertura .st-conteudo { display: flex; gap: 3.4cqw; padding: 22cqw 6cqw 10cqw; } /* o tipo "abertura" é o mesmo da Dupla, que zera o padding */

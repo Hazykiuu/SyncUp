@@ -41,6 +41,9 @@ export function player(estado, acao) {
 export const aprox = (sim) => (sim ? '≈ ' : '');
 export const NOTA_APROX = 'Minutos estimados pelas durações das músicas no Last.fm.';
 
+// Palco no celular: a tela que um passo do histórico do navegador pede a este modo (0 fechado, 1 stories, 2 segunda tela).
+export const telaDoEstado = (estado, modo) => (estado?.palco?.modo === modo && [1, 2].includes(estado.palco.n) ? estado.palco.n : 0);
+
 export const pausado = (estado) => estado.fim || estado.motivos.length > 0;
 
 /* ---------- Luz ambiente: as duas cores vivas de uma capa ---------- */

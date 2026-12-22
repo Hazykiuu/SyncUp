@@ -5,8 +5,8 @@ import { html, useMemo, useRef, useState } from 'preact-htm';
 import { AVISO_ARQUETIPOS, formatarValor, REGRAS } from './calculo.js';
 import { buscadorDoApp } from './capas.js';
 import { iaDoApp } from './ia.js';
-import { chegar, chegarPouco, mostrarResultado } from './chegada.js';
-import { avisoPoster, compartilhar, desenharPoster, segundos } from './poster.js';
+import { chegarPouco, mostrarResultado } from './chegada.js';
+import { desenharPoster, segundos } from './poster.js';
 import { Pessoa, Processando, useLeituras, useLimparErro } from './envio.js';
 import { Aurometro } from './aurometro.js';
 import { armazemLastfm, chave as chaveLastfm } from './lastfm.js';
@@ -16,6 +16,7 @@ import { MEDIR_FPS, Player } from './stories/player.js';
 import { Dock } from './stories/dock.js';
 import { SalvarStory } from './stories/foto.js';
 import { Palco } from './stories/palco.js';
+import { TelaCheia, usePoster } from './stories/tela-cheia.js';
 import { capaLocal, CapasCtx, chaveCapa, FraseCtx, GenerosCtx, TitulosErasCtx, Icone, NOVOS } from './stories/slides.js';
 import { artistasDasEras, assinaturaEras, cemiterio, eras, fatosArquetipo, tiposDoWrapped } from './stories/logica.js';
 import { rodarNoWorker } from './worker.js';
@@ -79,7 +80,6 @@ export function Wrapped() {
   const [fase, setFase] = useState({ tipo: 'parado' });
   useLimparErro(setFase, [nome, arquivos]);
   const [lendo, avisarLeitura] = useLeituras();
-  const [baixando, setBaixando] = useState(false);
   const [aviso, setAviso] = useState('');
   const [capas, setCapas] = useState(null); // null = desligadas; Map chave → { url, link }
   const [generos, setGeneros] = useState(null); // null = sem IA (ainda); Map artista → gênero | null
@@ -169,17 +169,7 @@ export function Wrapped() {
     setAviso('Dados guardados apagados deste navegador.');
   };
 
-  // Pôster em PNG desenhado no navegador (Canvas): compartilha no celular, baixa no computador.
-  const png = async () => {
-    setBaixando(true); setAviso('');
-    try {
-      const inicio = performance.now();
-      const blob = await desenharPoster(fase.r.dados, capas);
-      const ms = Math.round(performance.now() - inicio);
-      const como = await compartilhar(blob);
-      setAviso(avisoPoster(como, ms, 'syncup-wrapped.png'));
-    } catch (e) { setAviso(`Não deu para gerar o pôster: ${e.message}`); } finally { setBaixando(false); }
-  };
+  const poster = usePoster(() => desenharPoster(fase.r.dados, capas), 'syncup-wrapped.png');
 
   return html`
     <${Aurometro} />
@@ -199,7 +189,7 @@ export function Wrapped() {
       ${fase.tipo === 'resultado' && html`<p class="sr-only">Wrapped de ${fase.r.nome} pronto, logo abaixo.</p>`}
     </div>
     <div id="resultado-wrapped">${fase.tipo === 'resultado' && html`
-      <section ref=${chegar} class="resultado" aria-label=${`Wrapped de ${fase.r.nome}`}>
+      <${TelaCheia} modo="wrapped" rotulo=${`Wrapped de ${fase.r.nome}`} rotuloVerso="Ver os números" poster=${poster} attrs=${{ 'aria-label': `Wrapped de ${fase.r.nome}` }}>
         <header class="resultado-topo">
           <h2>Wrapped de ${fase.r.nome}</h2>
           <p class="periodo">${slides.length} stories</p>
@@ -207,14 +197,15 @@ export function Wrapped() {
         <${Palco} alvo=${stories} slides=${slides} comSom lado=${html`
         <${SomStories} key=${fase.r} trilha=${fase.r.trilha} alvo=${stories} aoLigar=${() => ligarCapas(fase.r.dados, fase.exemplo)} />
         <div class="compartilhar"><div class="acoes">
-          <button type="button" class="btn btn-verde" onClick=${png} disabled=${baixando}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" /></svg>${baixando ? 'Gerando…' : 'Baixar pôster'}</button>
-          <button type="button" class="btn btn-borda superficie" onClick=${() => stories.current?.querySelector('.st-player')?.dispatchEvent(new Event('st-replay'))}>${ICONE.repetir}Ver de novo</button><${SalvarStory} alvo=${stories} />
+          <button type="button" class="btn btn-verde" onClick=${poster.mandar} disabled=${poster.ocupado}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" /></svg>${poster.ocupado ? 'Gerando…' : 'Baixar pôster'}</button>
+          <button type="button" class="btn btn-borda superficie do-story" onClick=${() => stories.current?.querySelector('.st-player')?.dispatchEvent(new Event('st-replay'))}>${ICONE.repetir}Ver de novo</button><${SalvarStory} alvo=${stories} />
           <button type="button" class="btn btn-borda superficie" onClick=${apagarCapas}>Apagar dados guardados</button>
         </div>
+        ${poster.aviso && html`<p ref=${chegarPouco} class="nota" role="status">${poster.aviso}</p>`}
         ${aviso && html`<p ref=${chegarPouco} class="nota" role="status">${aviso}</p>`}
         ${MEDIR_FPS && html`<p class="nota">Montado em ${segundos(fase.ms)} s.</p>`}
         <${Dock} alvo=${stories} comSom />
-        <p class="nota">Dica: com “Salvar este story”, qualquer story vira imagem para postar e chamar os amigos para comparar.</p></div>`}>
+        <p class="nota do-story">Dica: com “Salvar este story”, qualquer story vira imagem para postar e chamar os amigos para comparar.</p></div>`}>
           <${CapasCtx.Provider} value=${capas}><${GenerosCtx.Provider} value=${generos}><${FraseCtx.Provider} value=${linhaArquetipo}><${TitulosErasCtx.Provider} value=${titulosEras}>
             <${Player} key=${`${rodada.current}-${capas !== null}`} slides=${slides} rotulo=${`Wrapped de ${fase.r.nome}`} />
           <//><//><//><//>
@@ -226,5 +217,5 @@ export function Wrapped() {
           <div><dt>Anos com escutas</dt><dd>${fase.r.dados.anos.length}</dd></div>
         </dl>
         <details class="superficie detalhe"><summary>Como o arquétipo foi calculado</summary><${ArquetiposDetalhe} arquetipos=${fase.r.dados.arquetipos} /></details>
-      </section>`}</div>`;
+      <//>`}</div>`;
 }

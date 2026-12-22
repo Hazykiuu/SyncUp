@@ -1,5 +1,6 @@
 """Palco no celular: o resultado em tela cheia, a segunda tela e o "voltar" do aparelho."""
 
+import base64
 import json
 import re
 
@@ -57,6 +58,7 @@ def test_voltar_nao_mexe_em_outro_modo(nova_pagina, site_url):
     pagina.keyboard.press('Escape')
     expect(_tela(pagina)).to_have_count(0)
     pagina.locator('.nav-app a[href="#wrapped"]').click()
+    expect(_reabrir(pagina)).to_be_hidden()  # a Dupla saiu da tela
     _exemplo(pagina)
     aberto = '[...document.querySelectorAll("dialog.pc[open]")].map((d) => d.parentElement.closest("[id^=resultado]").id)'
     assert pagina.evaluate(aberto) == ['resultado-wrapped']
@@ -270,3 +272,153 @@ def test_segunda_tela_so_mostra_o_que_vale_nela(nova_pagina, site_url):
     for nome in ('Ver de novo', 'Salvar este story'):
         expect(tela.get_by_role('button', name=nome).locator('visible=true')).to_have_count(0)
     expect(tela.locator('.dock:visible')).to_have_count(0)
+
+
+SEGUNDA_TELA = {
+    'dupla': ('Rankings e gráficos', '.sub-abas', 'Rafa e Lu'),
+    'wrapped': ('Ver os números', '.wrapped-balanco', 'Wrapped de Rafa'),
+    'batalha': ('Rodadas e placar', '.rodadas', 'Resultado da batalha'),
+    'match': ('Ver os duetos', '.duetos', 'Os duetos do grupo'),
+}
+
+
+@pytest.mark.parametrize('modo', list(SEGUNDA_TELA))
+def test_palco_nos_quatro_modos(nova_pagina, site_url, modo):
+    botao, conteudo, titulo = SEGUNDA_TELA[modo]
+    pagina = _abrir(nova_pagina, site_url, modo)
+    tela = _tela(pagina)
+    expect(tela.locator(conteudo)).to_be_hidden()
+    tela.locator('.st-player').press('End')
+    expect(tela.get_by_role('button', name='Mandar o pôster')).to_be_visible()
+    tela.locator('.pc-faixa').get_by_role('button', name=botao).click()
+    expect(tela.locator(conteudo).first).to_be_visible()
+    for nome in ('Ver de novo', 'Salvar este story'):
+        expect(tela.get_by_role('button', name=nome).locator('visible=true')).to_have_count(0)
+    tela.get_by_role('button', name='Voltar aos stories').click()
+    expect(tela).to_have_attribute('data-tela', 'stories')
+    tela.get_by_role('button', name='Fechar o resultado').click()
+    expect(pagina.locator('.pc-reabrir:visible')).to_contain_text(titulo)
+
+
+def test_wrapped_segue_o_player_novo(nova_pagina, site_url):
+    """No Wrapped o player remonta quando as capas chegam: contador, lista e faixa seguem o novo."""
+    pagina = _abrir(nova_pagina, site_url, 'wrapped')
+    pagina.wait_for_timeout(1_500)  # as capas do exemplo chegam e o player remonta
+    player = pagina.locator('dialog.pc .st-player')
+    expect(player).to_be_focused()
+    player.press('Home')
+    player.press('ArrowRight')
+    player.press('ArrowRight')
+    contador = player.locator('.st-contador')
+    expect(contador).to_have_text(re.compile(r'^3/'))
+    contador.click()
+    expect(pagina.locator('.pc-lista li button').nth(2)).to_have_attribute('aria-current', 'step')
+    pagina.keyboard.press('Escape')
+    player.press('End')
+    expect(pagina.locator('dialog.pc .pc-faixa.fim')).to_be_visible()
+
+
+ROXO = pytest.approx([0x2A, 0x1D, 0x63], abs=2)
+
+
+def _parar_em(pagina, ms):
+    """Congela todas as animações do story ativo no instante `ms` (um tempo por animação, com o atraso dela)."""
+    pagina.evaluate(
+        """(ms) => { for (const a of document.querySelector('.resultado .st-slot.ativo').getAnimations({ subtree: true })) { a.pause(); a.currentTime = ms; } }""",
+        ms,
+    )
+
+
+def _pixel(pagina, x, y):
+    """Cor de um ponto da tela, lida da captura (sem biblioteca de imagem: o próprio navegador abre o PNG)."""
+    return pagina.evaluate(
+        """async ([png, x, y]) => {
+          const img = new Image(); img.src = `data:image/png;base64,${png}`; await img.decode();
+          const c = new OffscreenCanvas(1, 1).getContext('2d'); c.drawImage(img, -x, -y);
+          return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3); }""",
+        [base64.b64encode(pagina.screenshot()).decode(), x, y],
+    )
+
+
+def test_troca_de_story_sem_clarao_preto(nova_pagina, site_url):
+    """No primeiro quadro do story novo, o fundo dele já está inteiro: nada de preto entre um e outro."""
+    pagina = _abrir(nova_pagina, site_url, reduced_motion='no-preference')
+    pagina.locator('dialog.pc .st-player').press('End')
+    expect(pagina.locator('.st-slot.ativo .s-poster')).to_have_count(1)  # o pôster, de fundo roxo
+    _parar_em(pagina, 0)
+    assert _pixel(pagina, 4, 300) == ROXO
+
+
+def test_revelar_sem_barra_preta_em_cima(nova_pagina, site_url):
+    """O campo de cor passa do topo com velocidade: não sobra uma faixa preta em volta da barra de progresso.
+    No computador, onde o quadro do story é justo (no palco, o campo já passa das bordas)."""
+    pagina = nova_pagina(viewport={'width': 1280, 'height': 800})
+    pagina.goto(f'{site_url}/app/?capas=teste#dupla')
+    pagina.get_by_role('button', name='Ver um exemplo').locator('visible=true').click()
+    player = pagina.locator('.resultado .st-player:visible')
+    expect(player).to_be_visible(timeout=TEMPO)
+    pagina.wait_for_timeout(1_200)  # a página termina de rolar até o resultado
+    player.press('Home')
+    player.locator('.st-slot.ativo .mn-toque').click()
+    expect(player.locator('.st-slot.ativo .mn-revelado')).to_have_count(1)
+    _parar_em(pagina, 250)
+    caixa = player.bounding_box()
+    assert _pixel(pagina, int(caixa['x'] + 60), int(caixa['y'] + 3)) == ROXO
+
+
+def test_desfile_de_artistas_sem_buraco(nova_pagina, site_url):
+    """No top 5 do Wrapped, um artista empurra o outro: a faixa de cor nunca fica vazia no meio da troca."""
+    pagina = _abrir(nova_pagina, site_url, 'wrapped', reduced_motion='no-preference')
+    pagina.wait_for_timeout(1_500)
+    pagina.locator('dialog.pc .st-player').evaluate(
+        "(p) => p.dispatchEvent(new CustomEvent('st-ir', { detail: 3 }))"
+    )
+    expect(pagina.locator('.st-slot.ativo .mn-desfile')).to_be_visible()
+    buracos = pagina.evaluate("""() => {
+      const d = document.querySelector('.st-slot.ativo .mn-desfile'), c = d.getBoundingClientRect(), ruins = [];
+      const as = d.getAnimations({ subtree: true }); as.forEach((a) => a.pause());
+      for (let ms = 400; ms <= 7000; ms += 50) {
+        as.forEach((a) => { a.currentTime = ms; });
+        let ate = c.top;
+        const itens = [...d.children].filter((e) => getComputedStyle(e).visibility === 'visible').map((e) => e.getBoundingClientRect()).sort((a, b) => a.top - b.top);
+        for (const r of itens) if (r.top <= ate + 1) ate = Math.max(ate, r.bottom);
+        if (ate < c.bottom - 1) ruins.push(ms);
+      }
+      return ruins; }""")
+    assert buracos == []
+
+
+@pytest.mark.parametrize('modo', list(SEGUNDA_TELA))
+@pytest.mark.parametrize('tamanho', [(390, 664), (412, 780)])
+def test_cor_ate_a_borda(nova_pagina, site_url, modo, tamanho):
+    """A cor do story continua para fora do quadro 9:16: nenhuma emenda, antes e depois de revelar."""
+    pagina = _abrir(
+        nova_pagina,
+        site_url,
+        modo,
+        viewport={'width': tamanho[0], 'height': tamanho[1]},
+    )
+    player = pagina.locator('dialog.pc .st-player')
+    total = int(player.locator('.st-contador').inner_text().split('/')[1])
+    caixa = player.bounding_box()
+    lateral = caixa['x'] > 4  # tela baixa: sobra dos lados; tela alta: sobra embaixo
+    ruins = []
+
+    def medir(rotulo):
+        y, x = int(caixa['y'] + caixa['height'] * 0.93), int(caixa['x'] + 2)
+        dentro = (x, y) if lateral else (3, int(caixa['y'] + caixa['height']) - 3)
+        fora = (int(caixa['x']) - 3, y) if lateral else (3, int(caixa['y'] + caixa['height']) + 3)
+        a, b = _pixel(pagina, *dentro), _pixel(pagina, *fora)
+        if max(abs(m - n) for m, n in zip(a, b, strict=True)) > 12:
+            ruins.append(f'{rotulo}: dentro {a}, fora {b}')
+
+    for k in range(total):
+        player.evaluate("(p, i) => p.dispatchEvent(new CustomEvent('st-ir', { detail: i }))", k)
+        expect(player.locator('.st-contador')).to_have_text(f'{k + 1}/{total}')
+        medir(f'{k + 1}')
+        toque = player.locator('.st-slot.ativo .mn-dois-tempos .mn-toque')
+        if toque.count() and toque.is_visible():
+            toque.click()
+            expect(player.locator('.st-slot.ativo .mn-revelado')).to_have_count(1)
+            medir(f'{k + 1} revelado')
+    assert ruins == []

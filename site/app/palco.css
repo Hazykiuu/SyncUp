@@ -20,7 +20,7 @@
 /* A cor do story passa das bordas do quadro 9:16: enche a tela em qualquer altura. */
 .pc[data-tela="stories"] .su-stories { width: 100%; border-radius: 0; box-shadow: none; background: none; overflow: visible; }
 .pc[data-tela="stories"] .st-player .st.su-story { overflow: visible; border-radius: 0; box-shadow: 0 0 0 100vmax var(--st-borda, #0c0b10); }
-.pc[data-tela="stories"] .mn-campo { inset: -25vh -30vw; }
+.pc[data-tela="stories"] .mn-campo { inset: -45vh -30vw -25vh; }
 
 /* Topo: contador (abre a lista), pausar e fechar. As setas são para o teclado: no toque, as laterais já trocam. */
 .pc .st-player .st-contador { display: inline-flex; align-items: center; gap: .35rem; min-width: 44px; height: 44px; padding: 0 .8rem; font-size: .875rem; font-weight: 700; text-shadow: none; }
@@ -83,5 +83,6 @@
   .pc[data-tela="stories"] .st-palco { overflow-y: auto; }
   .pc[data-tela="stories"] :is(.st-palco, .st-player) { touch-action: pan-y pinch-zoom; }
   .pc[data-tela="stories"] .nucleo { width: min(100vw, 430px); }
+  .pc[data-tela="stories"] .st-player .st.su-story { overflow: hidden; } /* o campo que espera embaixo não vira rolagem */
 }
 @media (prefers-reduced-motion: reduce) { .pc-lista nav { animation: none; } }

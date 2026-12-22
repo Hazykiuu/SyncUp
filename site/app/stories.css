@@ -487,8 +487,12 @@
 
 /* Revelação em dois tempos (Revelacao, slides.js): suspense e revelação em camadas fixas (cqw), abaixo dos controles do player (até ~20cqw). */
 .st-mundo.mn-dois-tempos .st-conteudo { display: block; padding: 0; }
-.mn-campo { position: absolute; inset: 0; background: var(--mn-campo); clip-path: inset(100% 0 0 0); }
-.mn-revelado .mn-campo { clip-path: inset(0); transition: clip-path .55s var(--sai); }
+/* O campo é mais alto que o story: passa do topo ainda com velocidade. Se terminasse rente, a desaceleração deixava uma
+   barra preta em cima. É transform (e não clip-path) para subir liso em celular fraco. */
+.mn-campo { position: absolute; inset: -40% 0 0; background: var(--mn-campo); transform: translateY(100%); }
+.mn-revelado .mn-campo { transform: none; transition: transform .75s var(--sai); }
+/* Depois da subida, o fundo do próprio story assume a cor: quem volta a ele não vê o preto de antes. */
+.st-player .st.su-story.st-mundo.mn-revelado { --st-borda: var(--mn-campo); background: var(--mn-campo); transition: background-color 0s .75s, box-shadow 0s .75s; }
 .st-mundo .mn-pergunta { position: absolute; top: 22cqw; left: 6cqw; right: 6cqw; height: 50cqw; margin: 0; overflow: hidden; overflow-wrap: anywhere;
   font-size: calc(14.5cqw * var(--e, 1)); line-height: .9; font-weight: 900; letter-spacing: -.035em; text-wrap: balance; }
 .mn-toque { position: absolute; inset: 0; z-index: 2; display: flex; align-items: flex-end; justify-content: center; padding: 0 0 22cqw;
@@ -865,15 +869,17 @@
 /* Sem animação (e com "menos movimento"): só o 1º no palco. */
 .mn-desfile-item:not(.fica) { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
-  .st-slot.ativo .mn-desfile-item:not(.fica) { visibility: visible; animation: mn-desfile-passa 1.6s var(--sai) both; animation-delay: calc(var(--k) * 1.45s); }
-  .st-slot.ativo .mn-desfile-item.fica { animation: mn-desfile-entra .7s var(--sai) both; animation-delay: calc(var(--k) * 1.45s); }
-  .st-slot.ativo .mn-desfile-item .mn-desfile-nome { animation: mn-desfile-nome 1.6s var(--sai) both; animation-delay: calc(var(--k) * 1.45s); }
+  .st-slot.ativo .mn-desfile-item:not(.fica) { visibility: visible; animation: mn-desfile-passa 1.768s var(--sai) both; animation-delay: calc(var(--k) * 1.45s); }
+  .st-slot.ativo .mn-desfile-item.fica { animation: mn-desfile-entra .318s var(--sai) both; animation-delay: calc(var(--k) * 1.45s); }
+  .st-slot.ativo .mn-desfile-item .mn-desfile-nome { animation: mn-desfile-nome 1.768s var(--sai) both; animation-delay: calc(var(--k) * 1.45s); }
   .st-slot.ativo .mn-desfile-item.fica .mn-desfile-nome { animation: mn-desfile-nome-fica .8s var(--sai) both; animation-delay: calc(var(--k) * 1.45s); }
   .st-slot.ativo .mn-desfile-lista li { animation: mn-entra-curto .44s var(--sai) both; animation-delay: calc(6.2s + var(--k) * 70ms); }
 }
-/* O campo entra de baixo como uma cortina; o nome desliza mais rápido que a foto (a sensação de camadas do Smoothie Slider). */
-@keyframes mn-desfile-passa { 0% { transform: translateY(100%); } 18%, 82% { transform: none; } 100% { transform: translateY(-100%); } }
-@keyframes mn-desfile-entra { from { transform: translateY(100%); } }
+/* O campo entra de baixo como uma cortina; o nome desliza mais rápido que a foto (a sensação de camadas do Smoothie Slider).
+   Um empurra o outro: a saída (os 18% finais de 1,768 s) começa em 1,45 s, junto com a entrada do seguinte, e dura o mesmo.
+   Fora da vez fica invisível: encostado na borda, deixava um fio de cor. */
+@keyframes mn-desfile-passa { 0% { transform: translateY(100%); visibility: hidden; } 18%, 82% { transform: none; visibility: visible; } 100% { transform: translateY(-100%); visibility: hidden; } }
+@keyframes mn-desfile-entra { from { transform: translateY(100%); visibility: hidden; } }
 @keyframes mn-desfile-nome { 0% { transform: translateX(60%); } 20% { transform: translateX(0); } 80% { transform: translateX(-4%); } 100% { transform: translateX(-60%); } }
 @keyframes mn-desfile-nome-fica { from { transform: translateX(60%); } }
 
@@ -908,8 +914,9 @@
 
 /* Movimento menos duro (08/12): troca de story com fade curto, barras da logo nascendo do chão e pôster em cascata.
    No mundo novo a curva de saída é mais macia (--sai acima): a expo-out antiga fazia quase todo o movimento em 100 ms. */
-@keyframes st-troca { from { opacity: 0; transform: scale(.985); } }
-.st-player .st-slot.ativo { animation: st-troca .34s cubic-bezier(.22, 1, .36, 1) both; }
+/* Só o conteúdo aparece aos poucos: com o story inteiro transparente, cada troca piscava preto. */
+@keyframes st-troca { from { opacity: 0; } }
+.st-player .st-slot.ativo .st-conteudo { animation: st-troca .34s cubic-bezier(.22, 1, .36, 1) both; }
 @keyframes mn-nasce { from { transform: scaleY(0); } }
 .st-slot.ativo .st-mundo .mn-barra { transform-origin: 50% 100%; animation: mn-nasce .8s var(--salta) both;
   animation-delay: calc(120ms + (var(--x) + 25.5) * 4ms); }
@@ -1011,7 +1018,7 @@
 .st-slot.ativo .mn-ano { animation: mn-entra-curto .44s var(--sai) both; animation-delay: calc(200ms + var(--k) * 70ms); }
 .st-slot.ativo :is(.mn-ano, .mn-constancia) .mn-rank-trilho i { animation: mn-cresce .8s var(--sai) both; animation-delay: calc(320ms + var(--k, 0) * 70ms); }
 @keyframes mn-sobe-coluna { from { transform: scaleY(0); } }
-.st-slot.ativo .mn-coluna i { animation: mn-sobe-coluna .8s var(--salta) both; animation-delay: calc(320ms + var(--k) * 70ms); }
+.st-slot.ativo .mn-coluna i { animation: mn-sobe-coluna .8s var(--sai) both; /* sem salto: a coluna cobria o número em cima dela */ animation-delay: calc(320ms + var(--k) * 70ms); }
 @media (prefers-reduced-motion: reduce) {
   .st-slot.ativo :is(.s-anos, .s-descobertas, .s-maratona, .s-fiel) :is(.st-conteudo > *, .mn-ano, .mn-rank-trilho i, .mn-coluna i, .mn-painel) { animation: none; }
 }

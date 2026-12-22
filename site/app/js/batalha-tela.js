@@ -4,7 +4,7 @@ import { CORES, fatosBatalha, janelaComum, validarNomes } from './batalha.js';
 import { iaDoApp } from './ia.js';
 import { chegarPouco, mostrarResultado } from './chegada.js';
 import { ESPERA_LEITURA, Pessoa, Processando, useLeituras, useLimparErro } from './envio.js';
-import { avisoPoster, compartilhar, desenharPosterBatalha } from './poster.js';
+import { desenharPosterBatalha } from './poster.js';
 import { Opcoes, PADRAO } from './opcoes.js';
 import { capasESom, destravarSom, ICONE, SomStories, TRILHA_EXEMPLO } from './som.js';
 import { FraseCtx } from './stories/slides.js';
@@ -15,6 +15,7 @@ import { abrirWorker } from './worker.js';
 import { Dock } from './stories/dock.js';
 import { SalvarStory } from './stories/foto.js';
 import { Palco } from './stories/palco.js';
+import { TelaCheia, usePoster } from './stories/tela-cheia.js';
 
 const SEM_RESPOSTA = 'o SyncUp parou de responder, provavelmente por falta de memória. Recarregue a página e tente com menos pessoas.';
 const DEMO = [['demo-wrapped.zip', 'Rafa'], ['demo-bruno.zip', 'Lu'], ['demo-carla.zip', 'Teo'], ['demo-davi.zip', 'Nina']];
@@ -112,20 +113,9 @@ function Placar({ b, nomes }) {
 
 function ResultadoBatalha({ b, nomes, comum }) {
   const stories = useRef(null);
-  const [ocupado, setOcupado] = useState(false);
-  const [aviso, setAviso] = useState('');
-  const poster = async () => {
-    setOcupado(true); setAviso('');
-    try {
-      const inicio = performance.now();
-      const blob = await desenharPosterBatalha(b);
-      const ms = performance.now() - inicio;
-      const como = await compartilhar(blob, 'syncup-batalha.png', 'Batalha no SyncUp');
-      setAviso(avisoPoster(como, ms, 'syncup-batalha.png'));
-    } catch (e) { setAviso(`Não deu certo: ${e.message}`); } finally { setOcupado(false); }
-  };
+  const poster = usePoster(() => desenharPosterBatalha(b), 'syncup-batalha.png', 'Batalha no SyncUp');
   const slides = useMemo(() => slidesDaBatalha(b), [b]);
-  // Frase da IA no pódio: só fora do exemplo e com o aviso de privacidade na tela (ele mora no SomStories).
+  // Frase da IA no pódio: só fora do exemplo e com o aviso de privacidade dado (o de "Capas e som", no formulário; o texto completo mora no SomStories).
   const [frase, setFrase] = useState(null);
   const pedida = useRef(null), atual = useRef(b);
   atual.current = b;
@@ -137,16 +127,16 @@ function ResultadoBatalha({ b, nomes, comum }) {
   };
   useEffect(() => { setFrase(null); if (capasESom()) pedirFrase(); }, [b]);
   return html`
-    <section class="resultado batalha-res" aria-labelledby="titulo-batalha">
+    <${TelaCheia} modo="batalha" classe="batalha-res" rotulo="Resultado da batalha" rotuloVerso="Rodadas e placar" poster=${poster} attrs=${{ 'aria-labelledby': 'titulo-batalha' }}>
       <header class="resultado-topo">
         <h2 id="titulo-batalha">Resultado da batalha</h2>
         <p class="periodo">${nomes.length} pessoas · ${b.rodadas.length} rodadas</p>
       </header>
       <${Palco} alvo=${stories} slides=${slides} comSom=${!!b.trilha} lado=${html`
       <div class="compartilhar"><div class="acoes">
-        <button type="button" class="btn btn-verde" onClick=${poster} disabled=${ocupado}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" /></svg>${ocupado ? 'Gerando…' : 'Baixar pôster'}</button>
-        <button type="button" class="btn btn-borda superficie" onClick=${() => stories.current?.querySelector('.st-player')?.dispatchEvent(new Event('st-replay'))}>${ICONE.repetir}Ver de novo</button><${SalvarStory} alvo=${stories} />
-      </div>${aviso && html`<p ref=${chegarPouco} class="nota" role="status">${aviso}</p>`}
+        <button type="button" class="btn btn-verde" onClick=${poster.mandar} disabled=${poster.ocupado}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" /></svg>${poster.ocupado ? 'Gerando…' : 'Baixar pôster'}</button>
+        <button type="button" class="btn btn-borda superficie do-story" onClick=${() => stories.current?.querySelector('.st-player')?.dispatchEvent(new Event('st-replay'))}>${ICONE.repetir}Ver de novo</button><${SalvarStory} alvo=${stories} />
+      </div>${poster.aviso && html`<p ref=${chegarPouco} class="nota" role="status">${poster.aviso}</p>`}
       <${Dock} alvo=${stories} comSom=${!!b.trilha} /></div>
       ${b.trilha && html`<${SomStories} key=${b} trilha=${b.trilha} alvo=${stories} aoLigar=${pedirFrase} nota=${NOTA_SOM} />`}`}>
         <${FraseCtx.Provider} value=${frase}><${Player} key=${b} slides=${slides} rotulo=${`Batalha de ${nomes.join(', ')}`} /><//>
@@ -158,7 +148,7 @@ function ResultadoBatalha({ b, nomes, comum }) {
       ${textoFora(b.fora) && html`<p class="nota">Ficaram fora do sorteio: ${textoFora(b.fora)}.</p>`}
       ${!comum && html`<p class="nota">Históricos inteiros: quem tem mais tempo de histórico leva vantagem.</p>`}
       <p class="nota">${AVISO}</p>
-    </section>`;
+    <//>`;
 }
 
 export function Batalha() {

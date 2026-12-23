@@ -1,5 +1,6 @@
 // Slides novos do Wrapped ("Capa Viva" + "Liquid Glass"), desenhados a partir de `dados`.
 import { createContext, html, useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact-htm';
+import { ErasPiloto } from './piloto.js'; // piloto descartável
 import { AVISO_ARQUETIPOS } from '../calculo.js';
 import {
   ajustarCor, CORES_PADRAO, coresVivas, corReserva, dataBr, descobertasCurta, fmtNum, fmtPct, fraseConstancia, fraseRecorde,
@@ -595,6 +596,6 @@ export function Trilha({ d, i }) {
 
 export const NOVOS = {
   intro: Intro, primeira: Primeira, artista: Artista, top_artistas: TopArtistas, top_musicas: TopMusicas, trilha: Trilha,
-  anos: Anos, eras: Eras, duelo: Duelo, cemiterio: Cemiterio, descobertas: Descobertas, recorde: Recorde, relogio: RelogioSlide, maratona: Maratona,
+  anos: Anos, eras: ErasPiloto, duelo: Duelo, cemiterio: Cemiterio, descobertas: Descobertas, recorde: Recorde, relogio: RelogioSlide, maratona: Maratona,
   fiel: Fiel, habitos: Habitos, arquetipo: Arquetipo, resumo: Resumo,
 };

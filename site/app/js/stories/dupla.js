@@ -3,6 +3,7 @@
 import { html, useContext, useEffect, useRef, useState } from 'preact-htm';
 import { aprox, dataBr, faixaEmComum, fmtNum, fraseEmComum, frasePosicao, fraseRelogios, mesAno, NOTA_APROX, textoCents } from './logica.js';
 import { Barras3D, Capa, Contador, doSpotify, Entra, FraseCtx, LOGO, Revelacao, Slide, Suspense, useCaber, useCaberCaixa, useCapa, useFixo } from './slides.js';
+import { EmComumPiloto, RelogiosPiloto } from './piloto.js'; // piloto descartável
 
 const Nomes = ({ d }) => html`<span class="st-a">${d.a.nome}</span> + <span class="st-b">${d.b.nome}</span>`;
 const plural = (n, um, varios) => `${fmtNum(n)} ${n === 1 ? um : varios}`;
@@ -254,6 +255,6 @@ function Poster({ d, ativo, i }) {
 }
 
 export const SLIDES_DUPLA = {
-  abertura: Abertura, em_comum: EmComum, suspense_frente: SuspenseFrente, frente: Frente, apresentar: Apresentar, relogios: Relogios,
+  abertura: Abertura, em_comum: EmComumPiloto, suspense_frente: SuspenseFrente, frente: Frente, apresentar: Apresentar, relogios: RelogiosPiloto,
   suspense_sintonia: SuspenseSintonia, sintonia: Sintonia, suspense_musica: SuspenseMusica, sintonia_musica: SintoniaMusica, poster: Poster,
 };

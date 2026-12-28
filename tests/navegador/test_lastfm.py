@@ -97,8 +97,11 @@ def test_lastfm_vira_wrapped_com_minutos_aproximados(page, site_url):
     player = page.locator('.resultado .st-player:visible').first
     expect(player).to_be_visible(timeout=45_000)
     intro = player.locator('.st-slot.ativo')
-    expect(intro.locator('.mn-intro-horas b')).to_contain_text('≈')
-    expect(intro).to_contain_text('Minutos estimados pelas durações das músicas no Last.fm')
+    expect(intro.locator('.sv-in-horas')).to_contain_text('≈')
+    expect(intro.locator('.sv-in-aprox')).to_be_in_viewport()
+    nota = intro.locator('.sv-nota')
+    expect(nota).to_be_visible()
+    expect(nota).to_contain_text('Minutos estimados pelas durações das músicas no Last.fm')
     # Sem código do Spotify, a capa da música vem do Last.fm (a rede externa é cortada; basta o endereço).
     capa = page.locator(f'.resultado img[src^="{CDN}/"]').first
     expect(capa).to_be_attached(timeout=15_000)

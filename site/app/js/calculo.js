@@ -316,7 +316,7 @@ export function trilha(d) {
     intro: lista(ultimo ? musica(ultimo.top_musica) : null, ...tops),
     primeira: lista(musica(d.primeira_musica)),
     artista: lista(artista(d.artista_vida.nome)),
-    top_artistas: lista(...d.top_artistas.slice(1, 3).map((a) => artista(a.nome))),
+    top_artistas: lista(...d.top_artistas.slice(0, 3).map((a) => artista(a.nome))),
     top_musicas: lista(...tops),
     anos: lista(d.anos.length ? musica(d.anos[0].top_musica) : null),
     eras: lista(ultimo ? musica(ultimo.top_musica) : null),

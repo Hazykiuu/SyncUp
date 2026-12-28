@@ -158,16 +158,16 @@ export function tiposDoWrapped(d, { capas = false } = {}) {
   const variosAnos = d.anos.length > 1;
   const temHabitos = Object.values(d.habitos || {}).some((v) => v !== null);
   return [
-    'intro', 'primeira', 'artista', // artista: suspense e revelação no mesmo story
-    'top_artistas', 'top_musicas',
-    capas && d.top_musicas.length >= 9 && 'trilha', // mosaico de capas: só com as capas ligadas
+    'intro', 'primeira', 'top_artistas', 'artista', 'relogio', 'top_musicas', 'recorde',
     variosAnos && 'anos',
-    variosAnos && 'eras', // eras do gosto: suspense e revelação no mesmo story
+    variosAnos && 'eras',
     duelo(d) && 'duelo', // os dois últimos anos completos, frente a frente
+    'maratona',
     cemiterio(d).length > 0 && 'cemiterio', // obsessões que saíram do top 10 e não voltaram
+    'fiel',
     d.quantidade_artistas >= 10 && 'descobertas', // com 1 ano só, entra a versão curta
-    'recorde', 'relogio', 'maratona', 'fiel',
     temHabitos && 'habitos',
+    capas && d.top_musicas.length >= 9 && 'trilha', // mosaico de capas: só com as capas ligadas
     'arquetipo', 'resumo', // arquétipo: suspense e revelação no mesmo story
   ].filter(Boolean);
 }

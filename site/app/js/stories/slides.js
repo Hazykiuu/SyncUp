@@ -1,108 +1,26 @@
-// Slides novos do Wrapped ("Capa Viva" + "Liquid Glass"), desenhados a partir de `dados`.
+// Cenas do Wrapped, desenhadas a partir dos dados do histórico.
 import { html, useContext, useEffect, useRef, useState } from 'preact-htm';
+import { Intro } from './cenas/intro.js';
+import { Primeira } from './cenas/primeira.js';
+import { TopArtistas } from './cenas/top-artistas.js';
+import { Artista } from './cenas/artista.js';
+import { Relogio } from './cenas/relogio.js';
+import { TopMusicas } from './cenas/top-musicas.js';
+import { Recorde } from './cenas/recorde.js';
 import { Eras } from './cenas/eras.js';
 import { AVISO_ARQUETIPOS } from '../calculo.js';
 import {
-  dataBr, descobertasCurta, fmtNum, fmtPct, fraseConstancia, fraseRecorde,
-  fraseRepeticao, fraseSequencia, habitoDestaque, mesAno, periodoTexto, NOTA_APROX, aprox, duelo, cemiterio,
+  dataBr, descobertasCurta, fmtNum, fmtPct, fraseConstancia,
+  fraseSequencia, habitoDestaque, periodoTexto, aprox, duelo, cemiterio,
 } from './logica.js';
 import {
   Barras3D, Camadas, Capa, Contador, Entra, FraseCtx, Icone, LOGO, Revelacao,
   Slide, doSpotify, useCaber, useCaberCaixa, useCapa, useFixo,
 } from './base.js';
 export * from './base.js';
-
-// V2.0: abertura do Wrapped em dois tempos, sempre no preto de respiro: "<nome>, quantas horas de música tem a sua vida?"
-// e, na revelação, as barras assentam e vêm o período, as horas gigantes e os dias.
-export function Intro({ d, ativo, i }) {
-  const dias = d.horas / 24, bloco = useRef(null);
-  useCaberCaixa(bloco, [d]);
-  return html`<${Revelacao} tipo="intro" classe="mn-intro" i=${i} ativo=${ativo} deps=${[d]}
-    pergunta=${`${d.nome}, quantas horas de música tem a sua vida?`}
-    revela=${(revelado) => html`<div ref=${bloco} class="mn-intro-bloco">
-      <span class="mn-kicker">SyncUp Wrapped · vida toda no ${d.aproximado ? 'Last.fm' : 'Spotify'}</span>
-      <p class="mn-intro-periodo">${mesAno(d.inicio)} → ${mesAno(d.fim)}</p>
-      <p class="mn-intro-horas"><b>${aprox(d.aproximado)}<${Contador} valor=${d.horas} ativo=${ativo && revelado} /></b><span>horas de música</span></p>
-      <p class="mn-intro-desc">Isso dá <strong>${fmtNum(dias, 1)} dias inteiros</strong> só de música, em ${fmtNum(d.dias_com_musica)} ${d.dias_com_musica === 1 ? 'dia' : 'dias'} com música.</p>
-      ${d.aproximado && html`<p class="mn-nota">${NOTA_APROX}</p>`}
-    </div>`} />`;
-}
-
-// V2.0: o artista da vida em dois tempos: "Quem mais tocou na sua vida?" no preto e, na revelação, o violeta sobe
-// com a capa nítida, o nome, as horas em dourado e os fatos. (Substitui o suspense separado de antes.)
-export function Artista({ d, ativo, i }) {
-  const a = d.artista_vida, capa = useCapa(a, 'artista'), nome = useRef(null);
-  useCaberCaixa(nome, [d]);
-  return html`<${Revelacao} tipo="artista" classe="mn-artista" faixa="alta" i=${i} ativo=${ativo} capa=${capa?.url} link=${capa?.link}
-    deps=${[]} pergunta="Quem mais tocou na sua vida?"
-    revela=${(revelado) => html`<div class="mn-artista-bloco">
-      <span class="mn-kicker">O artista da sua vida</span>
-      <div class="mn-artista-linha"><${Capa} item=${a} tipo="artista" classe="mn-artista-capa" /><h3 ref=${nome} class="mn-artista-nome">${a.nome}</h3></div>
-      <p class="mn-artista-horas"><b>${aprox(d.aproximado)}<${Contador} valor=${a.horas} ativo=${ativo && revelado} /></b><span>horas juntos</span></p>
-      <dl class="mn-artista-fatos">
-        <div><dt>plays</dt><dd>${fmtNum(a.plays)}</dd></div>
-        <div><dt>de tudo</dt><dd>${fmtPct(d.participacao_artista_vida)}</dd></div>
-        <div><dt>desde</dt><dd>${mesAno(d.descoberta_artista_vida)}</dd></div>
-      </dl>
-    </div>`} />`;
-}
+export { Intro, Primeira, TopArtistas, Artista, Relogio as RelogioSlide, TopMusicas, Recorde };
 
 export const Kicker = ({ i = 0, children }) => html`<${Entra} i=${i} tag="span" classe="st-kicker">${children}<//>`;
-const hora = (iso) => iso.slice(11, 16);
-
-// V2.0: a primeira música do histórico, capa grande nítida e a data num fio de encarte.
-export function Primeira({ d, i }) {
-  const m = d.primeira_musica, capa = useCapa(m, 'faixa'), nome = useRef(null);
-  useCaberCaixa(nome, [d]);
-  return html`<${Slide} tipo="primeira" classe="st-mundo" i=${i} capa=${capa?.url} link=${capa?.link}>
-    <span class="mn-kicker">Lá no começo</span>
-    <h3 class="mn-titulo">Tudo começou com</h3>
-    <${Capa} item=${m} tipo="faixa" classe="mn-primeira-capa" />
-    <h2 ref=${nome} class="mn-primeira-nome">${m.nome}</h2>
-    <p class="mn-primeira-artista">${m.artista}</p>
-    <p class="mn-fio">em ${dataBr(d.primeira_data)}, às ${hora(d.primeira_data)}</p>
-  <//>`;
-}
-
-// V2.4 (ideia do Smoothie Slider): o top 5 de artistas passa um por um, do 5º ao 1º, com o nome gigante atrás da foto
-// e o campo trocando de cor; o 1º fica. A lista de texto embaixo continua (é o que o leitor de tela lê).
-export function TopArtistas({ d, i }) {
-  const top = d.top_artistas.slice(0, 5), capa = top.map((a) => useCapa(a, 'artista')?.url).find(doSpotify);
-  const ordem = [...top].reverse(); // do 5º ao 1º: o 1º chega por último e fica
-  return html`<${Slide} tipo="top_artistas" classe="st-mundo mn-desfile-top" i=${i} capa=${capa}>
-    <span class="mn-kicker">Seu top 5 de todos os tempos</span>
-    <h3 class="mn-titulo-xl">Artistas</h3>
-    <div class="mn-desfile" aria-hidden="true">${ordem.map((a, k) => html`
-      <div class=${`mn-desfile-item${k === ordem.length - 1 ? ' fica' : ''}`} style=${{ '--k': k, '--c': `var(--logo-${((top.length - 1 - k) % 4) + 1})` }}>
-        <span class="mn-desfile-nome">${a.nome}</span>
-        <${Capa} item=${a} tipo="artista" classe="mn-desfile-foto" />
-        <span class="mn-desfile-pos">${top.length - k}º</span>
-      </div>`)}</div>
-    <ol class="mn-desfile-lista">${top.map((a, k) => html`<li style=${{ '--k': k }}><span class="mn-rank-num">0${k + 1}</span><b>${a.nome}</b><em>${aprox(d.aproximado)}${fmtNum(a.horas)} h</em></li>`)}</ol>
-  <//>`;
-}
-
-// V2.4 (ideia do Record Wall, no estilo do SyncUp): as capas chegam correndo, a nº 1 fica grande e o vinil sai de trás
-// dela e gira enquanto o story toca; embaixo, a estante com as lombadas nas cores da logo e as outras quatro capas.
-const LOMBADAS = [62, 80, 70, 88, 58, 76, 92, 66];
-export function TopMusicas({ d, i }) {
-  const top = d.top_musicas.slice(0, 5), capa = top.map((m) => useCapa(m, 'faixa')?.url).find(doSpotify);
-  const [um, ...resto] = top, rotulo = useCapa(um, 'faixa')?.url;
-  return html`<${Slide} tipo="top_musicas" classe="st-mundo mn-discos" i=${i} capa=${capa}>
-    <span class="mn-kicker">As que mais tocaram</span>
-    <h3 class="mn-titulo-xl">Músicas</h3>
-    <div class="mn-disco-um" aria-hidden="true">
-      <span class="mn-vinil" style=${rotulo ? { '--rotulo': `url("${rotulo}")` } : undefined}></span>
-      <${Capa} item=${um} tipo="faixa" classe="mn-disco-capa" />
-    </div>
-    <ol class="mn-discos-lista">${top.map((m, k) => html`
-      <li style=${{ '--k': k }}><span class="mn-rank-num">0${k + 1}</span><span class="mn-disco-meta"><b>${m.nome}</b><small>${m.artista}</small></span><em>${fmtNum(m.plays)}×</em></li>`)}</ol>
-    <div class="mn-estante" aria-hidden="true">
-      ${LOMBADAS.map((h, k) => html`<i class="mn-lombada" style=${{ '--h': h, '--k': k, '--c': `var(--logo-${(k % 4) + 1})` }}></i>`)}
-      ${resto.map((m, k) => html`<span class="mn-estante-capa" style=${{ '--k': k }}><${Capa} item=${m} tipo="faixa" /></span>`)}
-    </div>
-  <//>`;
-}
 
 // V2.0: ano a ano em pílulas 3D na cor das barras da logo; o ano de pico aceso, os outros mais apagados.
 export function Anos({ d, i }) {
@@ -172,52 +90,6 @@ export function Descobertas({ d, ativo, i }) {
         <em>${fmtNum(a.novos_artistas)}</em><span class="mn-coluna"><i class="mn-pilula" style=${{ '--valor': (a.novos_artistas / maior).toFixed(4) }}><${Camadas} n=${6} /></i></span><small>${String(a.ano).slice(2)}</small></div>`)}</div>` : html`
       <p class="mn-texto">1 artista novo a cada <strong>${fmtNum(curta.n)} plays</strong>.</p>
       <p class="mn-frase-forte">${curta.frase}</p>`}
-  <//>`;
-}
-
-// V2.0: o dia recorde em dois tempos: "Qual foi o seu dia mais musical?" no preto e, na revelação, o vinho sobe
-// com a data, as horas em rosa e a música repetida num fio de encarte.
-export function Recorde({ d, ativo, i }) {
-  const r = d.repeticao_dia, capa = useCapa(r, 'faixa'), bloco = useRef(null);
-  useCaberCaixa(bloco, [d]);
-  return html`<${Revelacao} tipo="recorde" classe="mn-recorde" faixa="boa" i=${i} ativo=${ativo} capa=${capa?.url} link=${capa?.link}
-    deps=${[]} pergunta="Qual foi o seu dia mais musical?"
-    revela=${(revelado) => html`<div ref=${bloco} class="mn-recorde-bloco">
-      <span class="mn-kicker">O dia mais musical</span>
-      <h3 class="mn-titulo">${dataBr(d.dia_recorde)}</h3>
-      <p class="mn-mega-bloco"><b class="mn-mega">${aprox(d.aproximado)}<${Contador} valor=${d.horas_dia_recorde} casas=${1} ativo=${ativo && revelado} /></b><span>horas em um único dia</span></p>
-      <p class="mn-frase-forte">${fraseRecorde(d.horas_dia_recorde)}</p>
-      ${d.artista_dia_recorde && html`<p class="mn-texto">Quem mais tocou: <strong>${d.artista_dia_recorde}</strong>.</p>`}
-      <div class="mn-fio mn-repeticao">
-        <${Capa} item=${r} tipo="faixa" classe="mn-repeticao-capa" />
-        <p>Em ${dataBr(d.data_repeticao_dia)}, <strong>${r.nome}</strong> (${r.artista}) tocou <strong>${fmtNum(r.plays)} vezes</strong>. ${fraseRepeticao(r.plays)}</p>
-      </div>
-    </div>`} />`;
-}
-
-// Relógio de 24 h: uma barra radial por hora, o pico em destaque.
-function Relogio({ plays, pico }) {
-  const maior = Math.max(...plays) || 1;
-  const ponto = (h, r) => { const a = (h / 24) * 2 * Math.PI - Math.PI / 2; return [100 + r * Math.cos(a), 100 + r * Math.sin(a)]; };
-  return html`<svg class="st-relogio" viewBox="0 0 200 200" aria-hidden="true">
-    <circle cx="100" cy="100" r="34" class="st-relogio-centro" />
-    ${plays.map((v, h) => {
-      const [x1, y1] = ponto(h, 40), [x2, y2] = ponto(h, 40 + 50 * (v / maior));
-      return html`<line class=${h === pico ? 'pico' : ''} style=${{ '--i': h }} x1=${x1} y1=${y1} x2=${x2} y2=${y2} />`;
-    })}
-    ${[0, 6, 12, 18].map((h) => { const [x, y] = ponto(h, 98); return html`<text x=${x} y=${y + 3}>${h}h</text>`; })}
-    <text x="100" y="105" class="st-relogio-pico">${pico}h</text>
-  </svg>`;
-}
-
-// V2.0: o relógio de 24 h no preto de respiro; os períodos do dia viram fatos de encarte.
-export function RelogioSlide({ d, i }) {
-  return html`<${Slide} tipo="relogio" classe="st-mundo" i=${i}>
-    <span class="mn-kicker">Seu relógio musical</span>
-    <h3 class="mn-titulo">Seu horário de pico: <span class="mn-num">${d.pico_hora}h</span></h3>
-    <div class="st-relogio-caixa"><${Relogio} plays=${d.plays_por_hora} pico=${d.pico_hora} /></div>
-    <dl class="mn-periodos">${Object.entries(d.periodos).map(([k, v]) => html`<div><dt>${k}</dt><dd>${fmtPct(v)}</dd></div>`)}</dl>
-    <p class="mn-nota">Dia favorito: ${d.dia_semana_favorito} · fuso ${d.fuso_horario}</p>
   <//>`;
 }
 
@@ -372,7 +244,8 @@ export function Trilha({ d, i }) {
 }
 
 export const NOVOS = {
-  intro: Intro, primeira: Primeira, artista: Artista, top_artistas: TopArtistas, top_musicas: TopMusicas, trilha: Trilha,
-  anos: Anos, eras: Eras, duelo: Duelo, cemiterio: Cemiterio, descobertas: Descobertas, recorde: Recorde, relogio: RelogioSlide, maratona: Maratona,
-  fiel: Fiel, habitos: Habitos, arquetipo: Arquetipo, resumo: Resumo,
+  intro: Intro, primeira: Primeira, top_artistas: TopArtistas, artista: Artista, relogio: Relogio,
+  top_musicas: TopMusicas, recorde: Recorde, anos: Anos, eras: Eras, duelo: Duelo, maratona: Maratona,
+  cemiterio: Cemiterio, fiel: Fiel, descobertas: Descobertas, habitos: Habitos, trilha: Trilha,
+  arquetipo: Arquetipo, resumo: Resumo,
 };

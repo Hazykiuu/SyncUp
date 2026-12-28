@@ -74,8 +74,19 @@ def test_menos_movimento_troca_direto(nova_pagina, site_url):
     expect(player).to_be_focused()  # sem a transição, o foco vai direto para o player
 
 
+CENAS_WRAPPED = {
+    'intro': '.sv-in-horas',
+    'primeira': '.sv-pr-titulo',
+    'top_artistas': '.sv-ta-lista li:first-child',
+    'artista': '.sv-ar-nome',
+    'relogio': '.sv-rl-pico-hora',
+    'top_musicas': '.sv-tm-um-nome',
+    'recorde': '.sv-rc-vezes',
+}
+
+
 REVELACOES = {
-    'wrapped': ['intro', 'artista', 'recorde', 'arquetipo'],
+    'wrapped': ['arquetipo'],
     'match': ['dueto'],
     'batalha': ['medalhas'],
 }
@@ -87,6 +98,8 @@ def test_revela_em_dois_tempos(nova_pagina, site_url, modo, movimento):
     """Suspense no preto e sem spoiler, o toque revela sem trocar de story e tudo cabe (Wrapped, Match e Batalha)."""
     pagina = nova_pagina(viewport={'width': 360, 'height': 740}, reduced_motion=movimento)
     player = _abrir_exemplo(pagina, site_url, modo)
+    if modo == 'wrapped':
+        expect(player.locator('.s-trilha')).to_have_count(1, timeout=TEMPO)
     player.focus()
     player.press(' ')  # pausa: o story não troca sozinho no meio do teste
     tipos = pagina.eval_on_selector_all(
@@ -467,6 +480,7 @@ def test_salvar_este_story_baixa_png_1080x1920(page, site_url, modo):
         ('dupla', 'sintonia'),
         ('dupla', 'sintonia_musica'),
         ('wrapped', 'eras'),
+        *(('wrapped', tipo) for tipo in CENAS_WRAPPED),
     ],
 )
 def test_foto_da_cena_no_celular(nova_pagina, site_url, tmp_path, modo, tipo):
@@ -640,18 +654,61 @@ def test_fila_do_palco_segue_o_player_depois_das_capas(page, site_url):
 
 
 def test_story_aberto_pausado_mostra_o_quadro_final(page, site_url):
-    """QA-01: navegando com o story pausado, Top artistas, Top músicas e Trilha não ficam pretos."""
+    """Ao trocar de cena em pausa, o dado principal já aparece no quadro final."""
     player = _abrir_exemplo(page, site_url, 'wrapped')
-    player.focus()
+    expect(player.locator('.s-trilha')).to_have_count(1, timeout=TEMPO)
     player.press(' ')
     expect(player).to_have_class(re.compile(r'\bpausado\b'))
-    for tipo in ('top_artistas', 'top_musicas', 'trilha'):
-        while not player.locator(f'.st-slot.ativo .s-{tipo}').count():
-            player.press('ArrowRight')
-        titulo = player.locator('.st-slot.ativo :is(.mn-titulo, .mn-titulo-xl)').first
-        expect(titulo).to_be_visible()
-        page.wait_for_timeout(400)  # numa entrada congelada, a opacidade ficaria em 0 para sempre
-        assert titulo.evaluate('e => getComputedStyle(e).opacity') == '1', tipo
+    # Volte à abertura já em pausa, sem congelar sua animação no meio.
+    player.press('End')
+    player.press('Home')
+    cenas = {**CENAS_WRAPPED, 'trilha': '.mn-titulo'}
+    for tipo, seletor in cenas.items():
+        alvo = player.locator(f'.s-{tipo}')
+        alvo.evaluate("""s => {
+          const p = s.closest('.st-player');
+          const detail = [...p.querySelectorAll('.st-slot')].indexOf(s.closest('.st-slot'));
+          p.dispatchEvent(new CustomEvent('st-ir', { detail }));
+        }""")
+        dado = player.locator(f'.st-slot.ativo.quieto .s-{tipo} {seletor}')
+        expect(dado).to_be_visible()
+        expect(dado).to_have_css('opacity', '1')
+        assert dado.inner_text().strip(), tipo
+        assert dado.evaluate("""e => {
+          for (; !e.classList.contains('st-slot'); e = e.parentElement)
+            if (getComputedStyle(e).opacity !== '1') return false;
+          return true;
+        }"""), tipo
+
+
+def test_intro_lastfm_em_quadro_estreito(page, site_url):
+    """A cena pode ser conferida mesmo com a importação do Last.fm desativada."""
+    page.goto(f'{site_url}/app/')
+    page.evaluate("""async () => {
+      const { html, render } = await import('preact-htm');
+      const { Intro } = await import('/app/js/stories/cenas/intro.js');
+      const host = document.createElement('div');
+      host.style.cssText = 'position:fixed;inset:0;z-index:9999';
+      document.body.append(host);
+      const d = { nome: 'Rafa', aproximado: true, horas: 20123, dias_com_musica: 3000 };
+      render(html`<div class="su-stories su-js st-player" style="width:285px">
+        <div class="su-stories-frame"><div class="st-slot ativo quieto">
+          <${Intro} d=${d} i=${0} />
+        </div></div>
+      </div>`, host);
+      await document.fonts.ready;
+    }""")
+    intro = page.locator('.st-slot.ativo .sv-intro')
+    expect(intro.locator('.sv-in-aprox')).to_have_text('≈')
+    expect(intro.locator('.sv-in-aprox')).to_be_in_viewport()
+    horas = intro.locator('.sv-in-rolo b:last-child')
+    expect(horas).to_have_text('20.123')
+    expect(horas).to_be_in_viewport()
+    nota = intro.locator('.sv-nota')
+    expect(nota).to_contain_text('Minutos estimados pelas durações das músicas no Last.fm')
+    expect(nota).to_be_in_viewport()
+    rodape = intro.locator('.sv-in-rodape').bounding_box()
+    assert rodape['y'] + rodape['height'] <= nota.bounding_box()['y']
 
 
 def test_link_do_convite_abre_o_match_com_o_codigo(page, site_url):

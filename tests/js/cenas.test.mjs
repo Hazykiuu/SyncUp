@@ -18,6 +18,13 @@ const { cronogramaFrente, formatarHorasFrente, passosRanking, profundidadeFrente
 const { agruparApresentar, cronogramaApresentar } = await import('../../site/app/js/stories/cenas/apresentar.js');
 const { cronogramaSintonia, formatarMinutosSintonia, textoQuaseSemMomentos } = await import('../../site/app/js/stories/cenas/sintonia.js');
 const { batidasSintonia, cronogramaSintoniaMusica, formatarMinutosMusica, formatarVezesMusica } = await import('../../site/app/js/stories/cenas/sintonia-musica.js');
+const { previsaoFim, passosHorasIntro, cronogramaIntro } = await import('../../site/app/js/stories/cenas/intro.js');
+const { minutoAnterior, cronogramaPrimeira } = await import('../../site/app/js/stories/cenas/primeira.js');
+const { planoPalitos, formatarVezesRecorde, cronogramaRecorde } = await import('../../site/app/js/stories/cenas/recorde.js');
+const { CORES_DESFILE, formatarHorasArtista, cronogramaTopArtistas } = await import('../../site/app/js/stories/cenas/top-artistas.js');
+const { casasDoArtista, fraseProporcaoPlays, formatarHorasArtistaVida, cronogramaArtista } = await import('../../site/app/js/stories/cenas/artista.js');
+const { PERIODOS_ORDEM, periodoDaHora, escalaRelogio, cronogramaRelogio } = await import('../../site/app/js/stories/cenas/relogio.js');
+const { passosPlaysMusica, cronogramaTopMusicas } = await import('../../site/app/js/stories/cenas/top-musicas.js');
 mapa.deregister();
 delete globalThis.location;
 
@@ -135,5 +142,110 @@ test('Sintonia música limita as batidas a três trocas por segundo e pousa até
     assert.equal(tempos.length, n);
     for (let i = 1; i < n; i++) assert.ok(tempos[i] - tempos[i - 1] >= 1 / 3);
     assert.ok(tFinal < fim && fim <= 7);
+  }
+});
+
+function quadroFinal({ dur, fim }, segundos) {
+  assert.equal(dur, segundos);
+  assert.ok(fim > 0 && fim <= dur * 0.7);
+}
+
+test('Intro calcula o fim pelo calendário local e não arredonda frações pequenas para zero', () => {
+  const agora = new Date(2026, 11, 27, 20, 15);
+  assert.deepEqual([2, 7, 48, 120].map((h) => previsaoFim(h, agora)),
+    ['hoje às 22h', 'amanhã às 03h', 'em 29/12', 'em 01/01/2027']);
+  assert.deepEqual([0, 0.4, 0.8].map(passosHorasIntro), [['0'], ['< 1'], ['1']]);
+  const passos = passosHorasIntro(20123);
+  assert.equal(passos.length, 8);
+  assert.equal(passos.at(-1), '20.123');
+  const c = cronogramaIntro();
+  assert.ok(c.roloFim <= c.rotuloIni && c.notaIni + 0.45 <= c.fim);
+  quadroFinal(c, 10);
+});
+
+test('Primeira vira o minuto, a hora e a meia-noite', () => {
+  for (const [hora, anterior] of [['00:00', '23:59'], ['14:00', '13:59'], ['14:05', '14:04']]) {
+    const { antes, exata } = minutoAnterior('2025-05-02T' + hora + ':30');
+    assert.equal(antes.h + ':' + antes.m, anterior);
+    assert.equal(exata.h + ':' + exata.m, hora);
+  }
+  const c = cronogramaPrimeira();
+  assert.ok(c.viraFim <= c.capaIni && c.capaFim <= c.tituloIni && c.fioIni + 0.55 <= c.fim);
+  quadroFinal(c, 11);
+});
+
+test('Recorde conta sem perder o resto nem desenhar mais de 120 palitos', () => {
+  for (const [n, individuais, gruposExtras, restoFinal, excedente, totalPassos] of [
+    [0, 0, 0, 0, 0, 0], [1, 1, 0, 0, 0, 1], [5, 5, 0, 0, 0, 5],
+    [6, 5, 0, 1, 0, 6], [120, 5, 23, 0, 0, 28], [135, 5, 23, 0, 15, 29],
+  ]) {
+    assert.deepEqual(planoPalitos(n), { individuais, gruposExtras, restoFinal, excedente, totalPassos });
+    const c = cronogramaRecorde(totalPassos);
+    assert.equal(c.tempos.length, totalPassos);
+    assert.ok(c.tempos.every((t, k) => !k || t > c.tempos[k - 1]));
+    assert.ok(c.palitosFim <= 6.8 && c.palitosFim <= c.totalIni && c.totalIni + 0.55 <= c.fim);
+    quadroFinal(c, 12);
+  }
+  assert.equal(formatarVezesRecorde(1), '1 vez');
+  assert.equal(formatarVezesRecorde(23), '23 vezes');
+});
+
+test('Top artistas troca faixas sem intervalo e preserva a ordem das cinco cores', () => {
+  assert.deepEqual(CORES_DESFILE, ['#ffd23f', '#f6efe2', 'var(--logo-3)', '#faafc9', '#c4b7ff']);
+  for (const formatar of [formatarHorasArtista, formatarHorasArtistaVida]) {
+    assert.deepEqual([0.2, 0.5, 12].map((h) => formatar(h)), ['menos de 1 h', '1 h', '12 h']);
+    assert.equal(formatar(12, true), '≈ 12 h');
+  }
+  for (let n = 1; n <= 5; n++) {
+    const c = cronogramaTopArtistas(n);
+    if (n > 1) {
+      assert.ok(Math.abs(c.passo + c.overlap - c.durPassa) < 1e-9);
+      assert.ok(Math.abs(c.overlap / c.durPassa - 0.2) < 1e-9);
+      assert.ok(Math.abs((n - 1) * c.passo - c.entraInicio) < 1e-9);
+    }
+    assert.ok(c.desfileFim <= c.listaIni && c.listaFim + 0.4 <= c.fim + 1e-9);
+    quadroFinal(c, 12);
+  }
+});
+
+test('Artista usa plays para a grade e distingue quase todos de todos', () => {
+  assert.deepEqual([0, 0.004, 0.5, 1].map((p) => casasDoArtista(p).filter(Boolean).length), [0, 1, 24, 48]);
+  assert.deepEqual([0, 0.15, 0.62, 0.996, 1].map(fraseProporcaoPlays), [
+    '0% dos plays.', '1 em cada 7 plays.', '6 em cada 10 plays.', 'Quase todos os seus plays.', 'Todos os seus plays.',
+  ]);
+  const c = cronogramaArtista();
+  assert.ok(c.gradeFim <= c.fraseIni && c.fatosIni < c.fim);
+  quadroFinal(c, 11);
+});
+
+test('Relógio separa a hora de pico do período mais ouvido e trata colunas vazias', () => {
+  assert.deepEqual(PERIODOS_ORDEM, ['Madrugada', 'Manhã', 'Tarde', 'Noite']);
+  assert.deepEqual([0, 5, 6, 11, 12, 17, 18, 23].map(periodoDaHora), PERIODOS_ORDEM.flatMap((p) => [p, p]));
+  assert.ok(escalaRelogio([], {}).colunas.every((col) => col.zero && col.valor === 0));
+  const horas = Array(24).fill(0);
+  horas[3] = 4;
+  horas.fill(1, 12, 18);
+  const escala = escalaRelogio(horas, { Madrugada: 0.4, Tarde: 0.6 });
+  assert.equal(escala.picoHora, 3);
+  assert.equal(escala.colunas.find((col) => col.pico).nome, 'Madrugada');
+  assert.equal(escala.colunas.find((col) => col.valor === 1).nome, 'Tarde');
+  assert.equal(escala.colunas.filter((col) => col.zero).length, 2);
+  const c = cronogramaRelogio();
+  assert.ok(c.roloFim <= c.picoIni && c.picoFim < c.pctIni && c.pctIni + 0.65 <= c.fim);
+  quadroFinal(c, 11);
+});
+
+test('Top músicas mantém um play fixo e limita a rolagem a oito números', () => {
+  assert.deepEqual(passosPlaysMusica(1), [1]);
+  assert.deepEqual(passosPlaysMusica(4), [1, 2, 3, 4]);
+  const passos = passosPlaysMusica(250);
+  assert.equal(passos.length, 8);
+  assert.equal(passos.at(-1), 250);
+  assert.ok(passos.every((v, k) => !k || v > passos[k - 1]));
+  for (let n = 1; n <= 5; n++) {
+    const c = cronogramaTopMusicas(n);
+    assert.ok(c.roloFim <= c.listaFim && c.listaFim <= c.fim);
+    assert.equal(c.listaIni === 0, n === 1);
+    quadroFinal(c, 12);
   }
 });

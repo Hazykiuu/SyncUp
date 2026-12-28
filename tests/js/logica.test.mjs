@@ -115,19 +115,34 @@ test('pôster: texto longo corta com reticências', async () => {
 test('slides condicionais', async () => {
   const { tiposDoWrapped } = await import('../../site/app/js/stories/logica.js');
   const base = { anos: [{}, {}], quantidade_artistas: 300, habitos: { pulos: 0.2 } };
-  assert.equal(tiposDoWrapped(base).length, 15);
-  assert.equal(tiposDoWrapped(base)[tiposDoWrapped(base).indexOf('anos') + 1], 'eras'); // eras logo depois do ano a ano
-  assert.ok(!tiposDoWrapped(base).some((t) => t.startsWith('suspense_'))); // artista e arquétipo se revelam no próprio story
+  assert.deepEqual(tiposDoWrapped(base), [
+    'intro', 'primeira', 'top_artistas', 'artista', 'relogio', 'top_musicas', 'recorde',
+    'anos', 'eras', 'maratona', 'fiel', 'descobertas', 'habitos', 'arquetipo', 'resumo',
+  ]);
   const umAno = tiposDoWrapped({ ...base, anos: [{}] });
   assert.ok(!umAno.includes('anos') && !umAno.includes('eras') && umAno.includes('descobertas'));
   assert.ok(!tiposDoWrapped({ ...base, quantidade_artistas: 5 }).includes('descobertas'));
   assert.ok(!tiposDoWrapped({ ...base, habitos: { pulos: null, offline: null } }).includes('habitos'));
-  // "Sua trilha" só com as capas ligadas e pelo menos 9 músicas, logo depois do top músicas.
+  // "Sua trilha" só com as capas ligadas e pelo menos 9 músicas, antes do arquétipo.
   const nove = { ...base, top_musicas: Array(9).fill({}) };
   assert.ok(!tiposDoWrapped(nove).includes('trilha'));
-  const comCapas = tiposDoWrapped(nove, { capas: true });
-  assert.equal(comCapas[comCapas.indexOf('top_musicas') + 1], 'trilha');
+  const completo = {
+    ...nove, inicio: '2021-01-01', fim: '2023-12-31',
+    anos: [{ ano: 2021, top_artistas_era: [{ nome: 'Ana', plays: 50 }] }, { ano: 2022 }, { ano: 2023 }],
+  };
+  assert.deepEqual(tiposDoWrapped(completo, { capas: true }), [
+    'intro', 'primeira', 'top_artistas', 'artista', 'relogio', 'top_musicas', 'recorde',
+    'anos', 'eras', 'duelo', 'maratona', 'cemiterio', 'fiel', 'descobertas', 'habitos',
+    'trilha', 'arquetipo', 'resumo',
+  ]);
   assert.ok(!tiposDoWrapped({ ...base, top_musicas: [{}] }, { capas: true }).includes('trilha'));
+});
+
+test('a trilha do desfile começa pelo artista número 1 e inclui os três primeiros', async () => {
+  const { trilha } = await import('../../site/app/js/calculo.js');
+  const top = ['Ana', 'Bia', 'Cris', 'Duda'].map((nome) => ({ nome }));
+  const d = { top_artistas: top, top_musicas: [], anos: [], artista_vida: top[0], fiel: top[1] };
+  assert.deepEqual(trilha(d).slides.top_artistas, [{ artista: 'Ana' }, { artista: 'Bia' }, { artista: 'Cris' }]);
 });
 
 test('stories da dupla: quais entram e as frases', async () => {

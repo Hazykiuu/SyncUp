@@ -1442,3 +1442,1137 @@
   16% { transform: scale(1.025, .96); }
   34% { transform: none; }
 }
+
+/* ==========================================================================
+   Wrapped: Intro, Primeira e Recorde
+   Base CSS = quadro final completo (.quieto, prefers-reduced-motion e .sv-foto).
+   ========================================================================== */
+
+/* A transição global st-troca não pode ocultar uma cena pausada ou recém-clonada. */
+.st-player .st-slot.ativo .sv:is(.s-intro, .s-primeira, .s-top_artistas, .s-artista, .s-relogio, .s-top_musicas, .s-recorde) .st-conteudo { animation: none; }
+.sv-cena:is(.sv-intro, .sv-primeira, .sv-recorde, .sv-ar-cena, .sv-rl-cena, .sv-tm-cena) { overflow: hidden; }
+
+/* ==========================================================================
+   Cena 1: Intro — "Pause abre as horas" (--dur-story: 10s; quadro final <= 5,2s)
+   ========================================================================== */
+.st-player .st.su-story.st-mundo.sv.s-intro {
+  --dur-story: 10s;
+  --st-borda: #0c0b10;
+  background: #0c0b10;
+}
+.sv-intro :is(h2, p) { margin: 0; padding: 0; }
+
+/* Duas pílulas verticais nas bordas (no início formam || no centro e abrem para os lados). */
+.sv-in-pilulas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.sv-in-pilula {
+  position: absolute;
+  top: 40cqw;
+  width: 11cqw;
+  height: 98cqw;
+  transform-origin: 50% 50%;
+}
+.sv-in-pilula-a { left: -5cqw; }
+.sv-in-pilula-b { right: -5cqw; }
+.sv-in-barra {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 99px;
+  transform-origin: 50% 50%;
+}
+.sv-in-pilula-a .sv-in-barra { background: #ffd23f; }
+.sv-in-pilula-b .sv-in-barra { background: var(--logo-4); }
+
+/* Coluna editorial central com 5cqw de folga de cada lado até as pílulas das bordas. */
+.sv-in-corpo {
+  position: absolute;
+  inset: 21cqw 11cqw 9cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3cqw;
+  color: #fff;
+}
+.sv-in-com-nota .sv-in-corpo { bottom: calc(7cqw + max(26px, 7cqw)); }
+
+.sv-in-topo { display: grid; gap: 1.4cqw; }
+.sv-intro .sv-in-kicker {
+  font-size: 3.1cqw;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -.005em;
+  color: rgb(255 255 255 / .76);
+}
+.sv-intro .sv-in-nome {
+  max-height: 19cqw;
+  font-size: calc(8.4cqw * var(--e, 1));
+  line-height: 1;
+  font-weight: 900;
+  letter-spacing: -.035em;
+  color: #fff;
+}
+.sv-intro .sv-in-periodo {
+  font-size: 3.8cqw;
+  line-height: 1.15;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: rgb(255 255 255 / .78);
+}
+
+.sv-in-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 1.8cqw;
+  margin-block: auto;
+}
+.sv-intro .sv-in-horas {
+  width: 100%;
+  max-height: 36cqw;
+  font-size: calc(33cqw * var(--e, 1));
+  line-height: .92;
+  font-weight: 900;
+  letter-spacing: -.05em;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  text-wrap: nowrap;
+}
+.sv-in-horas-linha {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  white-space: nowrap;
+}
+.sv-in-aprox { overflow: hidden; line-height: 1; font-size: .8em; color: #fff; }
+.sv-in-rolo { height: 1em; line-height: 1; }
+.sv-in-rolo > div { translate: 0 calc(-1 * (var(--sv-in-n, 1) - 1) * 1em); }
+.sv-in-rolo b { height: 1em; line-height: 1; font-weight: 900; }
+
+.sv-intro .sv-in-rotulo {
+  font-size: 7.4cqw;
+  line-height: .96;
+  font-weight: 900;
+  letter-spacing: -.035em;
+  color: #f6efe2;
+}
+
+.sv-in-rodape {
+  display: grid;
+  gap: 2.6cqw;
+  padding-top: 3.2cqw;
+  border-top: 1px solid rgb(255 255 255 / .18);
+}
+.sv-intro .sv-in-previsao {
+  font-size: 6.2cqw;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -.025em;
+  color: #fff;
+  text-wrap: balance;
+}
+.sv-in-previsao strong { color: var(--logo-4); font-weight: 900; }
+.sv-intro .sv-in-dias {
+  font-size: 4cqw;
+  line-height: 1.28;
+  font-weight: 600;
+  color: rgb(255 255 255 / .84);
+  text-wrap: balance;
+}
+.sv-in-dias strong { color: #fff; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.sv-intro .sv-nota { left: 11cqw; right: 11cqw; bottom: 4.8cqw; line-height: 1.18; }
+
+/* ==========================================================================
+   Cena 2: Primeira — "Um minuto antes do play" (--dur-story: 11s; final <= 5,3s)
+   ========================================================================== */
+.st-player .st.su-story.st-mundo.sv.s-primeira {
+  --dur-story: 11s;
+  --st-borda: var(--campo-baixa);
+  background: var(--campo-baixa);
+}
+.st-mundo.sv.s-primeira .st-marca {
+  left: 6cqw;
+  right: 6cqw;
+  bottom: 4.8cqw;
+  justify-content: space-between;
+  gap: 2.4cqw;
+}
+.sv-primeira :is(h2, p) { margin: 0; padding: 0; }
+
+/* Relógio gigante de abertura (HH / MM em duas linhas): invisível no quadro final, .quieto e foto. */
+.sv-pr-giga {
+  position: absolute;
+  inset: 24cqw 6cqw 22cqw;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1cqw;
+  font-size: 56cqw;
+  line-height: .88;
+  font-weight: 900;
+  letter-spacing: -.05em;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform-origin: 50% 15%;
+}
+.sv-pr-rolo { height: .94em; line-height: .94; }
+.sv-pr-rolo > div { translate: 0 calc(-1 * (var(--sv-pr-n, 1) - 1) * .94em); }
+.sv-pr-rolo b { height: .94em; line-height: .94; font-weight: 900; text-align: center; }
+
+.sv-pr-corpo {
+  position: absolute;
+  inset: 21cqw 6cqw 14cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3cqw;
+  color: #fff;
+}
+.sv-pr-com-marca .sv-pr-corpo { bottom: max(18cqw, calc(7cqw + 44px)); }
+
+.sv-pr-topo {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 3cqw;
+}
+.sv-pr-chamada { display: grid; gap: .8cqw; min-width: 0; }
+.sv-pr-kicker {
+  font-size: 3.3cqw;
+  line-height: 1.15;
+  font-weight: 700;
+  color: rgb(255 255 255 / .76);
+}
+.sv-primeira .sv-pr-sub {
+  font-size: 5.4cqw;
+  line-height: 1.04;
+  font-weight: 900;
+  letter-spacing: -.035em;
+  white-space: nowrap;
+  color: #fff;
+}
+.sv-primeira .sv-pr-hora-topo {
+  flex: none;
+  font-size: 13.5cqw;
+  line-height: .84;
+  font-weight: 900;
+  letter-spacing: -.05em;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+
+.sv-pr-capa-palco {
+  display: grid;
+  place-items: center;
+  margin-block: auto;
+}
+.sv-primeira .sv-pr-capa {
+  width: 46cqw;
+  height: 46cqw;
+  border-radius: 2.4cqw;
+  object-fit: cover;
+  font-size: 20cqw;
+  box-shadow: 0 3.6cqw 9cqw rgb(0 0 0 / .46);
+}
+
+.sv-pr-faixa {
+  display: grid;
+  gap: 2.2cqw;
+}
+/* Barra fina minimalista de escuta (sem ícones de player). */
+.sv-pr-trilho {
+  width: 100%;
+  height: 1.6cqw;
+  border-radius: 99px;
+  background: rgb(255 255 255 / .22);
+  overflow: hidden;
+}
+.sv-pr-progresso {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 99px;
+  background: #fff;
+  transform-origin: 0% 50%;
+  scale: .68 1;
+}
+
+.sv-primeira .sv-pr-titulo {
+  max-height: 28cqw;
+  font-size: calc(10.2cqw * var(--e, 1));
+  line-height: .96;
+  font-weight: 900;
+  letter-spacing: -.04em;
+  color: #fff;
+}
+.sv-primeira .sv-pr-artista {
+  max-height: 11cqw;
+  font-size: calc(5.2cqw * var(--e, 1));
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  color: rgb(255 255 255 / .86);
+}
+
+.sv-primeira .sv-pr-fio {
+  padding-top: 2.6cqw;
+  border-top: 1px solid rgb(255 255 255 / .2);
+  font-size: 3.9cqw;
+  line-height: 1.2;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgb(255 255 255 / .84);
+}
+.sv-pr-fio strong { color: #fff; font-weight: 800; }
+
+/* ==========================================================================
+   Cena 3: Recorde — "Dia recorde + palitinhos" (--dur-story: 12s; final <= 7,45s)
+   ========================================================================== */
+.st-player .st.su-story.st-mundo.sv.s-recorde {
+  --dur-story: 12s;
+  --st-borda: var(--campo-boa);
+  background: var(--campo-boa);
+}
+.st-mundo.sv.s-recorde .st-marca {
+  right: 6cqw;
+  bottom: 4.8cqw;
+  gap: 2.4cqw;
+}
+.st-mundo.sv.s-recorde:has(.sv-rc-com-link) .st-marca {
+  left: 6cqw;
+  justify-content: space-between;
+}
+.sv-recorde :is(h2, p) { margin: 0; padding: 0; }
+
+.sv-rc-corpo {
+  position: absolute;
+  inset: 20.5cqw 6cqw 9cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2.8cqw;
+  color: #fff;
+}
+.sv-rc-com-nota .sv-rc-corpo { bottom: calc(7cqw + max(26px, 7cqw)); }
+.sv-rc-com-marca .sv-rc-corpo { bottom: max(17.5cqw, calc(7cqw + 44px)); }
+.sv-rc-com-link.sv-rc-com-nota .sv-rc-corpo { bottom: calc(9cqw + 44px + max(26px, 7cqw)); }
+
+.sv-rc-topo {
+  display: grid;
+  gap: 1.2cqw;
+  transform-origin: 50% 0%;
+}
+.sv-rc-cabeca {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2cqw;
+}
+.sv-rc-kicker {
+  font-size: 3.2cqw;
+  line-height: 1.15;
+  font-weight: 700;
+  color: rgb(255 255 255 / .8);
+}
+.sv-rc-data {
+  font-size: 3.8cqw;
+  line-height: 1.1;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+.sv-recorde .sv-rc-horas {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .04em;
+  font-size: 19cqw;
+  line-height: .9;
+  font-weight: 900;
+  letter-spacing: -.05em;
+  font-variant-numeric: tabular-nums;
+  color: #faafc9;
+}
+.sv-rc-aprox { font-size: .78em; }
+.sv-rc-rolo { height: .94em; line-height: .94; }
+.sv-rc-rolo > div { translate: 0 calc(-1 * (var(--sv-rc-hn, 1) - 1) * .94em); }
+.sv-rc-rolo b { height: .94em; line-height: .94; font-weight: 900; }
+.sv-rc-h { font-size: .56em; letter-spacing: -.02em; margin-left: .06em; }
+
+.sv-recorde .sv-rc-frase-dia {
+  font-size: 4.5cqw;
+  line-height: 1.14;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  color: #fff;
+  text-wrap: balance;
+}
+.sv-recorde .sv-rc-quem {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 3.5cqw;
+  line-height: 1.22;
+  font-weight: 600;
+  color: rgb(255 255 255 / .84);
+}
+.sv-rc-quem strong { color: #fff; font-weight: 800; }
+
+.sv-rc-faixa {
+  display: grid;
+  gap: 2cqw;
+  padding-top: 2.6cqw;
+  border-top: 1px solid rgb(255 255 255 / .22);
+}
+.sv-recorde .sv-rc-em {
+  font-size: 3.6cqw;
+  line-height: 1.2;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgb(255 255 255 / .86);
+}
+.sv-rc-em strong { color: #fff; font-weight: 800; }
+
+.sv-rc-musica {
+  display: grid;
+  grid-template-columns: 15cqw minmax(0, 1fr);
+  align-items: center;
+  gap: 3cqw;
+}
+.sv-recorde .sv-rc-capa {
+  width: 15cqw;
+  height: 15cqw;
+  border-radius: 2.4cqw;
+  object-fit: cover;
+  font-size: 6.5cqw;
+  box-shadow: 0 2cqw 5cqw rgb(0 0 0 / .42);
+}
+.sv-rc-meta { display: grid; gap: .6cqw; min-width: 0; }
+.sv-recorde .sv-rc-titulo {
+  max-height: 12cqw;
+  font-size: calc(5.8cqw * var(--e, 1));
+  line-height: 1.02;
+  font-weight: 900;
+  letter-spacing: -.03em;
+  color: #fff;
+}
+.sv-recorde .sv-rc-artista {
+  font-size: 3.4cqw;
+  line-height: 1.18;
+  font-weight: 700;
+  color: rgb(255 255 255 / .82);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Grade de palitinhos SVG: escala adaptativa para 1 a 24 grupos + pílula de excedente. */
+.sv-rc-palitos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  gap: 2.4cqw 2.6cqw;
+  flex: 1;
+  min-height: 14cqw;
+}
+.sv-rc-g-poucos { gap: 3cqw 3.4cqw; }
+.sv-rc-grupo {
+  width: 14cqw;
+  height: 12.7cqw;
+  overflow: visible;
+  transform-origin: 50% 50%;
+}
+.sv-rc-g-poucos .sv-rc-grupo { width: 18cqw; height: 16.4cqw; }
+.sv-rc-g-medios .sv-rc-grupo { width: 11.4cqw; height: 10.4cqw; }
+.sv-rc-g-muitos { gap: 1.8cqw 2cqw; }
+.sv-rc-g-muitos .sv-rc-grupo { width: 9.2cqw; height: 8.4cqw; }
+.sv-rc-g-teto { gap: 1.4cqw 1.6cqw; }
+.sv-rc-g-teto .sv-rc-grupo { width: 8.2cqw; height: 7.4cqw; }
+
+.sv-rc-traco {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.sv-rc-traco.sv-rc-diag {
+  transform-origin: 0% 50%;
+}
+
+.sv-rc-excedente {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 7.2cqw;
+  padding: 0 2.6cqw;
+  border-radius: 99px;
+  background: #faafc9;
+  color: #4f1430;
+  font-size: 3.6cqw;
+  line-height: 1;
+  font-weight: 900;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.sv-rc-total {
+  display: grid;
+  gap: 1cqw;
+}
+.sv-recorde .sv-rc-vezes {
+  font-size: 13.5cqw;
+  line-height: .9;
+  font-weight: 900;
+  letter-spacing: -.045em;
+  font-variant-numeric: tabular-nums;
+  color: #faafc9;
+}
+.sv-recorde .sv-rc-frase-rep {
+  font-size: 4.1cqw;
+  line-height: 1.18;
+  font-weight: 700;
+  color: #fff;
+  text-wrap: balance;
+}
+
+.sv-recorde .sv-nota { left: 6cqw; right: 6cqw; bottom: 4.8cqw; line-height: 1.16; }
+.sv-recorde.sv-rc-com-marca:not(.sv-rc-com-link) .sv-nota { right: 33cqw; }
+.sv-recorde.sv-rc-com-link .sv-nota { bottom: calc(7cqw + 44px); }
+
+@media (forced-colors: active) {
+  .sv-in-barra,
+  .sv-pr-trilho,
+  .sv-pr-progresso,
+  .sv-rc-excedente {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+  }
+}
+
+/* ==========================================================================
+   Movimento (EXCLUSIVAMENTE no-preference e slide ativo fora de .quieto)
+   Somente transform / translate / scale / rotate / opacity / visibility.
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  /* --- Intro (10s; final em 5,20s; laço equalizador 6,00s–10,00s, ciclo 2,0s) --- */
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-intro .sv-in-pilula-a { animation: sv-in-abre-a 1.7s 0s both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-intro .sv-in-pilula-b { animation: sv-in-abre-b 1.7s 0s both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-intro .sv-in-pilula-a .sv-in-barra {
+    animation: sv-in-eq-a var(--sv-in-laco-d, 2s) var(--sv-in-laco, 6s) ease-in-out infinite;
+  }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-intro .sv-in-pilula-b .sv-in-barra {
+    animation: sv-in-eq-b var(--sv-in-laco-d, 2s) var(--sv-in-laco, 6s) ease-in-out infinite;
+  }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-intro .sv-in-topo { animation: sv-in-surge .55s .05s var(--sai) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-intro .sv-in-horas { animation: sv-in-horas-entra .75s var(--sv-in-abre, .9s) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-intro:not(.sv-in-fixo) .sv-in-rolo > div {
+    animation: sv-in-rola var(--sv-in-rolo-d, .95s) var(--sv-in-rolo, 1s) var(--sv-in-curva, steps(8, jump-none)) both;
+  }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-intro .sv-in-rotulo { animation: sv-in-surge .45s var(--sv-in-rotulo, 2.2s) var(--sai) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-intro .sv-in-previsao { animation: sv-in-surge .55s var(--sv-in-prev, 3s) var(--sai) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-intro .sv-in-dias { animation: sv-in-surge .55s var(--sv-in-dias, 4s) var(--sai) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-intro .sv-nota { animation: sv-in-surge .45s var(--sv-in-nota, 4.7s) var(--sai) both; }
+
+  /* --- Primeira (11s; final em 5,30s; laço barra 6,00s–11,00s, ciclo 5,0s) --- */
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-primeira .sv-pr-giga { animation: sv-pr-giga-ciclo 2.7s 0s both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-primeira .sv-pr-rolo-m > div {
+    animation: sv-pr-rola-um var(--sv-pr-vira-d, .6s) var(--sv-pr-vira, 1.5s) cubic-bezier(.22, 1.2, .36, 1) both;
+  }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-primeira.sv-pr-virou-h .sv-pr-rolo-h > div {
+    animation: sv-pr-rola-um var(--sv-pr-vira-d, .6s) var(--sv-pr-vira, 1.5s) cubic-bezier(.22, 1.2, .36, 1) both;
+  }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-primeira .sv-pr-topo { animation: sv-pr-topo-entra .65s 2.2s var(--sai) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-primeira .sv-pr-capa-palco { animation: sv-pr-capa-sobe var(--sv-pr-capa-d, 1s) var(--sv-pr-capa, 2.1s) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-primeira .sv-pr-trilho { animation: sv-pr-surge .45s var(--sv-pr-titulo, 3.3s) var(--sai) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-primeira .sv-pr-progresso {
+    animation:
+      sv-pr-barra-abre .75s calc(var(--sv-pr-titulo, 3.3s) + .1s) var(--sai) both,
+      sv-pr-barra-laco var(--sv-pr-laco-d, 5s) var(--sv-pr-laco, 6s) linear infinite;
+  }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-primeira .sv-pr-titulo { animation: sv-pr-surge .55s var(--sv-pr-titulo, 3.3s) var(--sai) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-primeira .sv-pr-artista { animation: sv-pr-surge .5s var(--sv-pr-artista, 4.3s) var(--sai) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-primeira .sv-pr-fio { animation: sv-pr-surge .55s var(--sv-pr-fio, 4.65s) var(--sai) both; }
+
+  /* --- Recorde (12s; final em 7,45s; laço onda nos palitos 7,80s–12,00s, ciclo 4,2s) --- */
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-recorde .sv-rc-topo { animation: sv-rc-assenta var(--sv-rc-assenta-d) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-recorde:not(.sv-rc-h-fixo) .sv-rc-rolo > div {
+    animation: sv-rc-rola-h 1.05s .25s var(--sv-rc-curva, steps(7, jump-none)) both;
+  }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-recorde .sv-rc-frase-dia { animation: sv-rc-surge .45s 1.2s var(--sai) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-recorde .sv-rc-quem { animation: sv-rc-surge .45s 1.5s var(--sai) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-recorde .sv-rc-faixa { animation: sv-rc-surge .6s var(--sv-rc-faixa, 2.7s) var(--sai) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-recorde .sv-rc-traco {
+    animation: sv-rc-traco-entra var(--sv-rc-pd, .24s) var(--sv-rc-t, 3.4s) var(--sai) both;
+  }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-recorde .sv-rc-traco.sv-rc-diag {
+    animation: sv-rc-diag-entra var(--sv-rc-pd, .24s) var(--sv-rc-t, 4.4s) var(--sai) both;
+  }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-recorde .sv-rc-primeiro {
+    animation: sv-rc-onda var(--sv-rc-laco-d, 4.2s) calc(var(--sv-rc-laco, 7.8s) + var(--sv-rc-g, 0) * var(--sv-rc-onda, .1s)) ease-in-out infinite;
+  }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-recorde .sv-rc-extra {
+    animation:
+      sv-rc-carimbo var(--sv-rc-pd, .24s) var(--sv-rc-t, 4.8s) both,
+      sv-rc-onda var(--sv-rc-laco-d, 4.2s) calc(var(--sv-rc-laco, 7.8s) + var(--sv-rc-g, 0) * var(--sv-rc-onda, .1s)) ease-in-out infinite;
+  }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-recorde .sv-rc-excedente {
+    animation:
+      sv-rc-carimbo var(--sv-rc-pd, .24s) var(--sv-rc-t, 6.35s) both,
+      sv-rc-onda var(--sv-rc-laco-d, 4.2s) calc(var(--sv-rc-laco, 7.8s) + var(--sv-rc-g, 0) * var(--sv-rc-onda, .1s)) ease-in-out infinite;
+  }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-recorde .sv-rc-total { animation: sv-rc-total-pousa .55s var(--sv-rc-total, 6.8s) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-recorde .sv-nota { animation: sv-rc-surge .4s var(--sv-rc-nota, 7.05s) var(--sai) both; }
+}
+
+/* ---------- Keyframes: Intro ---------- */
+@keyframes sv-in-abre-a {
+  0% { opacity: 0; translate: 40cqw 0; scale: 1 .28; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+  22% { opacity: 1; translate: 40cqw 0; scale: 1 .44; }
+  53% { opacity: 1; translate: 40cqw 0; scale: 1 .44; animation-timing-function: cubic-bezier(.34, 1.35, .5, 1); }
+  100% { opacity: 1; translate: 0 0; scale: 1 1; }
+}
+@keyframes sv-in-abre-b {
+  0% { opacity: 0; translate: -40cqw 0; scale: 1 .28; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+  22% { opacity: 1; translate: -40cqw 0; scale: 1 .44; }
+  53% { opacity: 1; translate: -40cqw 0; scale: 1 .44; animation-timing-function: cubic-bezier(.34, 1.35, .5, 1); }
+  100% { opacity: 1; translate: 0 0; scale: 1 1; }
+}
+@keyframes sv-in-horas-entra {
+  0% { opacity: 0; scale: .62; animation-timing-function: cubic-bezier(.22, 1.2, .36, 1); }
+  70% { opacity: 1; scale: 1.03; animation-timing-function: ease-out; }
+  100% { opacity: 1; scale: 1; }
+}
+@keyframes sv-in-rola {
+  from { translate: 0 0; }
+  to { translate: 0 calc(-1 * (var(--sv-in-n, 1) - 1) * 1em); }
+}
+@keyframes sv-in-surge {
+  from { opacity: 0; translate: 0 3.2cqw; }
+}
+@keyframes sv-in-eq-a {
+  0%, 100% { scale: 1 1; }
+  25% { scale: 1 .76; }
+  52% { scale: 1 1.05; }
+  78% { scale: 1 .84; }
+}
+@keyframes sv-in-eq-b {
+  0%, 100% { scale: 1 1; }
+  22% { scale: 1 1.04; }
+  48% { scale: 1 .74; }
+  74% { scale: 1 .94; }
+}
+
+/* ---------- Keyframes: Primeira ---------- */
+@keyframes sv-pr-giga-ciclo {
+  0% { opacity: 0; visibility: visible; translate: 0 6cqw; scale: .92; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+  16% { opacity: 1; visibility: visible; translate: 0 0; scale: 1; }
+  78% { opacity: 1; visibility: visible; translate: 0 0; scale: 1; animation-timing-function: cubic-bezier(.55, 0, .25, 1); }
+  99% { opacity: 0; visibility: visible; translate: 0 -24cqw; scale: .46; }
+  100% { opacity: 0; visibility: hidden; translate: 0 -24cqw; scale: .46; }
+}
+@keyframes sv-pr-rola-um {
+  from { translate: 0 0; }
+  to { translate: 0 calc(-1 * (var(--sv-pr-n, 1) - 1) * .94em); }
+}
+@keyframes sv-pr-topo-entra {
+  from { opacity: 0; translate: 0 6cqw; }
+}
+@keyframes sv-pr-capa-sobe {
+  0% { opacity: 0; translate: 0 54cqw; scale: .88; animation-timing-function: cubic-bezier(.22, 1.24, .36, 1); }
+  22% { opacity: 1; }
+  72% { opacity: 1; translate: 0 -2cqw; scale: 1.02; animation-timing-function: ease-out; }
+  100% { opacity: 1; translate: 0 0; scale: 1; }
+}
+@keyframes sv-pr-surge {
+  from { opacity: 0; translate: 0 3.2cqw; }
+}
+@keyframes sv-pr-barra-abre {
+  from { scale: 0 1; }
+  to { scale: .68 1; }
+}
+@keyframes sv-pr-barra-laco {
+  0% { scale: .68 1; opacity: 1; }
+  34% { scale: 1 1; opacity: 1; }
+  36% { scale: 1 1; opacity: 0; }
+  37% { scale: .04 1; opacity: 0; }
+  40% { scale: .08 1; opacity: 1; }
+  100% { scale: .68 1; opacity: 1; }
+}
+
+/* ---------- Keyframes: Recorde ---------- */
+@keyframes sv-rc-assenta {
+  0% { opacity: 0; translate: 0 28cqw; scale: 1.06; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+  18% { opacity: 1; translate: 0 26cqw; scale: 1.06; }
+  73% { opacity: 1; translate: 0 26cqw; scale: 1.06; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  100% { opacity: 1; translate: 0 0; scale: 1; }
+}
+@keyframes sv-rc-rola-h {
+  from { translate: 0 0; }
+  to { translate: 0 calc(-1 * (var(--sv-rc-hn, 1) - 1) * .94em); }
+}
+@keyframes sv-rc-surge {
+  from { opacity: 0; translate: 0 3.2cqw; }
+}
+@keyframes sv-rc-traco-entra {
+  0% { opacity: 0; scale: 1 0; }
+  35% { opacity: 1; }
+  100% { opacity: 1; scale: 1 1; }
+}
+@keyframes sv-rc-diag-entra {
+  0% { opacity: 0; scale: 0 1; }
+  35% { opacity: 1; }
+  100% { opacity: 1; scale: 1 1; }
+}
+@keyframes sv-rc-carimbo {
+  0% { opacity: 0; scale: 1.38; }
+  38% { opacity: 1; }
+  68% { opacity: 1; scale: .94; }
+  100% { opacity: 1; scale: 1; }
+}
+@keyframes sv-rc-total-pousa {
+  0% { opacity: 0; translate: 0 4cqw; scale: 1.08; animation-timing-function: cubic-bezier(.22, 1.15, .36, 1); }
+  100% { opacity: 1; translate: 0 0; scale: 1; }
+}
+@keyframes sv-rc-onda {
+  0%, 100% { scale: 1; opacity: 1; }
+  12% { scale: 1.12; opacity: 1; }
+  26% { scale: 1; opacity: .78; }
+  40% { scale: 1; opacity: 1; }
+}
+
+/* ---------- Wrapped · Top artistas, Artista, Relógio e Top músicas ---------- */
+
+/* ==========================================================================
+   1. Top artistas (--dur-story: 12s, tinta #0c0b10)
+   ========================================================================== */
+.st-player .st.su-story.st-mundo.sv.s-top_artistas { --dur-story: 12s; --st-borda: #0c0b10; background: #0c0b10; }
+.st-mundo.sv.s-top_artistas .st-marca { right: 6cqw; bottom: 2.5cqw; }
+
+.sv-ta-cena :is(h3, p, ol, li) { margin: 0; padding: 0; list-style: none; }
+.sv-ta-topo { position: absolute; top: 20cqw; left: 6cqw; right: 6cqw; display: grid; gap: .6cqw; }
+.sv-ta-kicker { font-size: max(11px, 3cqw); font-weight: 800; line-height: 1.15; color: rgb(255 255 255 / .78); }
+.st-mundo .sv-ta-titulo { font-size: 13.5cqw; line-height: .88; font-weight: 900; letter-spacing: -.045em; color: #fff; }
+
+/* Faixa do desfile: overflow hidden na faixa (palco.css pode sangrar horizontalmente via .sv-ta-desfile/.sv-ta-pos). */
+.sv-ta-desfile { position: absolute; top: 41cqw; left: 0; right: 0; height: 62cqw; overflow: hidden; }
+.sv-ta-item { position: absolute; inset: 0; overflow: hidden; display: grid; place-items: center; background: var(--sv-ta-c, #ffd23f); }
+.sv-ta-item:not(.sv-ta-fica) { visibility: hidden; }
+.sv-ta-nome { position: absolute; inset: auto auto 50% 50%; translate: -50% 50%; width: max-content; max-width: 100cqw; overflow: hidden; pointer-events: none; }
+.sv-ta-nome > span { display: block; font-size: 18cqw; line-height: .84; font-weight: 900; letter-spacing: -.05em;
+  text-transform: uppercase; white-space: nowrap; text-align: center; color: #0c0b10; opacity: .92; }
+.sv-ta-cena .sv-ta-foto { position: relative; z-index: 1; display: grid; width: 40cqw; height: 40cqw; font-size: 18cqw;
+  border-radius: 2.4cqw; object-fit: cover; box-shadow: 0 3.6cqw 10cqw rgb(0 0 0 / .42); }
+.sv-ta-pos { position: absolute; left: 6cqw; bottom: 3.4cqw; z-index: 2; font-size: 7.4cqw; line-height: 1; font-weight: 900;
+  letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: #0c0b10; }
+
+/* Lista 01–0N abaixo do desfile, com folga antes de <Marca /> / rodapé (173cqw). */
+.sv-ta-lista { position: absolute; top: 107cqw; left: 6cqw; right: 6cqw; bottom: 12cqw; display: flex; flex-direction: column;
+  justify-content: flex-start; }
+.sv-ta-um .sv-ta-lista { justify-content: center; }
+.sv-ta-lista li { display: grid; grid-template-columns: 6.4cqw minmax(0, 1fr) auto; align-items: baseline; gap: 2.4cqw;
+  padding: 2cqw 0; }
+.sv-ta-lista li + li { border-top: 1px solid rgb(255 255 255 / .16); }
+.sv-ta-rank { font-size: 3.3cqw; font-weight: 800; font-variant-numeric: tabular-nums; color: rgb(255 255 255 / .76); }
+.sv-ta-lista li:first-child .sv-ta-rank { color: #ffd23f; }
+.sv-ta-lista-nome { min-width: 0; font-size: 4.4cqw; line-height: 1.1; font-weight: 900; letter-spacing: -.025em;
+  color: #fff; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sv-ta-lista li:first-child .sv-ta-lista-nome { font-size: 5.2cqw; }
+.sv-ta-um .sv-ta-lista li:first-child .sv-ta-lista-nome { font-size: 6.4cqw; }
+.sv-ta-horas { font-style: normal; font-size: 3.4cqw; font-weight: 800; font-variant-numeric: tabular-nums;
+  color: rgb(255 255 255 / .88); white-space: nowrap; }
+
+.sv-cena.sv-ta-cena .sv-nota { left: 6cqw; right: 6cqw; bottom: 2.5cqw; line-height: 1.15; }
+.sv-cena.sv-ta-cena.sv-ta-com-marca .sv-nota { right: 33cqw; }
+
+/* ==========================================================================
+   2. Artista da vida (--dur-story: 11s, violeta --campo-alta #2a1d63)
+   ========================================================================== */
+.st-player .st.su-story.st-mundo.sv.s-artista { --dur-story: 11s; --st-borda: var(--campo-alta); background: var(--campo-alta); }
+.st-mundo.sv.s-artista .st-marca { left: 6cqw; right: 6cqw; bottom: 2.5cqw; justify-content: space-between; gap: 2.4cqw; }
+
+.sv-ar-cena :is(h2, p, dl, dt, dd) { margin: 0; padding: 0; }
+.sv-ar-corpo { position: absolute; inset: 20cqw 6cqw 10cqw; display: flex; flex-direction: column;
+  justify-content: space-between; gap: 3.2cqw; color: #fff; }
+.sv-ar-com-marca .sv-ar-corpo { bottom: max(14cqw, calc(4.5cqw + 44px)); }
+.sv-ar-com-nota .sv-ar-corpo { bottom: max(13cqw, calc(4.5cqw + 26px)); }
+.sv-ar-com-marca.sv-ar-com-nota .sv-ar-corpo { bottom: calc(6.5cqw + 44px + max(26px, 7cqw)); }
+
+.sv-ar-topo { display: grid; gap: 2cqw; }
+.sv-ar-kicker { font-size: max(11px, 3cqw); font-weight: 800; line-height: 1.15; color: rgb(255 255 255 / .8); }
+.sv-ar-cabeca { display: grid; grid-template-columns: 24cqw minmax(0, 1fr); align-items: center; gap: 4cqw; }
+.sv-ar-capa-wrap { width: 24cqw; height: 24cqw; transform-origin: 50% 50%; }
+.sv-ar-cena .sv-ar-capa { display: grid; width: 100%; height: 100%; border-radius: 2.4cqw; object-fit: cover;
+  font-size: 11cqw; box-shadow: 0 2.8cqw 7cqw rgb(0 0 0 / .45); }
+.sv-ar-cena .sv-ar-nome { height: 24cqw; align-content: safe center; font-size: calc(10.4cqw * var(--e, 1));
+  line-height: .94; font-weight: 900; letter-spacing: -.04em; color: #fff; transform-origin: 0 50%; }
+
+/* Grade 6×8 = 48 pílulas representando os plays da vida. */
+.sv-ar-grade { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(6, 1fr);
+  gap: 2.1cqw; height: 47cqw; padding: 3.2cqw 0; border-top: 1px solid rgb(255 255 255 / .2);
+  border-bottom: 1px solid rgb(255 255 255 / .2); overflow: hidden; }
+.sv-ar-casa { display: block; border-radius: 99px; background: rgb(255 255 255 / .18); }
+.sv-ar-casa.sv-ar-dele { background: #ffd23f; }
+/* Cursor único do laço contínuo: invisível na base (.quieto, reduced-motion e .sv-foto). */
+.sv-ar-cursor { position: absolute; top: 1.4cqw; bottom: 1.4cqw; left: 0; width: 11cqw; border-radius: 99px;
+  background: none; box-shadow: inset 0 0 0 .55cqw rgb(255 210 63 / .78); opacity: 0; pointer-events: none; }
+
+.sv-ar-cena .sv-ar-frase { font-size: 7.8cqw; line-height: .98; font-weight: 900; letter-spacing: -.035em;
+  color: #ffd23f; text-wrap: balance; }
+
+.sv-ar-fatos { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid rgb(255 255 255 / .22);
+  border-bottom: 1px solid rgb(255 255 255 / .18); }
+.sv-ar-fato { display: grid; gap: .4cqw; min-width: 0; padding: 2.2cqw 3cqw 2.2cqw 0; }
+.sv-ar-fato:nth-child(even) { padding-right: 0; padding-left: 3cqw; border-left: 1px solid rgb(255 255 255 / .16); }
+.sv-ar-fato:nth-child(n+3) { border-top: 1px solid rgb(255 255 255 / .16); }
+.sv-ar-fato dt { font-size: max(11px, 2.9cqw); font-weight: 700; line-height: 1.15; color: rgb(255 255 255 / .78); }
+.sv-ar-fato dd { font-size: 5.6cqw; line-height: 1.04; font-weight: 900; letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums; color: #fff; overflow-wrap: anywhere; }
+
+.sv-cena.sv-ar-cena .sv-nota { left: 6cqw; right: 6cqw; bottom: 2.5cqw; line-height: 1.16; }
+.sv-cena.sv-ar-cena.sv-ar-com-marca .sv-nota { bottom: calc(4.5cqw + 44px); }
+
+/* ==========================================================================
+   3. Relógio (--dur-story: 11s, tinta #0c0b10 — nunca verde!)
+   ========================================================================== */
+.st-player .st.su-story.st-mundo.sv.s-relogio { --dur-story: 11s; --st-borda: #0c0b10; background: #0c0b10; }
+
+.sv-rl-cena :is(p) { margin: 0; padding: 0; }
+.sv-rl-corpo { position: absolute; inset: 20cqw 6cqw max(12cqw, calc(4.5cqw + 27px)); display: flex; flex-direction: column;
+  justify-content: space-between; gap: 3.2cqw; color: #fff; }
+.sv-rl-kicker { font-size: max(11px, 3cqw); font-weight: 800; line-height: 1.15; color: rgb(255 255 255 / .78); }
+
+.sv-rl-hero { position: relative; min-height: 36cqw; display: flex; align-items: flex-end; }
+/* Visor de 00h–23h: existe apenas durante o movimento; invisível no quadro final, pausa e foto. */
+.sv-rl-visor { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 3cqw; opacity: 0; visibility: hidden; pointer-events: none; }
+.sv-rl-rolo-hora { --sv-rl-hh: 26cqw; height: var(--sv-rl-hh); }
+.sv-rl-rolo-hora > div { translate: 0 calc(23 * -1 * var(--sv-rl-hh)); }
+.sv-rl-rolo-hora b { height: var(--sv-rl-hh); font-size: 27cqw; line-height: var(--sv-rl-hh); font-weight: 900;
+  letter-spacing: -.05em; font-variant-numeric: tabular-nums; color: #fff; }
+.sv-rl-rolo-turno { --sv-rl-th: 7.4cqw; height: var(--sv-rl-th); text-align: right; }
+.sv-rl-rolo-turno > div { translate: 0 calc(3 * -1 * var(--sv-rl-th)); }
+.sv-rl-rolo-turno b { height: var(--sv-rl-th); font-size: 5.8cqw; line-height: var(--sv-rl-th); font-weight: 900;
+  letter-spacing: -.03em; color: rgb(255 255 255 / .84); }
+
+.sv-rl-pico-bloco { width: 100%; display: grid; gap: 1.4cqw; }
+.sv-rl-cena .sv-rl-pico-hora { font-size: 27cqw; line-height: .84; font-weight: 900; letter-spacing: -.05em;
+  font-variant-numeric: tabular-nums; color: #fff; transform-origin: 0 50%; }
+.sv-rl-pico-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1cqw 2.4cqw; }
+.sv-rl-cena .sv-rl-pico-titulo { font-size: 7.4cqw; line-height: 1; font-weight: 900; letter-spacing: -.035em; color: #ffd23f; }
+.sv-rl-cena .sv-rl-dia { font-size: max(13px, 3.8cqw); line-height: 1.2; font-weight: 700; color: rgb(255 255 255 / .84); }
+.sv-rl-dia strong { color: #fff; font-weight: 900; }
+
+.sv-rl-grafico { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3cqw; padding-top: 2cqw; }
+.sv-rl-col { height: 100%; display: grid; grid-template-rows: 1fr auto auto; justify-items: center;
+  align-items: center; gap: 1.5cqw; min-width: 0; }
+.sv-rl-tag { display: inline-flex; align-items: center; justify-content: center; min-height: 5.6cqw; padding: 0 2.4cqw;
+  border-radius: 99px; font-size: 2.8cqw; line-height: 1; font-weight: 900; letter-spacing: .04em;
+  text-transform: uppercase; color: #0c0b10; background: #fff; }
+
+.sv-rl-trilho { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center;
+  justify-content: flex-end; gap: 3cqw; padding: 1.6cqw 0 2cqw; border-bottom: 1px solid rgb(255 255 255 / .2); }
+.sv-rl-barra { display: block; width: 14cqw; height: max(6cqw, calc(var(--sv-rl-v, 0) * (100% - 11cqw))); border-radius: 99px;
+  background: var(--sv-rl-c, var(--logo-2)); transform-origin: 50% 100%; }
+.sv-rl-zero .sv-rl-barra { height: 3cqw; opacity: .28; }
+.sv-rl-pico .sv-rl-barra { box-shadow: 0 0 0 .75cqw #0c0b10, 0 0 0 1.45cqw #fff; }
+
+.sv-rl-pct { font-size: 4.8cqw; line-height: 1; font-weight: 900; letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums; color: #fff; }
+.sv-rl-zero .sv-rl-pct { color: rgb(255 255 255 / .68); }
+.sv-rl-nome { max-width: 100%; font-size: max(11px, 2.9cqw); line-height: 1.1; font-weight: 700;
+  color: rgb(255 255 255 / .82); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.sv-cena.sv-rl-cena .sv-nota { left: 6cqw; right: 6cqw; bottom: 2.5cqw; line-height: 1.18; }
+
+/* ==========================================================================
+   4. Top músicas (--dur-story: 12s, cobre chapado --campo-media #542514)
+   ========================================================================== */
+.st-player .st.su-story.st-mundo.sv.s-top_musicas { --dur-story: 12s; --st-borda: var(--campo-media); background: var(--campo-media); }
+.st-mundo.sv.s-top_musicas .st-marca { left: 6cqw; right: 6cqw; bottom: 2.5cqw; justify-content: space-between; gap: 2.4cqw; }
+
+.sv-tm-cena :is(h2, h3, p, ol, li) { margin: 0; padding: 0; list-style: none; }
+.sv-tm-corpo { position: absolute; inset: 20cqw 6cqw 11cqw; display: flex; flex-direction: column;
+  justify-content: flex-start; gap: 3cqw; color: #fff; }
+.sv-tm-com-marca .sv-tm-corpo { bottom: max(13.5cqw, calc(4.5cqw + 44px)); }
+.sv-tm-so-uma .sv-tm-corpo { justify-content: center; gap: 5cqw; }
+
+.sv-tm-topo { display: grid; gap: .6cqw; }
+.sv-tm-kicker { font-size: max(11px, 3cqw); font-weight: 800; line-height: 1.15; color: rgb(246 239 226 / .84); }
+.st-mundo .sv-tm-titulo { font-size: 13.5cqw; line-height: .88; font-weight: 900; letter-spacing: -.045em; color: #fff; }
+
+.sv-tm-um { display: grid; gap: 2.6cqw; }
+.sv-tm-palco { display: grid; grid-template-columns: 52cqw minmax(0, 1fr); align-items: center; gap: 3.5cqw; }
+.sv-tm-so-uma .sv-tm-palco { grid-template-columns: 56cqw minmax(0, 1fr); }
+
+.sv-tm-disco { position: relative; width: 52cqw; height: 34cqw; }
+.sv-tm-so-uma .sv-tm-disco { width: 56cqw; height: 38cqw; }
+.sv-tm-cena .sv-tm-capa-um { position: relative; z-index: 2; display: grid; width: 34cqw; height: 34cqw;
+  font-size: 14cqw; border-radius: 2.4cqw; object-fit: cover; box-shadow: 0 3.2cqw 8.5cqw rgb(0 0 0 / .48); }
+.sv-tm-so-uma .sv-tm-capa-um { width: 38cqw; height: 38cqw; font-size: 16cqw; }
+
+/* Vinil estilizado chapado (zero foto borrada, zero brilho): sai por `translate` e gira por `rotate`. */
+.sv-tm-vinil { --sv-tm-vinil-x: 18cqw; position: absolute; top: 1.5cqw; left: 1.5cqw; z-index: 1; width: 31cqw; height: 31cqw; border-radius: 50%;
+  translate: var(--sv-tm-vinil-x) 0; background: #0c0b10;
+  box-shadow:
+    inset 0 0 0 1.4cqw #1a1822,
+    inset 0 0 0 2.6cqw #0c0b10,
+    inset 0 0 0 4.2cqw #1a1822,
+    inset 0 0 0 5.4cqw #0c0b10,
+    inset 0 0 0 7cqw #1a1822,
+    inset 0 0 0 8.2cqw #0c0b10,
+    0 2.4cqw 6cqw rgb(0 0 0 / .42); }
+.sv-tm-so-uma .sv-tm-vinil { --sv-tm-vinil-x: 19.6cqw; top: 1.8cqw; left: 1.8cqw; width: 34.4cqw; height: 34.4cqw; }
+.sv-tm-vinil::before { content: ''; position: absolute; inset: 10.2cqw; border-radius: 50%; background: #f6efe2;
+  border: 1.2cqw solid var(--campo-media); box-shadow: inset 0 0 0 2.7cqw #f6efe2, inset 0 0 0 3.8cqw #0c0b10; }
+.sv-tm-so-uma .sv-tm-vinil::before { inset: 11.4cqw; }
+/* Marca geométrica no rótulo creme: torna o giro contínuo legível sem brilho nem degradê. */
+.sv-tm-vinil::after { content: ''; position: absolute; top: 50%; left: 50%; width: 3.4cqw; height: .75cqw;
+  translate: 1.3cqw -50%; border-radius: 99px; background: var(--campo-media); }
+
+.sv-tm-plays-bloco { display: grid; justify-items: start; gap: .4cqw; min-width: 0; }
+.sv-tm-rolo { --sv-tm-rh: 12.6cqw; height: var(--sv-tm-rh); }
+.sv-tm-num-longo .sv-tm-rolo { --sv-tm-rh: min(9.6cqw, calc(46cqw / var(--sv-tm-digitos))); }
+.sv-tm-rolo > div { translate: 0 calc((var(--sv-tm-n, 1) - 1) * -1 * var(--sv-tm-rh)); }
+.sv-tm-rolo b { height: var(--sv-tm-rh); font-size: var(--sv-tm-rh); line-height: var(--sv-tm-rh); font-weight: 900;
+  letter-spacing: -.045em; font-variant-numeric: tabular-nums; color: #f6efe2; }
+.sv-tm-plays-un { font-size: max(12px, 3.6cqw); line-height: 1.1; font-weight: 800; color: rgb(246 239 226 / .88); }
+
+.sv-tm-um-meta { display: grid; gap: .6cqw; min-width: 0; }
+.sv-tm-cena .sv-tm-um-nome { height: 11.4cqw; align-content: safe end; font-size: calc(6.2cqw * var(--e, 1));
+  line-height: 1.02; font-weight: 900; letter-spacing: -.03em; color: #fff; }
+.sv-tm-so-uma .sv-tm-um-nome { height: 16cqw; font-size: calc(8.4cqw * var(--e, 1)); }
+.sv-tm-cena .sv-tm-um-artista { font-size: max(13px, 3.8cqw); line-height: 1.15; font-weight: 700; color: #f6efe2;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.sv-tm-seguintes { display: grid; gap: 1.6cqw; border-top: 1px solid rgb(255 255 255 / .22); padding-top: 2.2cqw; }
+.sv-tm-cena .sv-tm-seguir { font-size: max(11px, 3cqw); font-weight: 800; line-height: 1.1; color: rgb(246 239 226 / .84); }
+.sv-tm-lista { display: grid; gap: 1.2cqw; }
+.sv-tm-lista li { display: grid; grid-template-columns: 5.4cqw 9.5cqw minmax(0, 1fr) auto; align-items: center;
+  gap: 2.4cqw; padding-top: 1.2cqw; }
+.sv-tm-lista li + li { border-top: 1px solid rgb(255 255 255 / .14); }
+.sv-tm-rank { font-size: 3.2cqw; font-weight: 800; font-variant-numeric: tabular-nums; color: rgb(246 239 226 / .78); }
+.sv-tm-cena .sv-tm-mini-capa { display: grid; width: 9.5cqw; height: 9.5cqw; font-size: 4.4cqw;
+  border-radius: 1.4cqw; object-fit: cover; box-shadow: 0 1.2cqw 3.2cqw rgb(0 0 0 / .36); }
+.sv-tm-meta { display: grid; gap: .2cqw; min-width: 0; }
+.sv-tm-meta b { font-size: 4cqw; line-height: 1.1; font-weight: 900; letter-spacing: -.02em; color: #fff;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sv-tm-meta small { font-size: max(11px, 3.1cqw); line-height: 1.15; font-weight: 700; color: rgb(246 239 226 / .84);
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sv-tm-qtd { font-style: normal; font-size: 3.5cqw; font-weight: 900; font-variant-numeric: tabular-nums;
+  color: #f6efe2; white-space: nowrap; }
+
+@media (forced-colors: active) {
+  .sv-rl-tag, .sv-ar-casa.sv-ar-dele { forced-color-adjust: none; border: 1px solid CanvasText; }
+}
+
+/* ==========================================================================
+   Movimento (somente com prefers-reduced-motion: no-preference e fora de .quieto)
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  /* --- Top artistas (12s; quadro final <= 7,49s; laço 8,4–12,0s) --- */
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-ta-cena .sv-ta-topo { animation: sv-ta-surge .48s 0s var(--sai) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-ta-cena .sv-ta-item:not(.sv-ta-fica) {
+    visibility: visible;
+    animation: sv-ta-passa var(--sv-ta-dur-passa) calc(var(--sv-ta-k) * var(--sv-ta-passo)) var(--sai) both;
+  }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-ta-cena .sv-ta-item.sv-ta-fica {
+    animation: sv-ta-fica-entra var(--sv-ta-entra-dur) var(--sv-ta-entra-ini) var(--sai) both;
+  }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-ta-cena .sv-ta-item:not(.sv-ta-fica) .sv-ta-nome > span {
+    animation: sv-ta-nome-passa var(--sv-ta-dur-passa) calc(var(--sv-ta-k) * var(--sv-ta-passo)) var(--sai) both;
+  }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-ta-cena .sv-ta-item.sv-ta-fica .sv-ta-nome > span {
+    animation:
+      sv-ta-nome-fica .75s var(--sv-ta-entra-ini) var(--sai) both,
+      sv-ta-nome-laco 3.6s var(--sv-ta-laco) ease-in-out infinite;
+  }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-ta-cena .sv-ta-lista li {
+    animation: sv-ta-surge .48s calc(var(--sv-ta-lista-ini) + var(--sv-ta-k) * var(--sv-ta-lista-passo)) var(--sai) both;
+  }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-ta-cena .sv-nota { animation: sv-ta-surge .4s var(--sv-ta-nota-ini) var(--sai) both; }
+
+  /* --- Artista da vida (11s; quadro final <= 7,05s; laço 7,4–11,0s) --- */
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-ar-cena .sv-ar-kicker { animation: sv-ar-surge .42s 0s var(--sai) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-ar-cena .sv-ar-capa-wrap { animation: var(--sv-ar-anim-capa); }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-ar-cena .sv-ar-nome { animation: sv-ar-nome-assenta .85s .05s var(--sai) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-ar-cena .sv-ar-casa:not(.sv-ar-dele) { animation: sv-ar-casa-calma .28s var(--sv-ar-atraso) ease-out both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-ar-cena .sv-ar-casa.sv-ar-dele { animation: sv-ar-casa-acende .32s var(--sv-ar-atraso) var(--salta) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-ar-cena .sv-ar-frase { animation: sv-ar-frase-entra .55s var(--sv-ar-frase-ini) var(--sai) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-ar-cena .sv-ar-fatos { animation: sv-ar-surge .55s var(--sv-ar-fatos-ini) var(--sai) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-ar-cena .sv-nota { animation: sv-ar-surge .4s var(--sv-ar-nota-ini) var(--sai) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-ar-cena .sv-ar-cursor { animation: sv-ar-varredura 3.6s var(--sv-ar-laco) ease-in-out infinite; }
+
+  /* --- Relógio (11s; quadro final <= 7,15s; laço 7,4–11,0s) --- */
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-rl-cena .sv-rl-kicker { animation: sv-rl-surge .4s 0s var(--sai) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-rl-cena .sv-rl-visor { animation: sv-rl-visor-vis calc(var(--sv-rl-rolo-dur) + .1s) var(--sv-rl-rolo-ini) linear both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-rl-cena .sv-rl-rolo-hora > div { animation: sv-rl-rola-hora var(--sv-rl-rolo-dur) var(--sv-rl-rolo-ini) steps(24, jump-none) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-rl-cena .sv-rl-rolo-turno > div { animation: sv-rl-rola-turno var(--sv-rl-rolo-dur) var(--sv-rl-rolo-ini) steps(4, jump-none) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-rl-cena .sv-rl-pico-hora { animation: sv-rl-pico-crava .65s var(--sv-rl-pico-ini) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-rl-cena .sv-rl-pico-meta { animation: sv-rl-surge .55s var(--sv-rl-texto-ini) var(--sai) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-rl-cena .sv-rl-pico .sv-rl-tag { animation: sv-rl-tag-entra .48s calc(var(--sv-rl-pico-ini) + .15s) var(--salta) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-rl-cena .sv-rl-col:not(.sv-rl-zero) .sv-rl-barra {
+    animation:
+      sv-rl-barra-cresce var(--sv-rl-passo-turno) var(--sv-rl-turno-ini) var(--sai) both,
+      sv-rl-barra-pulsa 3.6s var(--sv-rl-laco-atraso) ease-in-out infinite;
+  }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-rl-cena .sv-rl-col.sv-rl-zero .sv-rl-barra {
+    animation: sv-rl-barra-cresce .55s var(--sv-rl-turno-ini) var(--sai) both;
+  }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-rl-cena .sv-rl-pct { animation: sv-rl-surge .45s calc(var(--sv-rl-pct-ini) + var(--sv-rl-k) * .06s) var(--sai) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-rl-cena .sv-rl-nome { animation: sv-rl-surge .42s calc(var(--sv-rl-rolo-ini) + var(--sv-rl-k) * .08s) var(--sai) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-rl-cena .sv-nota { animation: sv-rl-surge .4s var(--sv-rl-nota-ini) var(--sai) both; }
+
+  /* --- Top músicas (12s; quadro final <= 6,50s; disco gira contínuo) --- */
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-tm-cena .sv-tm-topo { animation: sv-tm-surge .55s 0s var(--sai) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-tm-cena .sv-tm-capa-um { animation: sv-tm-capa-entra .9s var(--sv-tm-capa-ini) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-tm-cena .sv-tm-vinil {
+    animation:
+      sv-tm-vinil-sai .9s var(--sv-tm-vinil-ini) var(--sai) both,
+      sv-tm-gira 3.6s var(--sv-tm-laco) linear infinite;
+  }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-tm-cena .sv-tm-plays-bloco { animation: sv-tm-surge .45s var(--sv-tm-rolo-ini) var(--sai) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-tm-cena .sv-tm-um-meta { animation: sv-tm-surge .55s 2s var(--sai) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-tm-cena .sv-tm-seguir { animation: sv-tm-surge .42s var(--sv-tm-seguir-ini) var(--sai) both; }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-tm-cena .sv-tm-lista li {
+    animation: sv-tm-surge .55s calc(var(--sv-tm-lista-ini) + var(--sv-tm-k) * var(--sv-tm-lista-passo)) var(--sai) both;
+  }
+  .st-slot.ativo:not(.quieto) .sv-cena.sv-tm-cena:not(.sv-tm-um-play) .sv-tm-rolo > div {
+    animation: sv-tm-rola var(--sv-tm-rolo-dur) var(--sv-tm-rolo-ini) var(--sv-tm-curva) both;
+  }
+}
+
+/* ---------- Keyframes: Top artistas ---------- */
+@keyframes sv-ta-surge {
+  from { opacity: 0; translate: 0 3cqw; }
+}
+/* 0%->20% e 80%->100% têm a mesma fração (20% de 1,40 s = 0,28 s): um empurra o outro sem buraco. */
+@keyframes sv-ta-passa {
+  0% { translate: 0 100%; visibility: hidden; }
+  20%, 80% { translate: 0 0; visibility: visible; }
+  100% { translate: 0 -100%; visibility: hidden; }
+}
+@keyframes sv-ta-fica-entra {
+  from { translate: 0 100%; visibility: hidden; }
+  to { translate: 0 0; visibility: visible; }
+}
+@keyframes sv-ta-nome-passa {
+  0% { translate: 56cqw 0; }
+  22% { translate: 0 0; }
+  80% { translate: -4cqw 0; }
+  100% { translate: -56cqw 0; }
+}
+@keyframes sv-ta-nome-fica {
+  from { translate: 56cqw 0; }
+  to { translate: 0 0; }
+}
+@keyframes sv-ta-nome-laco {
+  0%, 100% { translate: 0 0; }
+  25% { translate: -10cqw 0; }
+  75% { translate: 10cqw 0; }
+}
+
+/* ---------- Keyframes: Artista da vida ---------- */
+@keyframes sv-ar-surge {
+  from { opacity: 0; translate: 0 3cqw; }
+}
+@keyframes sv-ar-capa-entra {
+  from { opacity: 0; translate: -6cqw 0; scale: .92; }
+}
+@keyframes sv-ar-capa-pulo {
+  0%, 100% { scale: 1; }
+  40% { scale: 1.075; }
+  72% { scale: .985; }
+}
+@keyframes sv-ar-nome-assenta {
+  0% { opacity: 0; scale: 1.38; translate: 0 4cqw; }
+  30% { opacity: 1; }
+  100% { opacity: 1; scale: 1; translate: 0 0; }
+}
+@keyframes sv-ar-casa-calma {
+  from { opacity: 0; scale: .6; }
+}
+@keyframes sv-ar-casa-acende {
+  0% { opacity: 0; scale: .55; }
+  65% { opacity: 1; scale: 1.14; }
+  100% { opacity: 1; scale: 1; }
+}
+@keyframes sv-ar-frase-entra {
+  0% { opacity: 0; translate: 0 3.2cqw; scale: .96; }
+  100% { opacity: 1; translate: 0 0; scale: 1; }
+}
+@keyframes sv-ar-varredura {
+  0% { opacity: 0; translate: -14cqw 0; }
+  14% { opacity: 1; }
+  86% { opacity: 1; }
+  100% { opacity: 0; translate: 92cqw 0; }
+}
+
+/* ---------- Keyframes: Relógio ---------- */
+@keyframes sv-rl-surge {
+  from { opacity: 0; translate: 0 2.8cqw; }
+}
+@keyframes sv-rl-visor-vis {
+  0% { opacity: 0; visibility: visible; }
+  6%, 94% { opacity: 1; visibility: visible; }
+  99% { opacity: 0; visibility: visible; }
+  100% { opacity: 0; visibility: hidden; }
+}
+@keyframes sv-rl-rola-hora {
+  from { translate: 0 0; }
+  to { translate: 0 calc(23 * -1 * var(--sv-rl-hh)); }
+}
+@keyframes sv-rl-rola-turno {
+  from { translate: 0 0; }
+  to { translate: 0 calc(3 * -1 * var(--sv-rl-th)); }
+}
+@keyframes sv-rl-pico-crava {
+  0% { opacity: 0; scale: 1.24; }
+  36% { opacity: 1; scale: .96; }
+  70% { scale: 1.02; }
+  100% { opacity: 1; scale: 1; }
+}
+@keyframes sv-rl-tag-entra {
+  0% { opacity: 0; translate: 0 2cqw; scale: .82; }
+  100% { opacity: 1; translate: 0 0; scale: 1; }
+}
+@keyframes sv-rl-barra-cresce {
+  from { scale: 1 0; }
+  to { scale: 1 1; }
+}
+@keyframes sv-rl-barra-pulsa {
+  0%, 100% { scale: 1 1; }
+  45% { scale: 1 var(--sv-rl-pulso, 1.04); }
+  75% { scale: 1 .985; }
+}
+
+/* ---------- Keyframes: Top músicas ---------- */
+@keyframes sv-tm-surge {
+  from { opacity: 0; translate: 0 3cqw; }
+}
+@keyframes sv-tm-capa-entra {
+  0% { opacity: 0; translate: 58cqw 0; scale: .92; animation-timing-function: cubic-bezier(.22, 1.22, .36, 1); }
+  25% { opacity: 1; }
+  70% { opacity: 1; translate: -1.4cqw 0; scale: 1.02; animation-timing-function: ease-out; }
+  100% { opacity: 1; translate: 0 0; scale: 1; }
+}
+@keyframes sv-tm-vinil-sai {
+  0% { opacity: 0; translate: 0 0; }
+  22% { opacity: 1; }
+  100% { opacity: 1; translate: var(--sv-tm-vinil-x, 18cqw) 0; }
+}
+@keyframes sv-tm-gira {
+  from { rotate: 0deg; }
+  to { rotate: 360deg; }
+}
+@keyframes sv-tm-rola {
+  from { translate: 0 0; }
+  to { translate: 0 calc((var(--sv-tm-n, 1) - 1) * -1 * var(--sv-tm-rh)); }
+}

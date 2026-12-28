@@ -94,8 +94,14 @@ export const fmtPct = (fracao, casas = 0) => `${fmtNum(fracao * 100, casas)}%`;
 
 // As datas chegam em ISO local ("2019-12-31T21:00:36"): lidas pelo texto, sem fuso do navegador.
 export function mesAno(iso) {
+  if (!iso) return '';
   const [ano, mes] = iso.slice(0, 7).split('-');
   return `${MESES[Number(mes) - 1]}/${ano}`;
+}
+export function periodoTexto(inicio, fim) {
+  if (!inicio || !fim) return 'Histórico completo';
+  const de = mesAno(inicio), ate = mesAno(fim);
+  return de === ate ? de : `${de} → ${ate}`;
 }
 export function dataBr(iso) {
   const [ano, mes, dia] = iso.slice(0, 10).split('-');
@@ -210,9 +216,6 @@ export function eras(anos, generoDe = new Map()) {
   const veredito = prontas.length <= 1 ? 'fiel' : prontas.length <= 3 ? 'mudou' : 'camaleao';
   return { lista: prontas, veredito };
 }
-
-// Identifica uma lista de eras: os títulos da IA só valem para as eras que os pediram.
-export const assinaturaEras = (lista) => lista.map((e) => `${e.tipo}:${e.rotulo}`).join('|');
 
 const nomeEra = (e) => (e.tipo === 'genero' ? e.rotulo : `a era ${e.rotulo}`);
 export const VEREDITO_ERAS = {

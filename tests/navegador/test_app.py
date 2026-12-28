@@ -75,7 +75,7 @@ def test_menos_movimento_troca_direto(nova_pagina, site_url):
 
 
 REVELACOES = {
-    'wrapped': ['intro', 'artista', 'eras', 'recorde', 'arquetipo'],
+    'wrapped': ['intro', 'artista', 'recorde', 'arquetipo'],
     'match': ['dueto'],
     'batalha': ['medalhas'],
 }
@@ -310,22 +310,11 @@ def test_stories_da_dupla_cabem_com_nomes_longos(
     expect(player).to_be_visible(timeout=TEMPO)
     player.focus()
     player.press(' ')
-    fora = """() => { const p = [...document.querySelectorAll('.st-player')].find((e) => e.offsetParent);
-      const f = p.querySelector('.st-slot.ativo').getBoundingClientRect(), tipo = p.querySelector('.st-slot.ativo section').className;
-      return [...p.querySelectorAll('.st-slot.ativo *')].filter((e) => {
-        if (e.childElementCount || !e.textContent.trim() || e.closest('.st-avatares')) return false;
-        const b = e.getBoundingClientRect();
-        return b.width && Math.max(f.top - b.top, b.bottom - f.bottom, f.left - b.left, b.right - f.right) > 1;
-      }).map((e) => `${tipo}: ${e.textContent.trim().slice(0, 20)}`); }"""
-    sobre_o_contador = """() => { const p = [...document.querySelectorAll('.st-player')].find((e) => e.offsetParent);
-      const c = p.querySelector('.st-contador').getBoundingClientRect(), s = p.querySelector('.st-slot.ativo');
-      if (!s.querySelector('.st-cabe')) return [];
-      return [...s.querySelectorAll('.st-conteudo *')].filter((e) => !e.childElementCount && e.textContent.trim()
-        && e.getBoundingClientRect().width && e.getBoundingClientRect().top < c.bottom - 1).map((e) => 'sob o contador: ' + e.textContent.trim().slice(0, 20)); }"""
+    medir = Path(__file__).with_name('medir_textos.js').read_text(encoding='utf-8')
     ruins = []
     for _ in range(int(player.locator('.st-contador').inner_text().split('/')[1])):
         pagina.wait_for_timeout(250)
-        ruins += pagina.evaluate(fora) + pagina.evaluate(sobre_o_contador)
+        ruins += player.evaluate(medir, 'moldura')
         player.press('ArrowRight')
     assert ruins == []
 
@@ -454,6 +443,53 @@ def test_salvar_este_story_baixa_png_1080x1920(page, site_url, modo):
     largura, altura = int.from_bytes(png[16:20], 'big'), int.from_bytes(png[20:24], 'big')
     assert largura == 1080 and abs(altura - 1920) <= 2, (largura, altura)
     assert re.fullmatch(r'syncup-story-[\w-]+\.png', baixou.value.suggested_filename)
+
+
+@pytest.mark.parametrize(
+    'modo, tipo', [('dupla', 'em_comum'), ('dupla', 'relogios'), ('wrapped', 'eras')]
+)
+def test_foto_da_cena_no_celular(nova_pagina, site_url, modo, tipo):
+    pagina = nova_pagina(viewport={'width': 390, 'height': 844})
+    player = _abrir_exemplo(pagina, site_url, modo)
+    if modo == 'wrapped':
+        # As capas do exemplo acrescentam a trilha e remontam o player. Pause o definitivo.
+        expect(player.locator('.st-slot .s-trilha')).to_have_count(1, timeout=TEMPO)
+    player.press(' ')
+    expect(player).to_have_class(re.compile(r'\bpausado\b'))
+    indice = player.locator(f'.s-{tipo}').evaluate(
+        "s => [...s.closest('.st-player').querySelectorAll('.st-slot')].indexOf(s.closest('.st-slot'))"
+    )
+    player.press('Home')
+    for _ in range(indice):
+        player.press('ArrowRight')
+    story = player.locator(f'.st-slot.ativo .s-{tipo}')
+    expect(story.locator('.sv-cena')).to_be_visible()
+    # Inspeciona a cópia usada no PNG e detecta até mutações temporárias no original.
+    foto = story.evaluate("""async original => {
+      const { fotoDoStory } = await import('/app/js/stories/foto.js');
+      await document.fonts.ready;
+      await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      let mudou = false;
+      const observador = new MutationObserver(() => { mudou = true; });
+      observador.observe(original, { subtree: true, attributes: true, childList: true, characterData: true });
+      const promessa = fotoDoStory(original);
+      const copia = document.querySelector('.sv-foto .st-slot.ativo.quieto section');
+      const controles = copia.querySelectorAll('button, a, [data-interativo], .st-controles, .pc-faixa').length;
+      const png = await promessa;
+      observador.disconnect();
+      const imagem = await createImageBitmap(png);
+      const assinatura = [...new Uint8Array(await png.slice(0, 8).arrayBuffer())];
+      const resultado = { assinatura, largura: imagem.width, altura: imagem.height, controles, mudou,
+        ativo: original.isConnected && original.matches('.st-slot.ativo section') };
+      imagem.close();
+      return resultado;
+    }""")
+    assert bytes(foto['assinatura']) == b'\x89PNG\r\n\x1a\n'
+    assert (foto['largura'], foto['altura']) == (1080, 1920)
+    assert foto['controles'] == 0
+    assert foto['ativo'] and not foto['mudou']
+    expect(story).to_be_visible()
+    expect(pagina.locator('.sv-foto')).to_have_count(0)
 
 
 def test_dupla_copia_a_playlist_comum(page, site_url):

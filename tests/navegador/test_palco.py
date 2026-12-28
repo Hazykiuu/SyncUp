@@ -3,6 +3,7 @@
 import base64
 import json
 import re
+from pathlib import Path
 
 import pytest
 from playwright.sync_api import expect
@@ -119,25 +120,12 @@ def test_pc_e_celular_deitado_sem_palco(nova_pagina, site_url, tamanho):
     assert pagina.evaluate('history.state') is None
 
 
-# Cada texto solto do story contra cada controle do palco: [] = nada embaixo de nada.
-SOB_CONTROLES = """() => {
-  const d = document.querySelector('dialog.pc[open]'), caixa = (e) => e.getBoundingClientRect();
-  // Só a altura das letras: a caixa da linha tem folga em cima e embaixo.
-  const letras = (e) => { const r = caixa(e), h = Math.min(r.height, parseFloat(getComputedStyle(e).fontSize) * .8), m = (r.height - h) / 2;
-    return { left: r.left, right: r.right, top: r.top + m, bottom: r.bottom - m }; };
-  const controles = [...d.querySelectorAll('.st-controles button:not(.st-passo), .pc-faixa')].filter((e) => caixa(e).width);
-  const textos = [...d.querySelectorAll('.st-slot.ativo *')].filter((e) => !e.childElementCount && e.textContent.trim() && caixa(e).width);
-  return textos.flatMap((t) => controles.filter((c) => {
-    const a = letras(t), b = caixa(c);
-    return a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
-  }).map((c) => `${t.textContent.trim().slice(0, 24)} sob ${c.className}`)); }"""
-
-
 @pytest.mark.parametrize('tamanho', [(360, 640), (390, 664), (390, 844)])
 def test_nada_sob_os_botoes(nova_pagina, site_url, tamanho):
     pagina = _abrir(nova_pagina, site_url, viewport={'width': tamanho[0], 'height': tamanho[1]})
     player = pagina.locator('dialog.pc .st-player')
     total = int(player.locator('.st-contador').inner_text().split('/')[1])
+    medir = Path(__file__).with_name('medir_textos.js').read_text(encoding='utf-8')
     ruins = []
     for k in range(total):
         player.press('Home')
@@ -147,7 +135,7 @@ def test_nada_sob_os_botoes(nova_pagina, site_url, tamanho):
         if toque.count():
             toque.click()
         pagina.wait_for_timeout(120)
-        ruins += [f'{k + 1}: {r}' for r in pagina.evaluate(SOB_CONTROLES)]
+        ruins += [f'{k + 1}: {r}' for r in player.evaluate(medir, 'controles')]
     assert ruins == []
 
 

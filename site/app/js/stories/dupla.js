@@ -1,9 +1,10 @@
 // Stories da Dupla, desenhados a partir de `dupla` (JSON da ponte), na moldura do Wrapped.
 // Cor com significado fixo: verde = pessoa A, violeta = pessoa B, rosa = os dois juntos (sintonia).
 import { html, useContext, useEffect, useRef, useState } from 'preact-htm';
-import { aprox, dataBr, faixaEmComum, fmtNum, fraseEmComum, frasePosicao, fraseRelogios, mesAno, NOTA_APROX, textoCents } from './logica.js';
-import { Barras3D, Capa, Contador, doSpotify, Entra, FraseCtx, LOGO, Revelacao, Slide, Suspense, useCaber, useCaberCaixa, useCapa, useFixo } from './slides.js';
-import { EmComumPiloto, RelogiosPiloto } from './piloto.js'; // piloto descartável
+import { aprox, dataBr, faixaEmComum, fmtNum, fraseEmComum, frasePosicao, NOTA_APROX, periodoTexto, textoCents } from './logica.js';
+import { Barras3D, Capa, Contador, doSpotify, Entra, FraseCtx, LOGO, Revelacao, Slide, Suspense, useCaber, useCaberCaixa, useCapa, useFixo } from './base.js';
+import { EmComum } from './cenas/em-comum.js';
+import { Relogios } from './cenas/relogios.js';
 
 const Nomes = ({ d }) => html`<span class="st-a">${d.a.nome}</span> + <span class="st-b">${d.b.nome}</span>`;
 const plural = (n, um, varios) => `${fmtNum(n)} ${n === 1 ? um : varios}`;
@@ -19,40 +20,8 @@ function Abertura({ d, ativo, i }) {
       <p class="mn-numero" data-digitos=${String(pct).length}>${revelado ? html`<${Contador} valor=${pct} ativo=${ativo} />` : pct}<small>%</small></p>
       <p class="mn-rotulo">de escuta em comum · ${textoCents(d.match)}</p>
       <h3 ref=${nomes} class="mn-nomes"><${Nomes} d=${d} /></h3>
-      <p class="mn-frase"><mark>${fraseEmComum(d.match)}</mark> ${plural(d.total_comuns, 'artista', 'artistas')} em comum · ${mesAno(d.inicio)} → ${mesAno(d.fim)}</p>
+      <p class="mn-frase"><mark>${fraseEmComum(d.match)}</mark> ${plural(d.total_comuns, 'artista', 'artistas')} em comum · ${periodoTexto(d.inicio, d.fim)}</p>
       <p class="mn-nota">Conta só o que vocês ouviram neste período.</p>`} />`;
-}
-
-// Barras-pílula 3D lado a lado na mesma escala, com capa nítida e fios de encarte.
-function EmComum({ d, ativo, i }) {
-  const maximo = Math.max(1, ...d.em_comum.flatMap((c) => [c.plays_a, c.plays_b]));
-  const capaSpotify = d.em_comum.map((c) => useCapa(c, 'artista')?.url).find(doSpotify);
-  const medida = useRef(null);
-  useCaber(medida, [d, capaSpotify]);
-  const linha = (nome, plays, lado, k) => html`<div class=${`mn-par ${lado}`}>
-    <span class="mn-trilho">${plays > 0 && html`<i style=${{ '--valor': (plays / maximo).toFixed(4), '--k': k }}></i>`}</span>
-    <span class="mn-par-meta"><small>${nome}</small> <em>${fmtNum(plays)}</em></span></div>`;
-  return html`<${Slide} tipo="em_comum" classe="st-duo st-mundo st-cabe" capa=${capaSpotify} i=${i}>
-    <span ref=${medida} hidden></span>
-    <h3 class="mn-comum-titulo">
-      <b><${Contador} valor=${d.total_comuns} ativo=${ativo} /></b>
-      <span>${d.total_comuns === 1 ? 'artista em comum' : 'artistas em comum'}</span>
-    </h3>
-    <ol class="mn-comuns">${d.em_comum.map((c, k) => html`
-      <li class="mn-comum-item" style=${{ '--k': k }}>
-        <div class="mn-comum-cabeca">
-          <${Capa} item=${c} tipo="artista" classe="mn-comum-capa" />
-          <div class="mn-comum-nome">
-            <span class="mn-faixa-num">0${k + 1}</span>
-            <b>${c.nome}</b>
-          </div>
-        </div>
-        <div class="mn-comum-barras">
-          ${linha(d.a.nome, c.plays_a, 'a', k)}${linha(d.b.nome, c.plays_b, 'b', k)}
-        </div>
-      </li>`)}</ol>
-    <p class="mn-nota mn-fade">Plays de cada um, no período comparado.</p>
-  <//>`;
 }
 
 const SuspenseFrente = ({ d, i }) => html`<${Suspense} tipo="suspense_frente"
@@ -111,40 +80,6 @@ function Apresentar({ d, i }) {
       </li>`;
     })}</ol>
     <p class="mn-nota mn-fade">Sugestões de artistas que não aparecem no período do outro.</p>
-  <//>`;
-}
-
-// Um relógio de 24 h com as duas pessoas: por hora, a barra de A e a de B lado a lado.
-function RelogioDuplo({ a, b }) {
-  const ponto = (h, r) => { const ang = (h / 24) * 2 * Math.PI - Math.PI / 2; return [100 + r * Math.cos(ang), 100 + r * Math.sin(ang)]; };
-  const barras = (pessoa, lado, desvio) => {
-    const maior = Math.max(...pessoa.plays_por_hora) || 1;
-    return pessoa.plays_por_hora.map((v, h) => {
-      const [x1, y1] = ponto(h + desvio, 40), [x2, y2] = ponto(h + desvio, 40 + 50 * (v / maior));
-      return html`<line class=${`${lado}${h === pessoa.pico_hora ? ' pico' : ''}`} style=${{ '--i': h }} x1=${x1} y1=${y1} x2=${x2} y2=${y2} />`;
-    });
-  };
-  return html`<svg class="st-relogio st-relogio-duplo" viewBox="0 0 200 200" aria-hidden="true">
-    <circle cx="100" cy="100" r="34" class="st-relogio-centro" />
-    ${barras(a, 'a', -0.2)}${barras(b, 'b', 0.2)}
-    ${[0, 6, 12, 18].map((h) => { const [x, y] = ponto(h, 98); return html`<text x=${x} y=${y + 3}>${h}h</text>`; })}
-  </svg>`;
-}
-
-function Relogios({ d, i }) {
-  const medida = useRef(null);
-  useCaber(medida, [d]);
-  const pico = (pessoa, lado) => html`<div class=${`mn-relogio-pico ${lado}`}>
-    <span class=${`mn-pilula-mini ${lado}`} aria-hidden="true"></span>
-    <small class=${`st-${lado}`}>${pessoa.nome}</small>
-    <b class="mn-pico-hora">${pessoa.pico_hora}h</b>
-    <span class="mn-pico-rotulo">pico de escuta</span>
-  </div>`;
-  return html`<${Slide} tipo="relogios" classe="st-duo st-mundo st-cabe" i=${i}>
-    <span ref=${medida} hidden></span>
-    <h3 class="mn-s-titulo">${fraseRelogios(d.a.pico_hora, d.b.pico_hora)}</h3>
-    <div class="mn-relogio-palco"><${RelogioDuplo} a=${d.a} b=${d.b} /></div>
-    <div class="mn-relogio-picos mn-fade">${pico(d.a, 'a')}${pico(d.b, 'b')}</div>
   <//>`;
 }
 
@@ -230,7 +165,7 @@ function Poster({ d, ativo, i }) {
   useCaber(medida, [d, frase]);
   return html`<${Slide} tipo="poster" classe="st-duo st-mundo" faixa=${faixaEmComum(d.match)} i=${i}>
     <span ref=${medida} hidden></span>
-    <${Entra} i=${0} tag="p" classe="mn-poster-topo"><b>SyncUp</b> · ${mesAno(d.inicio)} → ${mesAno(d.fim)}<//>
+    <${Entra} i=${0} tag="p" classe="mn-poster-topo"><b>SyncUp</b> · ${periodoTexto(d.inicio, d.fim)}<//>
     <${Entra} i=${1} classe="mn-poster-capa">
       <${Barras3D} alturas=${LOGO.map(([h]) => h)} />
       <p class="mn-poster-pct" data-digitos=${String(pct).length}><${Contador} valor=${pct} ativo=${ativo} /><small>%</small></p>
@@ -255,6 +190,6 @@ function Poster({ d, ativo, i }) {
 }
 
 export const SLIDES_DUPLA = {
-  abertura: Abertura, em_comum: EmComumPiloto, suspense_frente: SuspenseFrente, frente: Frente, apresentar: Apresentar, relogios: RelogiosPiloto,
+  abertura: Abertura, em_comum: EmComum, suspense_frente: SuspenseFrente, frente: Frente, apresentar: Apresentar, relogios: Relogios,
   suspense_sintonia: SuspenseSintonia, sintonia: Sintonia, suspense_musica: SuspenseMusica, sintonia_musica: SintoniaMusica, poster: Poster,
 };

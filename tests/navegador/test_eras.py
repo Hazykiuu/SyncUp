@@ -59,20 +59,20 @@ def _story_das_eras(page, site_url, tmp_path):
     player.press('Home')
     for _ in range(tipos.index('eras')):
         player.press('ArrowRight')
-    story = player.locator('.st-slot.ativo .s-eras')
-    # Revela pelo toque; se os 2,4 s da revelação automática já passaram, ele não está mais lá.
-    story.evaluate(
-        "s => s.classList.contains('mn-revelado') || s.querySelector('.mn-toque').click()"
-    )
-    expect(story).to_have_class(re.compile(r'\bmn-revelado\b'))
-    return story
+    cena = player.locator('.st-slot.ativo .s-eras .sv-eras')
+    expect(cena).to_be_visible()
+    return cena
 
 
 def test_eras_com_generos_da_ia(page, site_url, tmp_path):
     pedidos = []
+    rotas = []
 
     def responder(rota):
-        if not rota.request.url.endswith('/generos'):  # a linha do arquétipo: aqui, sem IA
+        caminho = rota.request.url.rsplit('/', 1)[-1]
+        if caminho != 'frase-arquetipo':
+            rotas.append(caminho)
+        if caminho != 'generos':
             rota.fulfill(status=503, body='{}')
             return
         artistas = json.loads(rota.request.post_data)['artistas']
@@ -88,52 +88,17 @@ def test_eras_com_generos_da_ia(page, site_url, tmp_path):
 
     page.route(PROXY, responder)
     story = _story_das_eras(page, site_url, tmp_path)
-    expect(story).to_contain_text('Seu gosto mudou')
-    expect(story).to_contain_text('2 eras: de trap a dream pop.')
-    expect(story.locator('.mn-era')).to_have_count(2)
-    expect(story).to_contain_text('Gêneros estimados por IA')
-    assert (
-        len(pedidos) == 1 and pedidos[0][0] == 'Banda Trap'
-    )  # um pedido, os mais ouvidos primeiro
+    expect(story.locator('.sv-fica-cor')).to_have_text('dream pop')
+    expect(story.locator('.sv-pilha li')).to_contain_text('trap')
+    expect(story.locator('.sv-veredito')).to_contain_text('Seu gosto mudou')
+    expect(story.locator('.sv-nota')).to_contain_text('Gêneros estimados por IA')
+    assert rotas == ['generos']  # nenhuma chamada a /titulos-eras
+    assert pedidos[0][0] == 'Banda Trap'  # os mais ouvidos primeiro
 
 
 def test_eras_sem_ia_usam_o_artista(page, site_url, tmp_path):
     page.route(PROXY, lambda rota: rota.fulfill(status=503, body='{}'))
     story = _story_das_eras(page, site_url, tmp_path)
-    expect(story).to_contain_text('a era Banda Trap')
-    expect(story).to_contain_text('a era Banda Dream')
+    expect(story.locator('.sv-fica-cor')).to_have_text('Banda Dream')
+    expect(story.locator('.sv-pilha li')).to_contain_text('Banda Trap')
     expect(story).not_to_contain_text('Gêneros estimados por IA')
-
-
-def test_eras_com_titulos_da_ia(page, site_url, tmp_path):
-    pedidos = []
-
-    def responder(rota):
-        url = rota.request.url
-        if url.endswith('/generos'):
-            artistas = json.loads(rota.request.post_data)['artistas']
-            generos = [{'artista': a, 'genero': GENEROS[a], 'confianca': 'alta'} for a in artistas]
-            corpo = {'generos': generos}
-        elif url.endswith('/titulos-eras'):
-            pedidos.append(json.loads(rota.request.post_data)['eras'])
-            corpo = {
-                'titulos': ['"Madrugadas de trap"', 'Dream pop']
-            }  # o 2º é o rótulo: descartado
-        else:
-            rota.fulfill(status=503, body='{}')
-            return
-        rota.fulfill(status=200, content_type='application/json', body=json.dumps(corpo))
-
-    page.route(PROXY, responder)
-    story = _story_das_eras(page, site_url, tmp_path)
-    primeira, segunda = story.locator('.mn-era').nth(0), story.locator('.mn-era').nth(1)
-    expect(primeira.locator('b')).to_have_text('Madrugadas de trap')
-    expect(primeira.locator('.mn-era-linha')).to_have_text('trap · Banda Trap')
-    expect(segunda.locator('b')).to_have_text('dream pop')  # sem título: como sempre
-    expect(story).to_contain_text('Gêneros e títulos estimados por IA')
-    assert pedidos == [
-        [
-            {'rotulo': 'trap', 'tipo': 'genero', 'artistas': ['Banda Trap', 'Outra Trap']},
-            {'rotulo': 'dream pop', 'tipo': 'genero', 'artistas': ['Banda Dream']},
-        ]
-    ]

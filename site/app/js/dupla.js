@@ -567,7 +567,6 @@ function trilhaDupla(r, apresentar) {
     frente: favoritos,
     apresentar: apresentar.map((p) => ({ artista: p.artista })),
     relogios: comuns.slice(1, 2),
-    sintonia: juntos,
     sintonia_musica: juntos,
     poster: comuns.slice(0, 1),
   };
@@ -600,8 +599,11 @@ function duplaJson(r) {
     const topo = r.perfis[i].top_artistas[0];
     return topo ? { nome: topo[0], plays: topo[1], posicao_no_outro: posicoes[1 - i].get(topo[0]) ?? null, ...extraArtista(topo[0]) } : null;
   };
-  const apresentar = [r.perfis[0].nome, r.perfis[1].nome].flatMap((de) => r.ponte.filter((l) => l[0] === de).slice(0, 2)
-    .map(([d, para, artista, plays, , link]) => ({ de: d, para, artista, plays, link, ...extraArtista(artista) })));
+  const [nomeA, nomeB] = r.perfis.map((p) => p.nome);
+  // O lado vem do histórico de origem, mesmo quando os nomes coincidem.
+  const apresentar = [[ra, rb, nomeA, nomeB, 'a'], [rb, ra, nomeB, nomeA, 'b']].flatMap(([origem, destino, de, para, lado]) =>
+    [...origem].filter(([k]) => !destino.has(k)).sort(([, x], [, y]) => y - x).slice(0, 2)
+      .map(([artista, plays]) => ({ de, para, artista, plays, link: linkSpotify(artista), lado, ...extraArtista(artista) })));
   return {
     a: pessoa(r.perfis[0], r._bruto[0]),
     b: pessoa(r.perfis[1], r._bruto[1]),

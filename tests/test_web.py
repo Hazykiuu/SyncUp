@@ -64,7 +64,15 @@ def test_tokens_do_nucleo_iguais_aos_do_site() -> None:
 
 
 @pytest.mark.parametrize(
-    'arquivo', ['estilo.css', 'app/app.css', 'app/nucleo.css', 'app/stories.css']
+    'arquivo',
+    [
+        'estilo.css',
+        'app/app.css',
+        'app/nucleo.css',
+        'app/stories.css',
+        'app/palco.css',
+        'app/stories-vivos.css',
+    ],
 )
 def test_todo_hover_do_site_so_vale_com_mouse(arquivo: str) -> None:
     """R2-13: no toque, um :hover solto fica preso até a pessoa tocar em outro lugar."""

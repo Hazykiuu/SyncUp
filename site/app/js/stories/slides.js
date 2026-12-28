@@ -1,284 +1,26 @@
-// Slides novos do Wrapped ("Capa Viva" + "Liquid Glass"), desenhados a partir de `dados`.
-import { createContext, html, useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact-htm';
+// Cenas do Wrapped, desenhadas a partir dos dados do histórico.
+import { html, useContext, useEffect, useRef, useState } from 'preact-htm';
+import { Intro } from './cenas/intro.js';
+import { Primeira } from './cenas/primeira.js';
+import { TopArtistas } from './cenas/top-artistas.js';
+import { Artista } from './cenas/artista.js';
+import { Relogio } from './cenas/relogio.js';
+import { TopMusicas } from './cenas/top-musicas.js';
+import { Recorde } from './cenas/recorde.js';
+import { Eras } from './cenas/eras.js';
 import { AVISO_ARQUETIPOS } from '../calculo.js';
 import {
-  ajustarCor, CORES_PADRAO, coresVivas, corReserva, dataBr, descobertasCurta, fmtNum, fmtPct, fraseConstancia, fraseRecorde,
-  fraseRepeticao, fraseSequencia, habitoDestaque, hashNome, mesAno, NOTA_APROX, aprox, eras, VEREDITO_ERAS, duelo, assinaturaEras, cemiterio,
+  dataBr, descobertasCurta, fmtNum, fmtPct, fraseConstancia,
+  fraseSequencia, habitoDestaque, periodoTexto, aprox, duelo, cemiterio,
 } from './logica.js';
-
-// Capas que já chegaram (Map chave → { url, link }), ou null com as capas desligadas.
-// Vêm do Spotify: pelas regras dele, a capa aparece nítida e inteira, sem blur nem texto por cima.
-export const CapasCtx = createContext(null);
-// Gêneros dos artistas pela IA (Map nome → gênero | null), ou null enquanto não chegam ou com a IA desligada.
-export const GenerosCtx = createContext(null);
-// Títulos das eras pela IA ({ assinatura, titulos }), ou null: sem eles, as eras ficam com o rótulo de sempre.
-export const TitulosErasCtx = createContext(null);
-// Frase da IA para o fim da Dupla e do Match (texto já com os nomes), ou null: fica só a frase fixa.
-export const FraseCtx = createContext(null);
-// Valor que chega depois (da IA) sem trocar o story que está na tela: só atualiza quando ele não está ativo.
-export function useFixo(valor, ativo) {
-  const foto = useRef(valor);
-  if (!ativo) foto.current = valor;
-  return foto.current;
-}
-export const chaveCapa = (item, tipo) => (tipo === 'faixa' ? item?.uri && `t:${item.uri}` : item?.nome && `a:${item.nome}`);
-// Capas de teste locais (?capas=teste), para treinar o layout sem rede.
-const CAPAS_TESTE = new URLSearchParams(location.search).get('capas') === 'teste';
-
-// Capa local estável por nome: a de teste e a do "Ver um exemplo" (artistas inventados não vão à rede).
-export const capaLocal = (item) => (item?.nome ? `fixtures/capas/capa-${(hashNome(item.nome) % 8) + 1}.jpg` : null);
-export const capaTeste = (item) => (CAPAS_TESTE ? capaLocal(item) : null);
-
-export function useCapa(item, tipo) {
-  const capas = useContext(CapasCtx);
-  if (capaTeste(item)) return { url: capaTeste(item) };
-  return capas?.get(chaveCapa(item, tipo)) || null;
-}
-
-// Regras do Spotify: com capa dele na tela, o logo oficial (kit de marca, fora da licença MIT) e,
-// quando o slide é de um item só, o link de volta. data-interativo: o toque não troca de story.
-export const doSpotify = (url) => /^https:\/\/[^/]*(scdn\.co|spotifycdn\.com)\//.test(url || '');
-
-// Cor média de uma imagem (16×16), já ajustada para fundo de story; null se a imagem não tiver CORS.
-// Usada aqui (fundo do slide) e no pôster.
-function pixels(img) {
-  try {
-    const c = Object.assign(document.createElement('canvas'), { width: 16, height: 16 }).getContext('2d', { willReadFrequently: true });
-    c.drawImage(img, 0, 0, 16, 16);
-    return c.getImageData(0, 0, 16, 16).data;
-  } catch { return null; } // imagem sem CORS: o canvas fica "sujo" e não deixa ler
-}
-export function corMedia(img) {
-  const px = pixels(img);
-  if (!px) return null;
-  const soma = [0, 0, 0];
-  for (let k = 0; k < px.length; k += 4) { soma[0] += px[k]; soma[1] += px[k + 1]; soma[2] += px[k + 2]; }
-  return ajustarCor(...soma.map((s) => s / 256));
-}
-// Luz ambiente: as duas cores vivas da capa ativa iluminam o fundo atrás do vidro (app.css). A cor vai para a
-// camada escondida e o data-luz troca qual aparece: só a opacidade anima. Sem CORS ou sem cor: as do SyncUp.
-// Só a cor sai da capa; a capa em si continua nítida.
-export function luzAmbiente(img) {
-  const px = pixels(img);
-  const [a, b] = px ? coresVivas(px) : CORES_PADRAO;
-  const raiz = document.documentElement;
-  const lado = raiz.dataset.luz === 'b' ? 'a' : 'b';
-  raiz.style.setProperty(`--luz-${lado}1`, `rgb(${a.join(' ')})`);
-  raiz.style.setProperty(`--luz-${lado}2`, `rgb(${b.join(' ')})`);
-  raiz.dataset.luz = lado;
-}
-export const Marca = ({ link }) => html`<div class="st-marca">
-  <img src="marcas/spotify-logo-branco.svg" alt="Spotify" width="80" height="22" />
-  ${link && html`<a class="st-spotify st-vidro" href=${link} target="_blank" rel="noopener" data-interativo>ABRIR NO SPOTIFY</a>`}
-</div>`;
-
-// Contador que sobe até o valor (menos movimento: valor final direto).
-export function Contador({ valor, casas = 0, ativo }) {
-  const [v, setV] = useState(ativo ? 0 : valor);
-  useEffect(() => {
-    if (!ativo || matchMedia('(prefers-reduced-motion: reduce)').matches) { setV(valor); return undefined; }
-    let quadro, inicio;
-    const passo = (t) => { inicio ??= t; const p = Math.min(1, (t - inicio) / 1200); setV(valor * (1 - (1 - p) ** 3)); if (p < 1) quadro = requestAnimationFrame(passo); };
-    quadro = requestAnimationFrame(passo);
-    return () => cancelAnimationFrame(quadro);
-  }, [ativo, valor]);
-  return html`<data value=${fmtNum(valor, casas)}>${fmtNum(v, casas)}</data>`; // a foto do story usa o valor final (<data>: nenhum CSS pega)
-}
-
-// Moldura comum: fundo em gradiente com a cor média da capa (--capa), lida de uma cópia escondida.
-// `cor` fixa a cor de partida (a Dupla usa rosa na sintonia) e `classe` acrescenta um tema (st-duo).
-export function Slide({ tipo, i, capa, link, cor: corInicial, classe = '', faixa, children }) {
-  const raiz = useRef(null);
-  const [cor, setCor] = useState(corInicial || corReserva(i));
-  const lerCor = (e) => {
-    const c = corMedia(e.target); if (c) setCor(c); // sem CORS: fica a cor de reserva
-    if (raiz.current?.closest('.st-slot.ativo')) luzAmbiente(e.target); // a capa do story na tela acende o fundo
-  };
-  return html`
-    <section ref=${raiz} class=${`su-story ativo st s-${tipo} ${classe}`} data-faixa=${faixa || undefined} style=${{ '--capa': cor.join(' ') }}>
-      <div class="st-fundo" aria-hidden="true">${capa && html`<img src=${capa} alt="" crossorigin="anonymous" onLoad=${lerCor} />`}</div>
-      <div class="st-veu" aria-hidden="true"></div>
-      <div class="st-conteudo">${children}${doSpotify(capa) && html`<${Marca} link=${link} />`}</div>
-    </section>`;
-}
-
-// Capa nítida, ou a "capa tipográfica" (inicial num quadrado de matiz estável) quando não há.
-export function Capa({ item, tipo, classe = '' }) {
-  const capa = useCapa(item, tipo), nome = item?.nome || '?';
-  return capa
-    ? html`<img class=${`st-capa ${classe}`} src=${capa.url} alt="" crossorigin="anonymous" />`
-    : html`<span class=${`st-capa st-capa-tipo ${classe}`} style=${{ '--hue': hashNome(nome) % 360 }} aria-hidden="true">${nome.slice(0, 1).toUpperCase()}</span>`;
-}
-
-export const Entra = ({ i, tag = 'div', classe = '', children }) => html`<${tag} class=${`entra ${classe}`} style=${{ '--i': i }}>${children}<//>`;
-
-// V2.0 ("mundo novo"): as 4 barras da logo em 3D. Cada barra é uma pílula com espessura (camadas em Z).
-export const LOGO = [[55, 'var(--logo-1)'], [100, 'var(--logo-2)'], [40, 'var(--logo-3)'], [75, 'var(--logo-4)']];
-const CAMADAS = 12;
-export function Barras3D({ alturas }) {
-  return html`<div class="mn-palco" aria-hidden="true"><div class="mn-grupo">${LOGO.map(([, cor], k) => html`
-    <div class="mn-barra" style=${{ '--x': (k - 1.5) * 17, '--h': alturas[k], '--c': cor }}>
-      ${Array.from({ length: CAMADAS }, (_, z) => html`<b style=${{ '--z': ((z - (CAMADAS - 1) / 2) * 0.8).toFixed(2) }}></b>`)}
-    </div>`)}</div></div>`;
-}
-
-// Pílula 3D parada (degraus do pódio, colunas do Wrapped): a mesma pilha de camadas das Barras3D, dentro de um elemento
-// .mn-pilula, que pinta a cor por --pc. Menos camadas que a logo, porque são várias na tela.
-export function Camadas({ n = 8 }) {
-  return html`<span class="mn-p3d" aria-hidden="true">${Array.from({ length: n }, (_, z) => html`<b style=${{ '--z': (z - (n - 1) / 2).toFixed(1) }}></b>`)}</span>`;
-}
-
-// Encolhe o texto (--e) até caber na própria caixa: nomes longos na pergunta e na revelação.
-export function useCaberCaixa(ref, deps) {
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    const ajustar = () => {
-      el.style.setProperty('--e', '1');
-      for (let e = 0.95; (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) && e >= 0.4; e -= 0.05) el.style.setProperty('--e', e.toFixed(2));
-    };
-    ajustar();
-    document.fonts?.ready.then(ajustar);
-    const obs = new ResizeObserver(ajustar); obs.observe(el);
-    return () => obs.disconnect();
-  }, deps);
-}
-
-// V2.0: revelação em dois tempos, num story só (nasceu na abertura da Dupla).
-// Suspense: preto, a pergunta gigante e as barras 3D girando. Revela sozinho depois de SUSPENSE_MS ou antes, com um toque
-// (sem pausar o player, que segue o relógio dele). Revelação: o campo de cor sobe de baixo para cima, a pergunta sai por
-// cima, as barras saltam como equalizador e assentam no desenho da logo; `revela(revelado)` desenha o que aparece depois.
-export const SUSPENSE_MS = 2400;
-export function Revelacao({ tipo, classe = '', faixa, i, ativo, capa, link, pergunta, deps, revela }) {
-  const [revelado, setRevelado] = useState(false);
-  const [alturas, setAlturas] = useState(LOGO.map(([h]) => h));
-  useEffect(() => {
-    if (!ativo || revelado) return undefined;
-    const t = setTimeout(() => setRevelado(true), SUSPENSE_MS);
-    return () => clearTimeout(t);
-  }, [ativo, revelado]);
-  useEffect(() => {
-    if (!revelado || matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    let n = 0;
-    const eq = setInterval(() => {
-      if (++n > 4) { clearInterval(eq); setAlturas(LOGO.map(([h]) => h)); return; }
-      setAlturas(LOGO.map(() => 20 + Math.random() * 80));
-    }, 140);
-    return () => clearInterval(eq);
-  }, [revelado]);
-  const titulo = useRef(null);
-  useCaberCaixa(titulo, deps);
-  return html`<${Slide} tipo=${tipo} classe=${`st-mundo mn-dois-tempos ${classe}${revelado ? ' mn-revelado' : ''}`} faixa=${faixa} i=${i} capa=${capa} link=${link}>
-    <div class="mn-campo" aria-hidden="true"></div>
-    <h2 ref=${titulo} class="mn-pergunta">${pergunta}</h2>
-    <${Barras3D} alturas=${alturas} />
-    <button type="button" class="mn-toque" onClick=${() => setRevelado(true)}><span>Toque para revelar</span></button>
-    <div class="mn-revela" aria-live="polite">${revela(revelado)}</div>
-  <//>`;
-}
-
-// Suspense curto entre stories (~3,6 s): pergunta gigante, barras 3D girando e toque para avançar.
-export function Suspense({ tipo, pergunta, alturas, classe = '', i, deps }) {
-  const titulo = useRef(null);
-  useCaberCaixa(titulo, deps);
-  return html`<${Slide} tipo=${tipo} classe=${`st-mundo mn-suspense ${classe}`} i=${i}>
-    <h2 ref=${titulo} class="mn-suspense-pergunta">${pergunta}</h2>
-    <${Barras3D} alturas=${alturas} />
-    <p class="mn-suspense-dica" aria-hidden="true">Toque para ver</p>
-  <//>`;
-}
-
-// V2.0: abertura do Wrapped em dois tempos, sempre no preto de respiro: "<nome>, quantas horas de música tem a sua vida?"
-// e, na revelação, as barras assentam e vêm o período, as horas gigantes e os dias.
-export function Intro({ d, ativo, i }) {
-  const dias = d.horas / 24, bloco = useRef(null);
-  useCaberCaixa(bloco, [d]);
-  return html`<${Revelacao} tipo="intro" classe="mn-intro" i=${i} ativo=${ativo} deps=${[d]}
-    pergunta=${`${d.nome}, quantas horas de música tem a sua vida?`}
-    revela=${(revelado) => html`<div ref=${bloco} class="mn-intro-bloco">
-      <span class="mn-kicker">SyncUp Wrapped · vida toda no ${d.aproximado ? 'Last.fm' : 'Spotify'}</span>
-      <p class="mn-intro-periodo">${mesAno(d.inicio)} → ${mesAno(d.fim)}</p>
-      <p class="mn-intro-horas"><b>${aprox(d.aproximado)}<${Contador} valor=${d.horas} ativo=${ativo && revelado} /></b><span>horas de música</span></p>
-      <p class="mn-intro-desc">Isso dá <strong>${fmtNum(dias, 1)} dias inteiros</strong> só de música, em ${fmtNum(d.dias_com_musica)} ${d.dias_com_musica === 1 ? 'dia' : 'dias'} com música.</p>
-      ${d.aproximado && html`<p class="mn-nota">${NOTA_APROX}</p>`}
-    </div>`} />`;
-}
-
-// V2.0: o artista da vida em dois tempos: "Quem mais tocou na sua vida?" no preto e, na revelação, o violeta sobe
-// com a capa nítida, o nome, as horas em dourado e os fatos. (Substitui o suspense separado de antes.)
-export function Artista({ d, ativo, i }) {
-  const a = d.artista_vida, capa = useCapa(a, 'artista'), nome = useRef(null);
-  useCaberCaixa(nome, [d]);
-  return html`<${Revelacao} tipo="artista" classe="mn-artista" faixa="alta" i=${i} ativo=${ativo} capa=${capa?.url} link=${capa?.link}
-    deps=${[]} pergunta="Quem mais tocou na sua vida?"
-    revela=${(revelado) => html`<div class="mn-artista-bloco">
-      <span class="mn-kicker">O artista da sua vida</span>
-      <div class="mn-artista-linha"><${Capa} item=${a} tipo="artista" classe="mn-artista-capa" /><h3 ref=${nome} class="mn-artista-nome">${a.nome}</h3></div>
-      <p class="mn-artista-horas"><b>${aprox(d.aproximado)}<${Contador} valor=${a.horas} ativo=${ativo && revelado} /></b><span>horas juntos</span></p>
-      <dl class="mn-artista-fatos">
-        <div><dt>plays</dt><dd>${fmtNum(a.plays)}</dd></div>
-        <div><dt>de tudo</dt><dd>${fmtPct(d.participacao_artista_vida)}</dd></div>
-        <div><dt>desde</dt><dd>${mesAno(d.descoberta_artista_vida)}</dd></div>
-      </dl>
-    </div>`} />`;
-}
+import {
+  Barras3D, Camadas, Capa, Contador, Entra, FraseCtx, Icone, LOGO, Revelacao,
+  Slide, doSpotify, useCaber, useCaberCaixa, useCapa, useFixo,
+} from './base.js';
+export * from './base.js';
+export { Intro, Primeira, TopArtistas, Artista, Relogio as RelogioSlide, TopMusicas, Recorde };
 
 export const Kicker = ({ i = 0, children }) => html`<${Entra} i=${i} tag="span" classe="st-kicker">${children}<//>`;
-const hora = (iso) => iso.slice(11, 16);
-
-// V2.0: a primeira música do histórico, capa grande nítida e a data num fio de encarte.
-export function Primeira({ d, i }) {
-  const m = d.primeira_musica, capa = useCapa(m, 'faixa'), nome = useRef(null);
-  useCaberCaixa(nome, [d]);
-  return html`<${Slide} tipo="primeira" classe="st-mundo" i=${i} capa=${capa?.url} link=${capa?.link}>
-    <span class="mn-kicker">Lá no começo</span>
-    <h3 class="mn-titulo">Tudo começou com</h3>
-    <${Capa} item=${m} tipo="faixa" classe="mn-primeira-capa" />
-    <h2 ref=${nome} class="mn-primeira-nome">${m.nome}</h2>
-    <p class="mn-primeira-artista">${m.artista}</p>
-    <p class="mn-fio">em ${dataBr(d.primeira_data)}, às ${hora(d.primeira_data)}</p>
-  <//>`;
-}
-
-// V2.4 (ideia do Smoothie Slider): o top 5 de artistas passa um por um, do 5º ao 1º, com o nome gigante atrás da foto
-// e o campo trocando de cor; o 1º fica. A lista de texto embaixo continua (é o que o leitor de tela lê).
-export function TopArtistas({ d, i }) {
-  const top = d.top_artistas.slice(0, 5), capa = top.map((a) => useCapa(a, 'artista')?.url).find(doSpotify);
-  const ordem = [...top].reverse(); // do 5º ao 1º: o 1º chega por último e fica
-  return html`<${Slide} tipo="top_artistas" classe="st-mundo mn-desfile-top" i=${i} capa=${capa}>
-    <span class="mn-kicker">Seu top 5 de todos os tempos</span>
-    <h3 class="mn-titulo-xl">Artistas</h3>
-    <div class="mn-desfile" aria-hidden="true">${ordem.map((a, k) => html`
-      <div class=${`mn-desfile-item${k === ordem.length - 1 ? ' fica' : ''}`} style=${{ '--k': k, '--c': `var(--logo-${((top.length - 1 - k) % 4) + 1})` }}>
-        <span class="mn-desfile-nome">${a.nome}</span>
-        <${Capa} item=${a} tipo="artista" classe="mn-desfile-foto" />
-        <span class="mn-desfile-pos">${top.length - k}º</span>
-      </div>`)}</div>
-    <ol class="mn-desfile-lista">${top.map((a, k) => html`<li style=${{ '--k': k }}><span class="mn-rank-num">0${k + 1}</span><b>${a.nome}</b><em>${aprox(d.aproximado)}${fmtNum(a.horas)} h</em></li>`)}</ol>
-  <//>`;
-}
-
-// V2.4 (ideia do Record Wall, no estilo do SyncUp): as capas chegam correndo, a nº 1 fica grande e o vinil sai de trás
-// dela e gira enquanto o story toca; embaixo, a estante com as lombadas nas cores da logo e as outras quatro capas.
-const LOMBADAS = [62, 80, 70, 88, 58, 76, 92, 66];
-export function TopMusicas({ d, i }) {
-  const top = d.top_musicas.slice(0, 5), capa = top.map((m) => useCapa(m, 'faixa')?.url).find(doSpotify);
-  const [um, ...resto] = top, rotulo = useCapa(um, 'faixa')?.url;
-  return html`<${Slide} tipo="top_musicas" classe="st-mundo mn-discos" i=${i} capa=${capa}>
-    <span class="mn-kicker">As que mais tocaram</span>
-    <h3 class="mn-titulo-xl">Músicas</h3>
-    <div class="mn-disco-um" aria-hidden="true">
-      <span class="mn-vinil" style=${rotulo ? { '--rotulo': `url("${rotulo}")` } : undefined}></span>
-      <${Capa} item=${um} tipo="faixa" classe="mn-disco-capa" />
-    </div>
-    <ol class="mn-discos-lista">${top.map((m, k) => html`
-      <li style=${{ '--k': k }}><span class="mn-rank-num">0${k + 1}</span><span class="mn-disco-meta"><b>${m.nome}</b><small>${m.artista}</small></span><em>${fmtNum(m.plays)}×</em></li>`)}</ol>
-    <div class="mn-estante" aria-hidden="true">
-      ${LOMBADAS.map((h, k) => html`<i class="mn-lombada" style=${{ '--h': h, '--k': k, '--c': `var(--logo-${(k % 4) + 1})` }}></i>`)}
-      ${resto.map((m, k) => html`<span class="mn-estante-capa" style=${{ '--k': k }}><${Capa} item=${m} tipo="faixa" /></span>`)}
-    </div>
-  <//>`;
-}
 
 // V2.0: ano a ano em pílulas 3D na cor das barras da logo; o ano de pico aceso, os outros mais apagados.
 export function Anos({ d, i }) {
@@ -350,54 +92,6 @@ export function Descobertas({ d, ativo, i }) {
       <p class="mn-frase-forte">${curta.frase}</p>`}
   <//>`;
 }
-
-// V2.0: o dia recorde em dois tempos: "Qual foi o seu dia mais musical?" no preto e, na revelação, o vinho sobe
-// com a data, as horas em rosa e a música repetida num fio de encarte.
-export function Recorde({ d, ativo, i }) {
-  const r = d.repeticao_dia, capa = useCapa(r, 'faixa'), bloco = useRef(null);
-  useCaberCaixa(bloco, [d]);
-  return html`<${Revelacao} tipo="recorde" classe="mn-recorde" faixa="boa" i=${i} ativo=${ativo} capa=${capa?.url} link=${capa?.link}
-    deps=${[]} pergunta="Qual foi o seu dia mais musical?"
-    revela=${(revelado) => html`<div ref=${bloco} class="mn-recorde-bloco">
-      <span class="mn-kicker">O dia mais musical</span>
-      <h3 class="mn-titulo">${dataBr(d.dia_recorde)}</h3>
-      <p class="mn-mega-bloco"><b class="mn-mega">${aprox(d.aproximado)}<${Contador} valor=${d.horas_dia_recorde} casas=${1} ativo=${ativo && revelado} /></b><span>horas em um único dia</span></p>
-      <p class="mn-frase-forte">${fraseRecorde(d.horas_dia_recorde)}</p>
-      ${d.artista_dia_recorde && html`<p class="mn-texto">Quem mais tocou: <strong>${d.artista_dia_recorde}</strong>.</p>`}
-      <div class="mn-fio mn-repeticao">
-        <${Capa} item=${r} tipo="faixa" classe="mn-repeticao-capa" />
-        <p>Em ${dataBr(d.data_repeticao_dia)}, <strong>${r.nome}</strong> (${r.artista}) tocou <strong>${fmtNum(r.plays)} vezes</strong>. ${fraseRepeticao(r.plays)}</p>
-      </div>
-    </div>`} />`;
-}
-
-// Relógio de 24 h: uma barra radial por hora, o pico em destaque.
-function Relogio({ plays, pico }) {
-  const maior = Math.max(...plays) || 1;
-  const ponto = (h, r) => { const a = (h / 24) * 2 * Math.PI - Math.PI / 2; return [100 + r * Math.cos(a), 100 + r * Math.sin(a)]; };
-  return html`<svg class="st-relogio" viewBox="0 0 200 200" aria-hidden="true">
-    <circle cx="100" cy="100" r="34" class="st-relogio-centro" />
-    ${plays.map((v, h) => {
-      const [x1, y1] = ponto(h, 40), [x2, y2] = ponto(h, 40 + 50 * (v / maior));
-      return html`<line class=${h === pico ? 'pico' : ''} style=${{ '--i': h }} x1=${x1} y1=${y1} x2=${x2} y2=${y2} />`;
-    })}
-    ${[0, 6, 12, 18].map((h) => { const [x, y] = ponto(h, 98); return html`<text x=${x} y=${y + 3}>${h}h</text>`; })}
-    <text x="100" y="105" class="st-relogio-pico">${pico}h</text>
-  </svg>`;
-}
-
-// V2.0: o relógio de 24 h no preto de respiro; os períodos do dia viram fatos de encarte.
-export function RelogioSlide({ d, i }) {
-  return html`<${Slide} tipo="relogio" classe="st-mundo" i=${i}>
-    <span class="mn-kicker">Seu relógio musical</span>
-    <h3 class="mn-titulo">Seu horário de pico: <span class="mn-num">${d.pico_hora}h</span></h3>
-    <div class="st-relogio-caixa"><${Relogio} plays=${d.plays_por_hora} pico=${d.pico_hora} /></div>
-    <dl class="mn-periodos">${Object.entries(d.periodos).map(([k, v]) => html`<div><dt>${k}</dt><dd>${fmtPct(v)}</dd></div>`)}</dl>
-    <p class="mn-nota">Dia favorito: ${d.dia_semana_favorito} · fuso ${d.fuso_horario}</p>
-  <//>`;
-}
-
-export const Icone = ({ id, classe = '' }) => html`<svg class=${`st-icone ${classe}`} viewBox="0 0 64 64" aria-hidden="true"><use href=${`icones/arquetipos.svg#${id}`} /></svg>`;
 
 // V2.0: a maior sequência em número gigante e a constância numa pílula 3D que enche.
 export function Maratona({ d, ativo, i }) {
@@ -500,53 +194,9 @@ export function Arquetipo({ d, ativo, i }) {
     </div>`} />`;
 }
 
-// Eras do gosto em dois tempos: "Seu gosto mudou?" no preto e, na revelação, o veredito e a linha do tempo das eras.
-// Os gêneros chegam da IA depois: enquanto o story está na tela ele não troca (fica com o que tinha ao abrir).
-const FAIXA_VEREDITO = { fiel: 'baixa', mudou: 'alta', camaleao: 'alta' };
-const periodo = (e) => (e.de === e.ate ? String(e.de) : `${e.de}–${String(e.ate).slice(2)}`);
-export function Eras({ d, ativo, i }) {
-  const generos = useFixo(useContext(GenerosCtx), ativo);
-  const { lista, veredito } = eras(d.anos, generos || undefined);
-  const t = useFixo(useContext(TitulosErasCtx), ativo);
-  const titulos = t && t.assinatura === assinaturaEras(lista) ? t.titulos : [];
-  const v = VEREDITO_ERAS[veredito], bloco = useRef(null);
-  useCaberCaixa(bloco, [d, lista.length, titulos]);
-  return html`<${Revelacao} tipo="eras" classe="mn-eras-slide" faixa=${FAIXA_VEREDITO[veredito]} i=${i} ativo=${ativo}
-    deps=${[]} pergunta="Seu gosto mudou?"
-    revela=${() => html`<div ref=${bloco} class="mn-eras-bloco">
-      <span class="mn-kicker">Suas eras</span>
-      <h3 class="mn-titulo">${v.titulo}</h3>
-      <p class="mn-frase-forte">${v.frase(lista)}</p>
-      ${lista.length > 1 && html`<ol class="mn-eras">${lista.map((e, k) => html`
-        <li class="mn-era" style=${{ '--k': k, '--c': `var(--logo-${(k % 4) + 1})` }}>
-          <span class="mn-era-anos">${periodo(e)}</span>
-          ${titulos[k] ? html`<span class="mn-era-nome"><b>${titulos[k]}</b><small class="mn-era-linha">${[e.rotulo, e.artistas[0]].filter(Boolean).join(' · ')}</small></span>` : html`
-            <span class="mn-era-nome"><b>${e.tipo === 'genero' ? e.rotulo : `a era ${e.rotulo}`}</b>${e.artistas.length ? html`<small>${e.artistas.join(' · ')}</small>` : ''}</span>`}
-        </li>`)}</ol>`}
-      ${lista.some((e) => e.tipo === 'genero') && html`<p class="mn-nota">${titulos.some(Boolean) ? "Gêneros e títulos" : "Gêneros"} estimados por IA a partir dos seus artistas mais ouvidos.</p>`}
-    </div>`} />`;
-}
-
 // Tamanho da fonte (cqw) pelo comprimento do texto: até `folga` caracteres usa o máximo; depois encolhe até o mínimo.
 // O texto ainda quebra a linha se precisar (nunca é cortado).
 const tamanho = (texto, max, min, folga) => `${Math.max(min, Math.min(max, (max * folga) / Math.max(folga, [...texto].length)))}cqw`;
-
-// Último story = o pôster que vai para o Instagram: termina com o convite para comparar no SyncUp.
-// Nomes muito longos: se o conteúdo não couber na altura do story, encolhe tudo por igual (--e) até caber.
-export function useCaber(ref, deps) {
-  useLayoutEffect(() => {
-    const c = ref.current?.closest('.st-conteudo');
-    if (!c) return undefined;
-    const ajustar = () => {
-      c.style.setProperty('--e', '1');
-      for (let e = 0.95; c.scrollHeight > c.clientHeight + 1 && e >= 0.5; e -= 0.05) c.style.setProperty('--e', e.toFixed(2));
-    };
-    ajustar();
-    const obs = new ResizeObserver(ajustar); obs.observe(c); for (const filho of c.children) obs.observe(filho); // filhos: o texto mudou de tamanho
-    document.fonts?.ready.then(ajustar);
-    return () => obs.disconnect();
-  }, deps);
-}
 
 // V2.0: o último story é a "Capa do disco" do Wrapped (as peças do pôster da Dupla, campo violeta com dourado):
 // nome, horas gigantes e, no encarte, o artista da vida e as 5 mais tocadas.
@@ -556,7 +206,7 @@ export function Resumo({ d, ativo, i }) {
   useCaber(medida, [d]);
   return html`<${Slide} tipo="resumo" classe="st-mundo s-poster" faixa="alta" i=${i} capa=${capa?.url} link=${capa?.link}>
     <span ref=${medida} hidden></span>
-    <${Entra} i=${0} tag="p" classe="mn-poster-topo"><b>SyncUp</b> · ${mesAno(d.inicio)} → ${mesAno(d.fim)}<//>
+    <${Entra} i=${0} tag="p" classe="mn-poster-topo"><b>SyncUp</b> · ${periodoTexto(d.inicio, d.fim)}<//>
     <${Entra} i=${1} classe="mn-poster-capa">
       <${Barras3D} alturas=${LOGO.map(([h]) => h)} />
       <h2 class="mn-poster-nomes">${d.nome}</h2>
@@ -594,7 +244,8 @@ export function Trilha({ d, i }) {
 }
 
 export const NOVOS = {
-  intro: Intro, primeira: Primeira, artista: Artista, top_artistas: TopArtistas, top_musicas: TopMusicas, trilha: Trilha,
-  anos: Anos, eras: Eras, duelo: Duelo, cemiterio: Cemiterio, descobertas: Descobertas, recorde: Recorde, relogio: RelogioSlide, maratona: Maratona,
-  fiel: Fiel, habitos: Habitos, arquetipo: Arquetipo, resumo: Resumo,
+  intro: Intro, primeira: Primeira, top_artistas: TopArtistas, artista: Artista, relogio: Relogio,
+  top_musicas: TopMusicas, recorde: Recorde, anos: Anos, eras: Eras, duelo: Duelo, maratona: Maratona,
+  cemiterio: Cemiterio, fiel: Fiel, descobertas: Descobertas, habitos: Habitos, trilha: Trilha,
+  arquetipo: Arquetipo, resumo: Resumo,
 };

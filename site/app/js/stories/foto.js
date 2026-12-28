@@ -2,7 +2,6 @@
 import { html, useEffect, useState } from 'preact-htm';
 import { compartilhar } from '../poster.js';
 
-const LARGURA = 1080;
 const quadro = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
 
 // Nome do arquivo pelo tipo do story (classe s-<tipo>): syncup-story-podio.png.
@@ -11,28 +10,51 @@ export function nomeDoArquivo(story) {
   return `syncup-story-${tipo.replace(/[^a-z0-9_-]/gi, '')}.png`;
 }
 
-// Estado final: revela a pergunta em dois tempos e termina as animações CSS (as infinitas seguem como estão).
-// O Contador (JS) sobe sozinho; na cópia da foto ele leva o valor final (<data value>).
-async function estadoFinal(story) {
-  const toque = story.querySelector('.mn-toque');
-  if (toque && !story.classList.contains('mn-revelado')) toque.click();
-  await quadro();
-  for (const a of story.getAnimations({ subtree: true })) {
-    if (a.effect?.getComputedTiming().endTime !== Infinity) a.finish();
+// A foto usa sua própria moldura 9:16, fora do palco (.pc). O player continua como estava.
+async function esperarImagens(copia) {
+  const imagens = [...copia.querySelectorAll('img')].map((img) => {
+    img.loading = 'eager';
+    if (img.decode) return img.decode().catch(() => {});
+    if (img.complete) return;
+    return new Promise((ok) => { img.onload = img.onerror = ok; });
+  });
+  let limite;
+  try {
+    await Promise.race([Promise.all(imagens), new Promise((ok) => { limite = setTimeout(ok, 2500); })]);
+  } finally {
+    clearTimeout(limite);
   }
-  await quadro();
 }
 
 export async function fotoDoStory(story) {
-  await estadoFinal(story);
-  const { domToBlob } = await import('../../vendor/modern-screenshot.mjs');
-  return domToBlob(story, {
-    scale: LARGURA / story.getBoundingClientRect().width,
-    type: 'image/png',
-    onCloneNode: (copia) => { for (const c of copia.querySelectorAll?.('data[value]') ?? []) c.textContent = c.value; },
-    // Na foto não entram botões nem links (não funcionam numa imagem).
-    filter: (n) => !(n instanceof Element && (n.matches('button, a, [data-interativo]'))),
-  });
+  const host = document.createElement('div');
+  host.setAttribute('aria-hidden', 'true');
+  host.style.cssText = 'position:fixed;left:-9999px;top:0;width:360px;height:640px;overflow:hidden;pointer-events:none;z-index:-1';
+  host.innerHTML = `<div class="su-stories su-js st-player sv-foto"><div class="su-stories-frame"><div class="st-slot ativo quieto"></div></div></div>`;
+  const copia = story.cloneNode(true);
+  Object.assign(copia.style, { width: '360px', height: '640px', margin: '0', overflow: 'hidden', borderRadius: '0' });
+  if (copia.matches('.mn-dois-tempos')) copia.classList.add('mn-revelado');
+  for (const cena of copia.querySelectorAll('.mn-dois-tempos')) cena.classList.add('mn-revelado');
+  for (const c of copia.querySelectorAll('data[value]')) c.textContent = c.value;
+  const interativos = 'button, a, [data-interativo]';
+  for (const el of copia.querySelectorAll(interativos)) el.remove();
+  host.querySelector('.st-slot').append(copia);
+  document.body.append(host);
+  try {
+    const { domToBlob } = await import('../../vendor/modern-screenshot.mjs');
+    await Promise.all([document.fonts?.ready, esperarImagens(copia)]);
+    await quadro();
+    for (const a of copia.getAnimations?.({ subtree: true }) ?? []) {
+      if (a.effect?.getComputedTiming().endTime === Infinity || !a.playbackRate) a.pause();
+      else a.finish();
+    }
+    return await domToBlob(copia, {
+      width: 360, height: 640, scale: 3, type: 'image/png',
+      filter: (n) => !(n instanceof Element && n.matches(interativos)),
+    });
+  } finally {
+    host.remove();
+  }
 }
 
 // `compacto` (faixa do palco): só o ícone, com nome acessível; o aviso cobre o story, então some em 5 s ou ao trocar de `story`.

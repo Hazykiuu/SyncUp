@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
-  ajustarCor, centsDe, correr, dataBr, duracaoMs, fmtNum, fmtPct, hashNome, inicial, mesAno, parar, pausado, player, relogio, restanteEm, textoCents,
+  ajustarCor, correr, dataBr, duracaoMs, fmtNum, fmtPct, hashNome, inicial, mesAno, periodoTexto, parar, pausado, player, relogio, restanteEm,
 } from '../../site/app/js/stories/logica.js';
 
 test('avança, volta e para no fim', () => {
@@ -115,19 +115,34 @@ test('pôster: texto longo corta com reticências', async () => {
 test('slides condicionais', async () => {
   const { tiposDoWrapped } = await import('../../site/app/js/stories/logica.js');
   const base = { anos: [{}, {}], quantidade_artistas: 300, habitos: { pulos: 0.2 } };
-  assert.equal(tiposDoWrapped(base).length, 15);
-  assert.equal(tiposDoWrapped(base)[tiposDoWrapped(base).indexOf('anos') + 1], 'eras'); // eras logo depois do ano a ano
-  assert.ok(!tiposDoWrapped(base).some((t) => t.startsWith('suspense_'))); // artista e arquétipo se revelam no próprio story
+  assert.deepEqual(tiposDoWrapped(base), [
+    'intro', 'primeira', 'top_artistas', 'artista', 'relogio', 'top_musicas', 'recorde',
+    'anos', 'eras', 'maratona', 'fiel', 'descobertas', 'habitos', 'arquetipo', 'resumo',
+  ]);
   const umAno = tiposDoWrapped({ ...base, anos: [{}] });
   assert.ok(!umAno.includes('anos') && !umAno.includes('eras') && umAno.includes('descobertas'));
   assert.ok(!tiposDoWrapped({ ...base, quantidade_artistas: 5 }).includes('descobertas'));
   assert.ok(!tiposDoWrapped({ ...base, habitos: { pulos: null, offline: null } }).includes('habitos'));
-  // "Sua trilha" só com as capas ligadas e pelo menos 9 músicas, logo depois do top músicas.
+  // "Sua trilha" só com as capas ligadas e pelo menos 9 músicas, antes do arquétipo.
   const nove = { ...base, top_musicas: Array(9).fill({}) };
   assert.ok(!tiposDoWrapped(nove).includes('trilha'));
-  const comCapas = tiposDoWrapped(nove, { capas: true });
-  assert.equal(comCapas[comCapas.indexOf('top_musicas') + 1], 'trilha');
+  const completo = {
+    ...nove, inicio: '2021-01-01', fim: '2023-12-31',
+    anos: [{ ano: 2021, top_artistas_era: [{ nome: 'Ana', plays: 50 }] }, { ano: 2022 }, { ano: 2023 }],
+  };
+  assert.deepEqual(tiposDoWrapped(completo, { capas: true }), [
+    'intro', 'primeira', 'top_artistas', 'artista', 'relogio', 'top_musicas', 'recorde',
+    'anos', 'eras', 'duelo', 'maratona', 'cemiterio', 'fiel', 'descobertas', 'habitos',
+    'trilha', 'arquetipo', 'resumo',
+  ]);
   assert.ok(!tiposDoWrapped({ ...base, top_musicas: [{}] }, { capas: true }).includes('trilha'));
+});
+
+test('a trilha do desfile começa pelo artista número 1 e inclui os três primeiros', async () => {
+  const { trilha } = await import('../../site/app/js/calculo.js');
+  const top = ['Ana', 'Bia', 'Cris', 'Duda'].map((nome) => ({ nome }));
+  const d = { top_artistas: top, top_musicas: [], anos: [], artista_vida: top[0], fiel: top[1] };
+  assert.deepEqual(trilha(d).slides.top_artistas, [{ artista: 'Ana' }, { artista: 'Bia' }, { artista: 'Cris' }]);
 });
 
 test('stories da dupla: quais entram e as frases', async () => {
@@ -135,14 +150,17 @@ test('stories da dupla: quais entram e as frases', async () => {
   const musica = { nome: 'Hit', artista: 'Ana', vezes: 2, minutos: 5 };
   const cheia = { em_comum: [{}], favoritos: [{}, {}], apresentar: [{}], sintonia: { momentos: 3, musica } };
   assert.deepEqual(tiposDaDupla(cheia), [
-    'abertura', 'em_comum', 'suspense_frente', 'frente', 'apresentar', 'relogios',
-    'suspense_sintonia', 'sintonia', 'suspense_musica', 'sintonia_musica', 'poster',
+    'abertura', 'em_comum', 'frente', 'apresentar', 'relogios', 'sintonia', 'sintonia_musica', 'poster',
+  ]);
+  assert.deepEqual(tiposDaDupla({ ...cheia, apresentar: [] }), [
+    'abertura', 'em_comum', 'frente', 'relogios', 'sintonia', 'sintonia_musica', 'poster',
   ]);
   // Sem nada em comum, sem ponte e sem sintonia calculada: fica o esqueleto.
   assert.deepEqual(tiposDaDupla({ em_comum: [], favoritos: [{}, null], apresentar: [], sintonia: null }), ['abertura', 'relogios', 'poster']);
-  // Sintonia calculada, mas nenhuma música ao mesmo tempo: só o suspense e a tela dos "quase juntos".
-  const quase = tiposDaDupla({ ...cheia, sintonia: { momentos: 0, musica: null } });
-  assert.ok(quase.includes('suspense_sintonia') && quase.includes('sintonia') && !quase.includes('suspense_musica') && !quase.includes('sintonia_musica'));
+  // Quase juntos: a sintonia aparece sozinha, sem a cena da música.
+  assert.deepEqual(tiposDaDupla({ ...cheia, sintonia: { momentos: 0, quase: 5, musica: null } }), [
+    'abertura', 'em_comum', 'frente', 'apresentar', 'relogios', 'sintonia', 'poster',
+  ]);
 
   assert.deepEqual([0, 0.199, 0.2, 0.299, 0.3, 0.399, 0.4, 0.93].map(faixaEmComum), ['baixa', 'baixa', 'media', 'media', 'boa', 'boa', 'alta', 'alta']);
   assert.deepEqual([0.15, 0.25, 0.35, 0.45].map(fraseEmComum), ['Cada um no seu som.', 'Alguns pontos em comum.', 'Bastante coisa em comum.', 'Na mesma trilha.']);
@@ -152,15 +170,6 @@ test('stories da dupla: quais entram e as frases', async () => {
   assert.equal(fraseRelogios(23, 0), 'Vocês ouvem no mesmo horário.'); // dá a volta no relógio
   assert.equal(fraseRelogios(9, 13), 'Horários parecidos.');
   assert.equal(fraseRelogios(9, 22), 'Cada um no seu turno.');
-});
-
-// O 73% da página inicial (index.html) mostra "−14 cents": o mesmo número sai daqui.
-test('cents da sintonia', () => {
-  assert.equal(centsDe(1), 0);
-  assert.equal(centsDe(0), -50);
-  assert.equal(centsDe(0.73), -14);
-  assert.equal(textoCents(0.73), '−14 cents');
-  assert.equal(textoCents(0.995), 'afinados');
 });
 
 test('duração dos stories lida do CSS: s, ms, decimal e padrão', () => {
@@ -224,34 +233,12 @@ test('piso dos desenhos da Batalha: valor maior que 0 sempre aparece; 0 não ace
   assert.equal(piso(64.2, 0.642, 0.05), 0.642);
 });
 
-test('duplaJson e pedidosCapasDupla anexam uri/faixa e ordenam pedidos sem duplicar', async () => {
-  const { compararDupla, pedidosCapasDupla, respostaDupla } = await import('../../site/app/js/dupla.js');
-  const col = (itens) => ({
-    utc: itens.map((x) => x.t), local: itens.map((x) => x.t), ms: itens.map(() => 180_000),
-    musica: itens.map((x) => x.m), artista: itens.map((x) => x.a), uri: itens.map((x) => x.u ?? null),
-    contadores: { recebidos: itens.length, podcasts: 0, ms_invalidos: 0, datas_invalidas: 0, metadados_invalidos: 0, various_artists_encontrados: 0, various_artists_descartados: 0, ignorados: 0, duplicados: 0, validos: itens.length },
-  });
-  const base = Date.UTC(2024, 5, 1, 12, 0, 0);
-  const ca = col([
-    { t: base, a: 'Banda Comum', m: 'Hit A', u: 'spotify:track:AAAAAAAAAAAAAAAAAAAAAA' },
-    { t: base + 60_000, a: 'Banda Comum', m: 'Hit A', u: 'spotify:track:AAAAAAAAAAAAAAAAAAAAAA' },
-    { t: base + 120_000, a: 'Solo A', m: 'Som A', u: 'spotify:track:BBBBBBBBBBBBBBBBBBBBBB' },
-  ]);
-  const cb = col([
-    { t: base + 30_000, a: 'Banda Comum', m: 'Hit A', u: 'spotify:track:AAAAAAAAAAAAAAAAAAAAAA' },
-    { t: base + 180_000, a: 'Solo B', m: 'Som B', u: 'spotify:track:CCCCCCCCCCCCCCCCCCCCCC' },
-  ]);
-  const { dupla } = respostaDupla(compararDupla(ca, cb, 'Ana', 'Bia'));
-  assert.equal(dupla.em_comum[0].faixa, 'Hit A');
-  assert.equal(dupla.em_comum[0].uri, 'spotify:track:AAAAAAAAAAAAAAAAAAAAAA');
-  assert.equal(dupla.sintonia.musica.uri, 'spotify:track:AAAAAAAAAAAAAAAAAAAAAA');
-  assert.equal(dupla.apresentar[0].uri, 'spotify:track:BBBBBBBBBBBBBBBBBBBBBB');
-  const pedidos = pedidosCapasDupla(dupla);
-  const chaves = pedidos.map((p) => `${p.tipo}:${p.item.uri || p.item.nome}`);
-  assert.equal(new Set(chaves).size, chaves.length);
-  assert.equal(pedidos[0].item.nome, 'Banda Comum');
-  assert.equal(pedidos.at(-1).tipo, 'faixa');
-  assert.equal(pedidos.at(-1).item.uri, 'spotify:track:AAAAAAAAAAAAAAAAAAAAAA');
+test('mês e período respeitam datas ausentes e evitam repetir o mesmo mês', () => {
+  assert.equal(mesAno(null), '');
+  assert.equal(mesAno(''), '');
+  assert.equal(periodoTexto(null, null), 'Histórico completo');
+  assert.equal(periodoTexto('2023-12-01', '2023-12-31'), 'dez/2023');
+  assert.equal(periodoTexto('2023-12-31', '2024-01-01'), 'dez/2023 → jan/2024');
 });
 
 test('eras do gosto: anos seguidos de mesmo gênero viram uma era, e o veredito conta as eras', async () => {

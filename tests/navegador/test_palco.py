@@ -3,6 +3,7 @@
 import base64
 import json
 import re
+from pathlib import Path
 
 import pytest
 from playwright.sync_api import expect
@@ -119,25 +120,12 @@ def test_pc_e_celular_deitado_sem_palco(nova_pagina, site_url, tamanho):
     assert pagina.evaluate('history.state') is None
 
 
-# Cada texto solto do story contra cada controle do palco: [] = nada embaixo de nada.
-SOB_CONTROLES = """() => {
-  const d = document.querySelector('dialog.pc[open]'), caixa = (e) => e.getBoundingClientRect();
-  // Só a altura das letras: a caixa da linha tem folga em cima e embaixo.
-  const letras = (e) => { const r = caixa(e), h = Math.min(r.height, parseFloat(getComputedStyle(e).fontSize) * .8), m = (r.height - h) / 2;
-    return { left: r.left, right: r.right, top: r.top + m, bottom: r.bottom - m }; };
-  const controles = [...d.querySelectorAll('.st-controles button:not(.st-passo), .pc-faixa')].filter((e) => caixa(e).width);
-  const textos = [...d.querySelectorAll('.st-slot.ativo *')].filter((e) => !e.childElementCount && e.textContent.trim() && caixa(e).width);
-  return textos.flatMap((t) => controles.filter((c) => {
-    const a = letras(t), b = caixa(c);
-    return a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
-  }).map((c) => `${t.textContent.trim().slice(0, 24)} sob ${c.className}`)); }"""
-
-
 @pytest.mark.parametrize('tamanho', [(360, 640), (390, 664), (390, 844)])
 def test_nada_sob_os_botoes(nova_pagina, site_url, tamanho):
     pagina = _abrir(nova_pagina, site_url, viewport={'width': tamanho[0], 'height': tamanho[1]})
     player = pagina.locator('dialog.pc .st-player')
     total = int(player.locator('.st-contador').inner_text().split('/')[1])
+    medir = Path(__file__).with_name('medir_textos.js').read_text(encoding='utf-8')
     ruins = []
     for k in range(total):
         player.press('Home')
@@ -147,7 +135,7 @@ def test_nada_sob_os_botoes(nova_pagina, site_url, tamanho):
         if toque.count():
             toque.click()
         pagina.wait_for_timeout(120)
-        ruins += [f'{k + 1}: {r}' for r in pagina.evaluate(SOB_CONTROLES)]
+        ruins += [f'{k + 1}: {r}' for r in player.evaluate(medir, 'controles')]
     assert ruins == []
 
 
@@ -359,20 +347,35 @@ def test_troca_de_story_sem_clarao_preto(nova_pagina, site_url):
     assert _pixel(pagina, 4, 300) == ROXO
 
 
+def _ir_ao_story_wrapped(player, tipo):
+    # A trilha identifica o player definitivo, já com capas.
+    expect(player.locator('.s-trilha')).to_have_count(1, timeout=TEMPO)
+    player.locator(f'.s-{tipo}').evaluate("""s => {
+      const p = s.closest('.st-player');
+      const detail = [...p.querySelectorAll('.st-slot')].indexOf(s.closest('.st-slot'));
+      p.dispatchEvent(new CustomEvent('st-ir', { detail }));
+    }""")
+    expect(player.locator(f'.st-slot.ativo .s-{tipo}')).to_be_visible()
+
+
+@pytest.mark.parametrize('modo', ['wrapped', 'dupla'])
 @pytest.mark.parametrize('tamanho', [(1280, 800), (390, 844), (390, 664)])
-def test_revelar_sem_barra_preta_em_cima(nova_pagina, site_url, tamanho):
-    """O campo de cor passa do topo com velocidade: não sobra uma faixa preta em volta da barra de progresso,
+def test_revelar_sem_barra_preta_em_cima(nova_pagina, site_url, tamanho, modo):
+    """Na cena do artista e na abertura da Dupla, não sobra uma faixa preta em volta da barra de progresso,
     nem no computador, onde o quadro é justo, nem no palco, onde a cor enche a tela."""
     pagina = nova_pagina(viewport={'width': tamanho[0], 'height': tamanho[1]})
-    pagina.goto(f'{site_url}/app/?capas=teste#dupla')
+    pagina.goto(f'{site_url}/app/?capas=teste#{modo}')
     pagina.get_by_role('button', name='Ver um exemplo').locator('visible=true').click()
     player = pagina.locator('.resultado .st-player:visible')
     expect(player).to_be_visible(timeout=TEMPO)
     pagina.wait_for_timeout(1_200)  # a página termina de rolar até o resultado
-    player.press('Home')
-    player.locator('.st-slot.ativo .mn-toque').click()
-    expect(player.locator('.st-slot.ativo .mn-revelado')).to_have_count(1)
-    _parar_em(pagina, 250)
+    if modo == 'wrapped':
+        _ir_ao_story_wrapped(player, 'artista')
+        expect(player.locator('.st-slot.ativo .mn-toque')).to_have_count(0)
+    else:
+        expect(player.locator('.st-slot.ativo .sv-abertura')).to_be_visible()
+    # O campo do Wrapped já começa violeta. Na Dupla a cortina termina de abrir em 1,5 s.
+    _parar_em(pagina, 250 if modo == 'wrapped' else 1_600)
     caixa = player.bounding_box()
     assert _pixel(pagina, int(caixa['x'] + 60), int(caixa['y'] + 3)) == ROXO
     if tamanho[0] < 900:
@@ -383,13 +386,12 @@ def test_desfile_de_artistas_sem_buraco(nova_pagina, site_url):
     """No top 5 do Wrapped, um artista empurra o outro: a faixa de cor nunca fica vazia no meio da troca."""
     pagina = _abrir(nova_pagina, site_url, 'wrapped', reduced_motion='no-preference')
     pagina.wait_for_timeout(1_500)
-    pagina.locator('dialog.pc .st-player').evaluate(
-        "(p) => p.dispatchEvent(new CustomEvent('st-ir', { detail: 3 }))"
-    )
-    expect(pagina.locator('.st-slot.ativo .mn-desfile')).to_be_visible()
+    _ir_ao_story_wrapped(pagina.locator('dialog.pc .st-player'), 'top_artistas')
+    expect(pagina.locator('.st-slot.ativo .sv-ta-desfile')).to_be_visible()
     buracos = pagina.evaluate("""() => {
-      const d = document.querySelector('.st-slot.ativo .mn-desfile'), c = d.getBoundingClientRect(), ruins = [];
+      const d = document.querySelector('.st-slot.ativo .sv-ta-desfile'), c = d.getBoundingClientRect(), ruins = [];
       const as = d.getAnimations({ subtree: true }); as.forEach((a) => a.pause());
+      if (!as.some(a => a.animationName === 'sv-ta-passa')) throw Error('Desfile sem animação');
       for (let ms = 400; ms <= 7000; ms += 50) {
         as.forEach((a) => { a.currentTime = ms; });
         let ate = c.top;
@@ -429,9 +431,7 @@ def test_cor_ate_a_borda(nova_pagina, site_url, modo, tamanho):
         player.evaluate("(p, i) => p.dispatchEvent(new CustomEvent('st-ir', { detail: i }))", k)
         expect(player.locator('.st-contador')).to_have_text(f'{k + 1}/{total}')
         medir(f'{k + 1}')
-        if lateral and player.locator('.st-slot.ativo .mn-discos').count():
-            medir(f'{k + 1} halo', 0.34)
-        faixa = player.locator('.st-slot.ativo .mn-desfile')
+        faixa = player.locator('.st-slot.ativo .sv-ta-desfile')
         if lateral and faixa.count():
             medir(
                 f'{k + 1} desfile', (faixa.bounding_box()['y'] + 5 - caixa['y']) / caixa['height']
@@ -517,21 +517,30 @@ def test_som_que_falha_diz_o_que_houve(nova_pagina, site_url):
     expect(botao).to_be_visible(timeout=TEMPO)
 
 
+@pytest.mark.parametrize('modo', ['wrapped', 'dupla'])
 @pytest.mark.parametrize(
     'tamanho, ponto',
     [((390, 844), (300, 765)), ((390, 664), (387, 300)), ((768, 1024), (760, 500))],
 )
-def test_a_tela_inteira_responde_ao_toque(nova_pagina, site_url, tamanho, ponto):
-    """A cor cobre a tela toda, então o toque também: fora do quadro 9:16 avança e revela como dentro."""
-    pagina = _abrir(nova_pagina, site_url, viewport={'width': tamanho[0], 'height': tamanho[1]})
+def test_a_tela_inteira_responde_ao_toque(nova_pagina, site_url, tamanho, ponto, modo):
+    """A cor cobre a tela toda, então o toque também: fora do quadro 9:16 avança como dentro."""
+    pagina = _abrir(
+        nova_pagina, site_url, modo, viewport={'width': tamanho[0], 'height': tamanho[1]}
+    )
     player = pagina.locator('dialog.pc .st-player')
-    pagina.mouse.click(*ponto)
-    expect(player.locator('.st-slot.ativo .mn-revelado')).to_have_count(1)
-    expect(player.locator('.st-contador')).to_have_text(re.compile(r'^1/'))
-    player.evaluate("(p) => p.dispatchEvent(new CustomEvent('st-ir', { detail: 4 }))")
-    expect(player.locator('.st-contador')).to_have_text(re.compile(r'^5/'))
-    pagina.mouse.click(*ponto)
-    expect(player.locator('.st-contador')).to_have_text(re.compile(r'^6/'))
+    caixa = player.bounding_box()
+    assert ponto[0] > caixa['x'] + caixa['width'] or ponto[1] > caixa['y'] + caixa['height']
+    contador = player.locator('.st-contador')
+    if modo == 'wrapped':
+        _ir_ao_story_wrapped(player, 'artista')
+        pagina.mouse.click(*ponto)
+        expect(player.locator('.st-slot.ativo .s-relogio')).to_be_visible()
+    else:
+        expect(player.locator('.st-slot.ativo .sv-abertura')).to_be_visible()
+        expect(contador).to_have_text('1/7')
+        pagina.mouse.click(*ponto)
+        expect(contador).to_have_text('2/7')
+        expect(player.locator('.st-slot.ativo .s-em_comum')).to_be_visible()
 
 
 def test_avisos_nao_ficam_sobre_o_story(nova_pagina, site_url):

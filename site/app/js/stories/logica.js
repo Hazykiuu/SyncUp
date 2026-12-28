@@ -94,8 +94,14 @@ export const fmtPct = (fracao, casas = 0) => `${fmtNum(fracao * 100, casas)}%`;
 
 // As datas chegam em ISO local ("2019-12-31T21:00:36"): lidas pelo texto, sem fuso do navegador.
 export function mesAno(iso) {
+  if (!iso) return '';
   const [ano, mes] = iso.slice(0, 7).split('-');
   return `${MESES[Number(mes) - 1]}/${ano}`;
+}
+export function periodoTexto(inicio, fim) {
+  if (!inicio || !fim) return 'Histórico completo';
+  const de = mesAno(inicio), ate = mesAno(fim);
+  return de === ate ? de : `${de} → ${ate}`;
 }
 export function dataBr(iso) {
   const [ano, mes, dia] = iso.slice(0, 10).split('-');
@@ -152,16 +158,16 @@ export function tiposDoWrapped(d, { capas = false } = {}) {
   const variosAnos = d.anos.length > 1;
   const temHabitos = Object.values(d.habitos || {}).some((v) => v !== null);
   return [
-    'intro', 'primeira', 'artista', // artista: suspense e revelação no mesmo story
-    'top_artistas', 'top_musicas',
-    capas && d.top_musicas.length >= 9 && 'trilha', // mosaico de capas: só com as capas ligadas
+    'intro', 'primeira', 'top_artistas', 'artista', 'relogio', 'top_musicas', 'recorde',
     variosAnos && 'anos',
-    variosAnos && 'eras', // eras do gosto: suspense e revelação no mesmo story
+    variosAnos && 'eras',
     duelo(d) && 'duelo', // os dois últimos anos completos, frente a frente
+    'maratona',
     cemiterio(d).length > 0 && 'cemiterio', // obsessões que saíram do top 10 e não voltaram
+    'fiel',
     d.quantidade_artistas >= 10 && 'descobertas', // com 1 ano só, entra a versão curta
-    'recorde', 'relogio', 'maratona', 'fiel',
     temHabitos && 'habitos',
+    capas && d.top_musicas.length >= 9 && 'trilha', // mosaico de capas: só com as capas ligadas
     'arquetipo', 'resumo', // arquétipo: suspense e revelação no mesmo story
   ].filter(Boolean);
 }
@@ -210,9 +216,6 @@ export function eras(anos, generoDe = new Map()) {
   const veredito = prontas.length <= 1 ? 'fiel' : prontas.length <= 3 ? 'mudou' : 'camaleao';
   return { lista: prontas, veredito };
 }
-
-// Identifica uma lista de eras: os títulos da IA só valem para as eras que os pediram.
-export const assinaturaEras = (lista) => lista.map((e) => `${e.tipo}:${e.rotulo}`).join('|');
 
 const nomeEra = (e) => (e.tipo === 'genero' ? e.rotulo : `a era ${e.rotulo}`);
 export const VEREDITO_ERAS = {
@@ -278,23 +281,16 @@ export function tiposDaDupla(d) {
   return [
     'abertura',
     d.em_comum.length > 0 && 'em_comum',
-    temFavoritos && 'suspense_frente',
     temFavoritos && 'frente',
     d.apresentar.length > 0 && 'apresentar',
     'relogios',
-    s && 'suspense_sintonia',
     s && 'sintonia',
-    temMusica && 'suspense_musica',
     temMusica && 'sintonia_musica',
     'poster',
   ].filter(Boolean);
 }
 
 // Frases neutras: falam da escuta no período, nunca de afinidade entre as pessoas.
-// Sintonia como afinação: 100% de escuta em comum = afinados (0 cents); 0% = −50 cents.
-export const centsDe = (match) => -Math.round((1 - match) * 50) || 0; // arredonda o desvio (13,5 → 14); || 0 evita "−0"
-export const textoCents = (match) => { const c = centsDe(match); return c === 0 ? 'afinados' : `${String(c).replace('-', '−')} cents`; };
-
 // Cortes 20/30/40%: calibrados na distribuição real de log1p (mediana ~30%, P90 ~41%), para usar todas as faixas.
 const FRASES_COMUM = {
   alta: 'Na mesma trilha.',

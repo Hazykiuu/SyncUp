@@ -74,8 +74,19 @@ def test_menos_movimento_troca_direto(nova_pagina, site_url):
     expect(player).to_be_focused()  # sem a transição, o foco vai direto para o player
 
 
+CENAS_WRAPPED = {
+    'intro': '.sv-in-horas',
+    'primeira': '.sv-pr-titulo',
+    'top_artistas': '.sv-ta-lista li:first-child',
+    'artista': '.sv-ar-nome',
+    'relogio': '.sv-rl-pico-hora',
+    'top_musicas': '.sv-tm-um-nome',
+    'recorde': '.sv-rc-vezes',
+}
+
+
 REVELACOES = {
-    'wrapped': ['intro', 'artista', 'eras', 'recorde', 'arquetipo'],
+    'wrapped': ['arquetipo'],
     'match': ['dueto'],
     'batalha': ['medalhas'],
 }
@@ -87,6 +98,8 @@ def test_revela_em_dois_tempos(nova_pagina, site_url, modo, movimento):
     """Suspense no preto e sem spoiler, o toque revela sem trocar de story e tudo cabe (Wrapped, Match e Batalha)."""
     pagina = nova_pagina(viewport={'width': 360, 'height': 740}, reduced_motion=movimento)
     player = _abrir_exemplo(pagina, site_url, modo)
+    if modo == 'wrapped':
+        expect(player.locator('.s-trilha')).to_have_count(1, timeout=TEMPO)
     player.focus()
     player.press(' ')  # pausa: o story não troca sozinho no meio do teste
     tipos = pagina.eval_on_selector_all(
@@ -283,15 +296,8 @@ def test_capas_e_som_decide_o_que_sai_do_aparelho(
     assert bool(pedidos) is ligado, pedidos[:3]
 
 
-@pytest.mark.parametrize('pessoa_a, pessoa_b, artista', [
-    ('Rafa', 'Lu', 'Orquestra Filarmonica Imaginaria de Instrumentos Antigos e Sintetizadores'),
-    ('Maria Eduarda Albuquerque Figueiredo dos Santos', 'Ana Clara Vasconcelos Bittencourt', 'Banda Longa'),
-])  # fmt: skip
-def test_stories_da_dupla_cabem_com_nomes_longos(
-    nova_pagina, site_url, tmp_path, pessoa_a, pessoa_b, artista
-):
-    """R2-04: nenhum texto sai da moldura do story."""
-    pagina = nova_pagina(viewport={'width': 390, 'height': 844}, reduced_motion='reduce')
+def _dupla_completa(pagina, site_url, tmp_path, pessoa_a, pessoa_b, artista):
+    # As escutas iguais geram a sintonia. Os multiplicadores diferentes geram artistas exclusivos dos dois lados.
     pagina.goto(f'{site_url}/app/#dupla')
     pessoas = pagina.locator('#principal section.pessoa:visible')
     for j, nome in enumerate([pessoa_a, pessoa_b]):
@@ -308,24 +314,31 @@ def test_stories_da_dupla_cabem_com_nomes_longos(
     pagina.get_by_role('button', name=re.compile('Comparar hist')).first.click()
     player = pagina.locator('.resultado .st-player:visible').first
     expect(player).to_be_visible(timeout=TEMPO)
+    expect(player.locator('.st-contador')).to_have_text('1/8')
+    return player
+
+
+@pytest.mark.parametrize('pessoa_a, pessoa_b, artista', [
+    ('Rafa', 'Lu', 'Orquestra Filarmonica Imaginaria de Instrumentos Antigos e Sintetizadores'),
+    ('Maria Eduarda Albuquerque Figueiredo dos Santos', 'Ana Clara Vasconcelos Bittencourt', 'Banda Longa'),
+])  # fmt: skip
+def test_stories_da_dupla_cabem_com_nomes_longos(
+    nova_pagina, site_url, tmp_path, pessoa_a, pessoa_b, artista
+):
+    """R2-04: nenhum texto sai da moldura do story."""
+    pagina = nova_pagina(viewport={'width': 390, 'height': 844}, reduced_motion='reduce')
+    player = _dupla_completa(pagina, site_url, tmp_path, pessoa_a, pessoa_b, artista)
     player.focus()
     player.press(' ')
-    fora = """() => { const p = [...document.querySelectorAll('.st-player')].find((e) => e.offsetParent);
-      const f = p.querySelector('.st-slot.ativo').getBoundingClientRect(), tipo = p.querySelector('.st-slot.ativo section').className;
-      return [...p.querySelectorAll('.st-slot.ativo *')].filter((e) => {
-        if (e.childElementCount || !e.textContent.trim() || e.closest('.st-avatares')) return false;
-        const b = e.getBoundingClientRect();
-        return b.width && Math.max(f.top - b.top, b.bottom - f.bottom, f.left - b.left, b.right - f.right) > 1;
-      }).map((e) => `${tipo}: ${e.textContent.trim().slice(0, 20)}`); }"""
-    sobre_o_contador = """() => { const p = [...document.querySelectorAll('.st-player')].find((e) => e.offsetParent);
-      const c = p.querySelector('.st-contador').getBoundingClientRect(), s = p.querySelector('.st-slot.ativo');
-      if (!s.querySelector('.st-cabe')) return [];
-      return [...s.querySelectorAll('.st-conteudo *')].filter((e) => !e.childElementCount && e.textContent.trim()
-        && e.getBoundingClientRect().width && e.getBoundingClientRect().top < c.bottom - 1).map((e) => 'sob o contador: ' + e.textContent.trim().slice(0, 20)); }"""
+    medir = Path(__file__).with_name('medir_textos.js').read_text(encoding='utf-8')
     ruins = []
     for _ in range(int(player.locator('.st-contador').inner_text().split('/')[1])):
         pagina.wait_for_timeout(250)
-        ruins += pagina.evaluate(fora) + pagina.evaluate(sobre_o_contador)
+        ruins += player.evaluate(medir, 'moldura')
+        # A caixa pode estar dentro da moldura e ainda cortar o próprio texto.
+        ruins += player.locator('.st-slot.ativo .sv-cabe:visible').evaluate_all("""caixas => caixas
+          .filter(e => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1)
+          .map(e => e.className + ': ' + e.textContent)""")
         player.press('ArrowRight')
     assert ruins == []
 
@@ -456,6 +469,74 @@ def test_salvar_este_story_baixa_png_1080x1920(page, site_url, modo):
     assert re.fullmatch(r'syncup-story-[\w-]+\.png', baixou.value.suggested_filename)
 
 
+@pytest.mark.parametrize(
+    'modo, tipo',
+    [
+        ('dupla', 'abertura'),
+        ('dupla', 'em_comum'),
+        ('dupla', 'frente'),
+        ('dupla', 'apresentar'),
+        ('dupla', 'relogios'),
+        ('dupla', 'sintonia'),
+        ('dupla', 'sintonia_musica'),
+        ('wrapped', 'eras'),
+        *(('wrapped', tipo) for tipo in CENAS_WRAPPED),
+    ],
+)
+def test_foto_da_cena_no_celular(nova_pagina, site_url, tmp_path, modo, tipo):
+    pagina = nova_pagina(viewport={'width': 390, 'height': 844})
+    if tipo == 'apresentar':
+        player = _dupla_completa(pagina, site_url, tmp_path, 'Rafa', 'Lu', 'Banda comum')
+    else:
+        player = _abrir_exemplo(pagina, site_url, modo)
+    if modo == 'wrapped':
+        # As capas do exemplo acrescentam a trilha e remontam o player. Pause o definitivo.
+        expect(player.locator('.st-slot .s-trilha')).to_have_count(1, timeout=TEMPO)
+    player.press(' ')
+    expect(player).to_have_class(re.compile(r'\bpausado\b'))
+    indice = player.locator(f'.s-{tipo}').evaluate(
+        "s => [...s.closest('.st-player').querySelectorAll('.st-slot')].indexOf(s.closest('.st-slot'))"
+    )
+    player.press('Home')
+    for _ in range(indice):
+        player.press('ArrowRight')
+    story = player.locator(f'.st-slot.ativo .s-{tipo}')
+    expect(story.locator('.sv-cena')).to_be_visible()
+    if tipo == 'apresentar':
+        expect(story.locator('a.sv-ap-link')).to_have_count(4)
+        artistas = story.locator('.sv-ap-artista').all_inner_texts()
+        assert len(artistas) == 4 and all(artistas)
+    # Inspeciona a cópia usada no PNG e detecta até mutações temporárias no original.
+    foto = story.evaluate("""async original => {
+      const { fotoDoStory } = await import('/app/js/stories/foto.js');
+      await document.fonts.ready;
+      await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      let mudou = false;
+      const observador = new MutationObserver(() => { mudou = true; });
+      observador.observe(original, { subtree: true, attributes: true, childList: true, characterData: true });
+      const promessa = fotoDoStory(original);
+      const copia = document.querySelector('.sv-foto .st-slot.ativo.quieto section');
+      const controles = copia.querySelectorAll('button, a, [data-interativo], .st-controles, .pc-faixa').length;
+      const artistas = [...copia.querySelectorAll('.sv-ap-artista')].map(e => e.innerText);
+      const png = await promessa;
+      observador.disconnect();
+      const imagem = await createImageBitmap(png);
+      const assinatura = [...new Uint8Array(await png.slice(0, 8).arrayBuffer())];
+      const resultado = { assinatura, largura: imagem.width, altura: imagem.height, controles, artistas, mudou,
+        ativo: original.isConnected && original.matches('.st-slot.ativo section') };
+      imagem.close();
+      return resultado;
+    }""")
+    assert bytes(foto['assinatura']) == b'\x89PNG\r\n\x1a\n'
+    assert (foto['largura'], foto['altura']) == (1080, 1920)
+    assert foto['controles'] == 0
+    if tipo == 'apresentar':
+        assert foto['artistas'] == artistas
+    assert foto['ativo'] and not foto['mudou']
+    expect(story).to_be_visible()
+    expect(pagina.locator('.sv-foto')).to_have_count(0)
+
+
 def test_dupla_copia_a_playlist_comum(page, site_url):
     page.context.grant_permissions(['clipboard-read', 'clipboard-write'])
     _abrir_exemplo(page, site_url, 'dupla')
@@ -573,18 +654,61 @@ def test_fila_do_palco_segue_o_player_depois_das_capas(page, site_url):
 
 
 def test_story_aberto_pausado_mostra_o_quadro_final(page, site_url):
-    """QA-01: navegando com o story pausado, Top artistas, Top músicas e Trilha não ficam pretos."""
+    """Ao trocar de cena em pausa, o dado principal já aparece no quadro final."""
     player = _abrir_exemplo(page, site_url, 'wrapped')
-    player.focus()
+    expect(player.locator('.s-trilha')).to_have_count(1, timeout=TEMPO)
     player.press(' ')
     expect(player).to_have_class(re.compile(r'\bpausado\b'))
-    for tipo in ('top_artistas', 'top_musicas', 'trilha'):
-        while not player.locator(f'.st-slot.ativo .s-{tipo}').count():
-            player.press('ArrowRight')
-        titulo = player.locator('.st-slot.ativo :is(.mn-titulo, .mn-titulo-xl)').first
-        expect(titulo).to_be_visible()
-        page.wait_for_timeout(400)  # numa entrada congelada, a opacidade ficaria em 0 para sempre
-        assert titulo.evaluate('e => getComputedStyle(e).opacity') == '1', tipo
+    # Volte à abertura já em pausa, sem congelar sua animação no meio.
+    player.press('End')
+    player.press('Home')
+    cenas = {**CENAS_WRAPPED, 'trilha': '.mn-titulo'}
+    for tipo, seletor in cenas.items():
+        alvo = player.locator(f'.s-{tipo}')
+        alvo.evaluate("""s => {
+          const p = s.closest('.st-player');
+          const detail = [...p.querySelectorAll('.st-slot')].indexOf(s.closest('.st-slot'));
+          p.dispatchEvent(new CustomEvent('st-ir', { detail }));
+        }""")
+        dado = player.locator(f'.st-slot.ativo.quieto .s-{tipo} {seletor}')
+        expect(dado).to_be_visible()
+        expect(dado).to_have_css('opacity', '1')
+        assert dado.inner_text().strip(), tipo
+        assert dado.evaluate("""e => {
+          for (; !e.classList.contains('st-slot'); e = e.parentElement)
+            if (getComputedStyle(e).opacity !== '1') return false;
+          return true;
+        }"""), tipo
+
+
+def test_intro_lastfm_em_quadro_estreito(page, site_url):
+    """A cena pode ser conferida mesmo com a importação do Last.fm desativada."""
+    page.goto(f'{site_url}/app/')
+    page.evaluate("""async () => {
+      const { html, render } = await import('preact-htm');
+      const { Intro } = await import('/app/js/stories/cenas/intro.js');
+      const host = document.createElement('div');
+      host.style.cssText = 'position:fixed;inset:0;z-index:9999';
+      document.body.append(host);
+      const d = { nome: 'Rafa', aproximado: true, horas: 20123, dias_com_musica: 3000 };
+      render(html`<div class="su-stories su-js st-player" style="width:285px">
+        <div class="su-stories-frame"><div class="st-slot ativo quieto">
+          <${Intro} d=${d} i=${0} />
+        </div></div>
+      </div>`, host);
+      await document.fonts.ready;
+    }""")
+    intro = page.locator('.st-slot.ativo .sv-intro')
+    expect(intro.locator('.sv-in-aprox')).to_have_text('≈')
+    expect(intro.locator('.sv-in-aprox')).to_be_in_viewport()
+    horas = intro.locator('.sv-in-rolo b:last-child')
+    expect(horas).to_have_text('20.123')
+    expect(horas).to_be_in_viewport()
+    nota = intro.locator('.sv-nota')
+    expect(nota).to_contain_text('Minutos estimados pelas durações das músicas no Last.fm')
+    expect(nota).to_be_in_viewport()
+    rodape = intro.locator('.sv-in-rodape').bounding_box()
+    assert rodape['y'] + rodape['height'] <= nota.bounding_box()['y']
 
 
 def test_link_do_convite_abre_o_match_com_o_codigo(page, site_url):

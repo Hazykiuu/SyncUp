@@ -145,7 +145,7 @@ Noite quase preta, com três cores de pessoa que carregam significado e nunca s�
 
 **The Logo Rule.** O degradê verde → violeta nasce nas 4 barras da logo (`--logo-1..4`, feitas com `color-mix`) e quer dizer "você → a outra pessoa". Fora da logo, o único degradê decorativo é o fio da tracklist. A cor da capa no fundo do story continua, porque vem da música. Os modos, os números e a jornada da landing usam os campos (Faixas de Campo Rule), e o texto que antes era em degradê agora é verde chapado.
 
-**The Verde É Você Rule.** O verde é o aceno ao Spotify e quer dizer "você": o começo da logo, a pessoa A, o botão principal e a palavra da frase que fala com quem lê ("Quanto **você** e seus amigos combinam?"). Fica em traço, texto e botão sobre o preto, e no foco; nunca vira fundo, campo de cor, brilho ou destaque genérico (decisão de 09/12/2026). Por isso a aba ativa, o alternador, a fila atual, a barra do trecho e os links "ponte" ficam em branco, não em verde.
+**The Verde É Você Rule.** O verde é o aceno ao Spotify e quer dizer "você": o começo da logo, a pessoa A, o botão principal e a palavra da frase que fala com quem lê ("Quanto **você** e seus amigos combinam?"). Fica em traço, texto e botão sobre o preto, e no foco; nunca vira fundo, campo de cor, brilho ou destaque genérico (decisão de 09/12/2026). Por isso a aba ativa, o alternador, a fila atual, a barra do trecho e os links "ponte" ficam em branco, não em verde. A regra vale também nos stories. Em Horários da Dupla, o verde identifica a pessoa A na pílula vertical atrás do nome, sobre `#0c0b10`, e nunca vira fundo da tela.
 
 **The Faixas de Campo Rule.** Cada modo tem o seu campo (vinho na Dupla, cobre no Wrapped, ardósia na Batalha, violeta no Match), sempre chapado, como uma faixa de encarte. Saíram a `--tinta` e a luz ambiente: nenhum modo tinge a interface com brilho, só com a faixa do campo.
 
@@ -271,7 +271,7 @@ Com a tela em pé e até 899 px, o resultado é um `<dialog>` de tela cheia (`te
 - **Don't** imitar o Spotify: nada de player falso, de "Início/Buscar/Biblioteca" ou de fundo, campo ou brilho verde.
 - **Don't** usar degradê roxo ou índigo genérico, grade de cartões iguais ou emoji como ícone.
 - **Don't** usar o cinza `#71717A`.
-- **Don't** fazer quicar nada além da agulha do afinador.
+- **Don't** fazer quicar nada na interface fora dos stories, exceto a agulha do afinador. Dentro dos stories de “Barras e palavras”, o quique é permitido.
 - **Don't** juntar vários exageros na mesma tela: um momento grande, e o resto calmo.
 - **Don't** pôr luz ambiente, aura, brilho ou degradê decorativo atrás de painéis e stories.
 - **Don't** usar rótulo em caixa alta, pílula fora do botão verde (e das exceções de Shapes), seta em círculo ou trio de ícone + título.

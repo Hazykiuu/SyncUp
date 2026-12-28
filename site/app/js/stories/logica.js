@@ -281,23 +281,16 @@ export function tiposDaDupla(d) {
   return [
     'abertura',
     d.em_comum.length > 0 && 'em_comum',
-    temFavoritos && 'suspense_frente',
     temFavoritos && 'frente',
     d.apresentar.length > 0 && 'apresentar',
     'relogios',
-    s && 'suspense_sintonia',
     s && 'sintonia',
-    temMusica && 'suspense_musica',
     temMusica && 'sintonia_musica',
     'poster',
   ].filter(Boolean);
 }
 
 // Frases neutras: falam da escuta no período, nunca de afinidade entre as pessoas.
-// Sintonia como afinação: 100% de escuta em comum = afinados (0 cents); 0% = −50 cents.
-export const centsDe = (match) => -Math.round((1 - match) * 50) || 0; // arredonda o desvio (13,5 → 14); || 0 evita "−0"
-export const textoCents = (match) => { const c = centsDe(match); return c === 0 ? 'afinados' : `${String(c).replace('-', '−')} cents`; };
-
 // Cortes 20/30/40%: calibrados na distribuição real de log1p (mediana ~30%, P90 ~41%), para usar todas as faixas.
 const FRASES_COMUM = {
   alta: 'Na mesma trilha.',

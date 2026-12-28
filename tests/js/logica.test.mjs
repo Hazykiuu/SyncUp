@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
-  ajustarCor, centsDe, correr, dataBr, duracaoMs, fmtNum, fmtPct, hashNome, inicial, mesAno, periodoTexto, parar, pausado, player, relogio, restanteEm, textoCents,
+  ajustarCor, correr, dataBr, duracaoMs, fmtNum, fmtPct, hashNome, inicial, mesAno, periodoTexto, parar, pausado, player, relogio, restanteEm,
 } from '../../site/app/js/stories/logica.js';
 
 test('avança, volta e para no fim', () => {
@@ -135,14 +135,17 @@ test('stories da dupla: quais entram e as frases', async () => {
   const musica = { nome: 'Hit', artista: 'Ana', vezes: 2, minutos: 5 };
   const cheia = { em_comum: [{}], favoritos: [{}, {}], apresentar: [{}], sintonia: { momentos: 3, musica } };
   assert.deepEqual(tiposDaDupla(cheia), [
-    'abertura', 'em_comum', 'suspense_frente', 'frente', 'apresentar', 'relogios',
-    'suspense_sintonia', 'sintonia', 'suspense_musica', 'sintonia_musica', 'poster',
+    'abertura', 'em_comum', 'frente', 'apresentar', 'relogios', 'sintonia', 'sintonia_musica', 'poster',
+  ]);
+  assert.deepEqual(tiposDaDupla({ ...cheia, apresentar: [] }), [
+    'abertura', 'em_comum', 'frente', 'relogios', 'sintonia', 'sintonia_musica', 'poster',
   ]);
   // Sem nada em comum, sem ponte e sem sintonia calculada: fica o esqueleto.
   assert.deepEqual(tiposDaDupla({ em_comum: [], favoritos: [{}, null], apresentar: [], sintonia: null }), ['abertura', 'relogios', 'poster']);
-  // Sintonia calculada, mas nenhuma música ao mesmo tempo: só o suspense e a tela dos "quase juntos".
-  const quase = tiposDaDupla({ ...cheia, sintonia: { momentos: 0, musica: null } });
-  assert.ok(quase.includes('suspense_sintonia') && quase.includes('sintonia') && !quase.includes('suspense_musica') && !quase.includes('sintonia_musica'));
+  // Quase juntos: a sintonia aparece sozinha, sem a cena da música.
+  assert.deepEqual(tiposDaDupla({ ...cheia, sintonia: { momentos: 0, quase: 5, musica: null } }), [
+    'abertura', 'em_comum', 'frente', 'apresentar', 'relogios', 'sintonia', 'poster',
+  ]);
 
   assert.deepEqual([0, 0.199, 0.2, 0.299, 0.3, 0.399, 0.4, 0.93].map(faixaEmComum), ['baixa', 'baixa', 'media', 'media', 'boa', 'boa', 'alta', 'alta']);
   assert.deepEqual([0.15, 0.25, 0.35, 0.45].map(fraseEmComum), ['Cada um no seu som.', 'Alguns pontos em comum.', 'Bastante coisa em comum.', 'Na mesma trilha.']);
@@ -152,15 +155,6 @@ test('stories da dupla: quais entram e as frases', async () => {
   assert.equal(fraseRelogios(23, 0), 'Vocês ouvem no mesmo horário.'); // dá a volta no relógio
   assert.equal(fraseRelogios(9, 13), 'Horários parecidos.');
   assert.equal(fraseRelogios(9, 22), 'Cada um no seu turno.');
-});
-
-// O 73% da página inicial (index.html) mostra "−14 cents": o mesmo número sai daqui.
-test('cents da sintonia', () => {
-  assert.equal(centsDe(1), 0);
-  assert.equal(centsDe(0), -50);
-  assert.equal(centsDe(0.73), -14);
-  assert.equal(textoCents(0.73), '−14 cents');
-  assert.equal(textoCents(0.995), 'afinados');
 });
 
 test('duração dos stories lida do CSS: s, ms, decimal e padrão', () => {

@@ -1,161 +1,18 @@
 // Stories da Dupla, desenhados a partir de `dupla` (JSON da ponte), na moldura do Wrapped.
 // Cor com significado fixo: verde = pessoa A, violeta = pessoa B, rosa = os dois juntos (sintonia).
-import { html, useContext, useEffect, useRef, useState } from 'preact-htm';
-import { aprox, dataBr, faixaEmComum, fmtNum, fraseEmComum, frasePosicao, NOTA_APROX, periodoTexto, textoCents } from './logica.js';
-import { Barras3D, Capa, Contador, doSpotify, Entra, FraseCtx, LOGO, Revelacao, Slide, Suspense, useCaber, useCaberCaixa, useCapa, useFixo } from './base.js';
+import { html, useContext, useRef } from 'preact-htm';
+import { aprox, faixaEmComum, fmtNum, fraseEmComum, periodoTexto } from './logica.js';
+import { Barras3D, Contador, Entra, FraseCtx, LOGO, Slide, useCaber, useFixo } from './base.js';
+import { Abertura } from './cenas/abertura.js';
 import { EmComum } from './cenas/em-comum.js';
+import { Frente } from './cenas/frente.js';
+import { Apresentar } from './cenas/apresentar.js';
 import { Relogios } from './cenas/relogios.js';
+import { Sintonia } from './cenas/sintonia.js';
+import { SintoniaMusica } from './cenas/sintonia-musica.js';
 
 const Nomes = ({ d }) => html`<span class="st-a">${d.a.nome}</span> + <span class="st-b">${d.b.nome}</span>`;
 const plural = (n, um, varios) => `${fmtNum(n)} ${n === 1 ? um : varios}`;
-
-// Abertura em dois tempos (peça comum Revelacao): campo da faixa, número no destaque.
-function Abertura({ d, ativo, i }) {
-  const nomes = useRef(null);
-  useCaberCaixa(nomes, [d]);
-  const pct = Math.round(d.match * 100);
-  return html`<${Revelacao} tipo="abertura" classe="st-duo" faixa=${faixaEmComum(d.match)} i=${i} ativo=${ativo} deps=${[d]}
-    pergunta=${html`Quanto <span class="st-a">${d.a.nome}</span> e <span class="st-b">${d.b.nome}</span> combinam?`}
-    revela=${(revelado) => html`
-      <p class="mn-numero" data-digitos=${String(pct).length}>${revelado ? html`<${Contador} valor=${pct} ativo=${ativo} />` : pct}<small>%</small></p>
-      <p class="mn-rotulo">de escuta em comum · ${textoCents(d.match)}</p>
-      <h3 ref=${nomes} class="mn-nomes"><${Nomes} d=${d} /></h3>
-      <p class="mn-frase"><mark>${fraseEmComum(d.match)}</mark> ${plural(d.total_comuns, 'artista', 'artistas')} em comum · ${periodoTexto(d.inicio, d.fim)}</p>
-      <p class="mn-nota">Conta só o que vocês ouviram neste período.</p>`} />`;
-}
-
-const SuspenseFrente = ({ d, i }) => html`<${Suspense} tipo="suspense_frente"
-  pergunta=${html`Quem não sai do fone de <span class="st-a">${d.a.nome}</span> e <span class="st-b">${d.b.nome}</span>?`}
-  alturas=${[92, 34, 34, 92]} classe="st-duo" deps=${[d]} i=${i} />`;
-const SuspenseSintonia = ({ i }) => html`<${Suspense} tipo="suspense_sintonia"
-  pergunta="Vocês já ouviram a mesma música ao mesmo tempo?"
-  alturas=${LOGO.map(([h]) => h)} classe="st-duo" deps=${[]} i=${i} />`;
-const SuspenseMusica = ({ i }) => html`<${Suspense} tipo="suspense_musica"
-  pergunta="Qual música mais tocou para os dois juntos?"
-  alturas=${[48, 76, 96, 62]} classe="st-duo mn-suspense-ameixa" deps=${[]} i=${i} />`;
-
-// Frente a frente: capas nítidas dos dois favoritos chegando de lados opostos, com barra vertical 3D.
-function Frente({ d, i }) {
-  const capaSpotify = d.favoritos.map((f) => useCapa(f, 'artista')?.url).find(doSpotify);
-  const medida = useRef(null);
-  useCaber(medida, [d, capaSpotify]);
-  const ladoBloco = (pessoa, outra, favorito, lado) => html`<div class=${`mn-frente-lado ${lado}`}>
-    <span class="mn-barra-v" aria-hidden="true"></span>
-    <${Capa} item=${favorito} tipo="artista" classe="mn-frente-capa" />
-    <div class="mn-frente-info">
-      <small class=${`st-${lado}`}>O nº 1 de ${pessoa.nome}</small>
-      <b>${favorito.nome}</b>
-      <small class="mn-frente-sub">${fmtNum(favorito.plays)} plays · ${frasePosicao(favorito.posicao_no_outro, outra.nome)}</small>
-    </div>
-  </div>`;
-  return html`<${Slide} tipo="frente" classe="st-duo st-mundo st-cabe" capa=${capaSpotify} i=${i}>
-    <span ref=${medida} hidden></span>
-    <h3 class="mn-s-titulo">O favorito de cada um</h3>
-    <div class="mn-frente">${ladoBloco(d.a, d.b, d.favoritos[0], 'a')}${ladoBloco(d.b, d.a, d.favoritos[1], 'b')}</div>
-    <div class="mn-frente-horas mn-fade">
-      <div><span class="st-a">${d.a.nome}</span><b>${aprox(d.a.aproximado)}${fmtNum(d.a.horas)} h</b><small>de música</small></div>
-      <div><span class="st-b">${d.b.nome}</span><b>${aprox(d.b.aproximado)}${fmtNum(d.b.horas)} h</b><small>de música</small></div>
-    </div>
-  <//>`;
-}
-
-// Os links não trocam de story (data-interativo) e abrem a busca do Spotify em outra aba.
-function Apresentar({ d, i }) {
-  const itens = d.apresentar.map((p) => ({ ...p, item: { nome: p.artista, uri: p.uri, faixa: p.faixa } }));
-  const capaSpotify = itens.map((p) => useCapa(p.item, 'artista')?.url).find(doSpotify);
-  const medida = useRef(null);
-  useCaber(medida, [d, capaSpotify]);
-  return html`<${Slide} tipo="apresentar" classe="st-duo st-mundo st-cabe" capa=${capaSpotify} i=${i}>
-    <span ref=${medida} hidden></span>
-    <h3 class="mn-s-titulo">Um som de cada um para o outro</h3>
-    <ol class="mn-pontes">${itens.map((p, k) => {
-      const lado = p.de === d.a.nome ? 'a' : 'b';
-      return html`<li class=${`mn-ponte-item ${lado}`} style=${{ '--k': k }}>
-        <${Capa} item=${p.item} tipo="artista" classe="mn-ponte-capa" />
-        <div class="mn-ponte-corpo">
-          <small class="mn-ponte-dir"><span class=${`st-${lado}`}>${p.de}</span> <span class="mn-seta" aria-hidden="true">→</span> ${p.para}</small>
-          <a href=${p.link} target="_blank" rel="noopener" data-interativo>${p.artista}</a>
-          <small class="mn-ponte-plays">${fmtNum(p.plays)} plays de ${p.de}</small>
-        </div>
-      </li>`;
-    })}</ol>
-    <p class="mn-nota mn-fade">Sugestões de artistas que não aparecem no período do outro.</p>
-  <//>`;
-}
-
-// Em sintonia: campo ameixa escuro (#24101c) e as 4 barras 3D da logo pulsando em uníssono.
-function Sintonia({ d, ativo, i }) {
-  const s = d.sintonia;
-  const [alturas, setAlturas] = useState(LOGO.map(([h]) => h));
-  useEffect(() => {
-    if (!ativo || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setAlturas(LOGO.map(([h]) => h));
-      return undefined;
-    }
-    const t1 = setTimeout(() => setAlturas([88, 88, 88, 88]), 140);
-    const t2 = setTimeout(() => setAlturas([42, 42, 42, 42]), 320);
-    const t3 = setTimeout(() => setAlturas(LOGO.map(([h]) => h)), 500);
-    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
-  }, [ativo]);
-  const medida = useRef(null);
-  useCaber(medida, [d]);
-  if (!s.momentos) {
-    return html`<${Slide} tipo="sintonia" classe="st-mundo st-cabe" i=${i}>
-      <span ref=${medida} hidden></span>
-      <div class="mn-sintonia-logo"><${Barras3D} alturas=${alturas} /></div>
-      <h3 class="mn-s-titulo">Ainda não ouviram a mesma música ao mesmo tempo neste período.</h3>
-      <div class="mn-sintonia-num">
-        <div class="mn-sintonia-mega"><${Contador} valor=${s.quase} ativo=${ativo} /></div>
-        <span class="mn-sintonia-rotulo">vezes quase juntos (até 1 h de diferença)</span>
-      </div>
-    <//>`;
-  }
-  return html`<${Slide} tipo="sintonia" classe="st-mundo st-cabe" i=${i}>
-    <span ref=${medida} hidden></span>
-    <div class="mn-sintonia-logo"><${Barras3D} alturas=${alturas} /></div>
-    <h3 class="mn-s-titulo">Vocês ouviram juntos</h3>
-    <div class="mn-sintonia-num">
-      <div class="mn-sintonia-mega">${aprox(d.aproximado)}<${Contador} valor=${s.minutos} ativo=${ativo} /></div>
-      <span class="mn-sintonia-rotulo">minutos ao mesmo tempo</span>
-    </div>
-    <p class="mn-sintonia-desc">Foram <strong>${plural(s.momentos, 'momento', 'momentos')}</strong> com a mesma música tocando para os dois, no mesmo instante.</p>
-    <div class="mn-sintonia-fatos mn-fade">
-      ${s.hora_favorita != null && html`<div><b>${s.hora_favorita}h</b><span>hora favorita</span></div>`}
-      ${s.dia_favorito && html`<div><b>${s.dia_favorito}</b><span>dia favorito</span></div>`}
-      <div><b>${fmtNum(s.quase)}</b><span>quase juntos</span></div>
-    </div>
-  <//>`;
-}
-
-// A música em sintonia: campo ameixa escuro (#24101c), capa nítida (oEmbed), link do Spotify e mini-pílulas 3D rosa.
-function SintoniaMusica({ d, i }) {
-  const s = d.sintonia, m = s.musica, p = s.primeira;
-  const capa = useCapa(m, 'faixa') || useCapa({ nome: m.artista }, 'artista');
-  const medida = useRef(null);
-  useCaber(medida, [d, capa?.url]);
-  const maior = Math.max(...s.por_mes.map(([, v]) => v)) || 1;
-  const rotulo = (mes, k) => (k === 0 || mes.endsWith('-01') ? `${mes.slice(5)}/${mes.slice(2, 4)}` : '');
-  return html`<${Slide} tipo="sintonia_musica" classe="st-mundo st-cabe" capa=${capa?.url} link=${capa?.link} i=${i}>
-    <span ref=${medida} hidden></span>
-    <div class="mn-musica-topo">
-      <${Capa} item=${m.uri ? m : { nome: m.artista }} tipo=${m.uri ? 'faixa' : 'artista'} classe="mn-musica-capa" />
-      <div class="mn-musica-cabeca">
-        <h2 class="mn-musica-titulo">${m.nome}</h2>
-        <p class="mn-musica-artista">${m.artista}</p>
-      </div>
-    </div>
-    <div class="mn-musica-fatos">
-      <div><b>${fmtNum(m.vezes)}</b><span>${m.vezes === 1 ? 'vez juntos' : 'vezes juntos'}</span></div>
-      <div><b>${aprox(d.aproximado)}${fmtNum(m.minutos)}</b><span>min juntos</span></div>
-    </div>
-    ${p && html`<p class="mn-musica-primeira">A primeira vez foi com <strong>${p.musica}</strong>, em ${dataBr(p.data)}, às ${p.data.slice(11, 16)}.</p>`}
-    ${s.por_mes.length > 1 && html`<div class="mn-meses">
-      <small>Quando a sintonia aconteceu</small>
-      <div class="mn-colunas">${s.por_mes.map(([mes, v], k) => html`<div><span class="mn-col-trilho"><i style=${{ '--valor': v / maior, '--k': k }}></i></span><em>${rotulo(mes, k)}</em></div>`)}</div>
-    </div>`}
-    <p class="mn-nota mn-fade">Ao mesmo tempo = a mesma faixa tocando para os dois, com pelo menos 30 s em comum.${d.aproximado ? ` ${NOTA_APROX}` : ''}</p>
-  <//>`;
-}
 
 // Último story = o pôster "capa do disco" para o print: barras 3D, % da faixa, encarte e convite.
 function Poster({ d, ativo, i }) {
@@ -190,6 +47,6 @@ function Poster({ d, ativo, i }) {
 }
 
 export const SLIDES_DUPLA = {
-  abertura: Abertura, em_comum: EmComum, suspense_frente: SuspenseFrente, frente: Frente, apresentar: Apresentar, relogios: Relogios,
-  suspense_sintonia: SuspenseSintonia, sintonia: Sintonia, suspense_musica: SuspenseMusica, sintonia_musica: SintoniaMusica, poster: Poster,
+  abertura: Abertura, em_comum: EmComum, frente: Frente, apresentar: Apresentar,
+  relogios: Relogios, sintonia: Sintonia, sintonia_musica: SintoniaMusica, poster: Poster,
 };

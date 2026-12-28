@@ -199,17 +199,6 @@ export function Revelacao({ tipo, classe = '', faixa, i, ativo, capa, link, perg
   <//>`;
 }
 
-// Suspense curto entre stories (~3,6 s): pergunta gigante, barras 3D girando e toque para avançar.
-export function Suspense({ tipo, pergunta, alturas, classe = '', i, deps }) {
-  const titulo = useRef(null);
-  useCaberCaixa(titulo, deps);
-  return html`<${Slide} tipo=${tipo} classe=${`st-mundo mn-suspense ${classe}`} i=${i}>
-    <h2 ref=${titulo} class="mn-suspense-pergunta">${pergunta}</h2>
-    <${Barras3D} alturas=${alturas} />
-    <p class="mn-suspense-dica" aria-hidden="true">Toque para ver</p>
-  <//>`;
-}
-
 export const Icone = ({ id, classe = '' }) => html`<svg class=${`st-icone ${classe}`} viewBox="0 0 64 64" aria-hidden="true"><use href=${`icones/arquetipos.svg#${id}`} /></svg>`;
 
 // Barras e palavras

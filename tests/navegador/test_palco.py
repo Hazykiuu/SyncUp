@@ -347,20 +347,34 @@ def test_troca_de_story_sem_clarao_preto(nova_pagina, site_url):
     assert _pixel(pagina, 4, 300) == ROXO
 
 
+def _ir_ao_artista(player):
+    # O Wrapped remonta quando chegam as capas. A trilha identifica o player definitivo.
+    expect(player.locator('.s-trilha')).to_have_count(1, timeout=TEMPO)
+    player.evaluate("(p) => p.dispatchEvent(new CustomEvent('st-ir', { detail: 2 }))")
+    artista = player.locator('.st-slot.ativo .s-artista')
+    expect(artista.locator('.mn-toque')).to_be_visible()
+    return artista
+
+
+@pytest.mark.parametrize('modo', ['wrapped', 'dupla'])
 @pytest.mark.parametrize('tamanho', [(1280, 800), (390, 844), (390, 664)])
-def test_revelar_sem_barra_preta_em_cima(nova_pagina, site_url, tamanho):
-    """O campo de cor passa do topo com velocidade: não sobra uma faixa preta em volta da barra de progresso,
+def test_revelar_sem_barra_preta_em_cima(nova_pagina, site_url, tamanho, modo):
+    """Na revelação do artista e na abertura da Dupla, não sobra uma faixa preta em volta da barra de progresso,
     nem no computador, onde o quadro é justo, nem no palco, onde a cor enche a tela."""
     pagina = nova_pagina(viewport={'width': tamanho[0], 'height': tamanho[1]})
-    pagina.goto(f'{site_url}/app/?capas=teste#dupla')
+    pagina.goto(f'{site_url}/app/?capas=teste#{modo}')
     pagina.get_by_role('button', name='Ver um exemplo').locator('visible=true').click()
     player = pagina.locator('.resultado .st-player:visible')
     expect(player).to_be_visible(timeout=TEMPO)
     pagina.wait_for_timeout(1_200)  # a página termina de rolar até o resultado
-    player.press('Home')
-    player.locator('.st-slot.ativo .mn-toque').click()
-    expect(player.locator('.st-slot.ativo .mn-revelado')).to_have_count(1)
-    _parar_em(pagina, 250)
+    if modo == 'wrapped':
+        artista = _ir_ao_artista(player)
+        artista.locator('.mn-toque').click()
+        expect(artista).to_have_class(re.compile(r'\bmn-revelado\b'))
+    else:
+        expect(player.locator('.st-slot.ativo .sv-abertura')).to_be_visible()
+    # O campo do Wrapped ainda está subindo. Na Dupla a cortina termina de abrir em 1,5 s.
+    _parar_em(pagina, 250 if modo == 'wrapped' else 1_600)
     caixa = player.bounding_box()
     assert _pixel(pagina, int(caixa['x'] + 60), int(caixa['y'] + 3)) == ROXO
     if tamanho[0] < 900:
@@ -505,21 +519,33 @@ def test_som_que_falha_diz_o_que_houve(nova_pagina, site_url):
     expect(botao).to_be_visible(timeout=TEMPO)
 
 
+@pytest.mark.parametrize('modo', ['wrapped', 'dupla'])
 @pytest.mark.parametrize(
     'tamanho, ponto',
     [((390, 844), (300, 765)), ((390, 664), (387, 300)), ((768, 1024), (760, 500))],
 )
-def test_a_tela_inteira_responde_ao_toque(nova_pagina, site_url, tamanho, ponto):
+def test_a_tela_inteira_responde_ao_toque(nova_pagina, site_url, tamanho, ponto, modo):
     """A cor cobre a tela toda, então o toque também: fora do quadro 9:16 avança e revela como dentro."""
-    pagina = _abrir(nova_pagina, site_url, viewport={'width': tamanho[0], 'height': tamanho[1]})
+    pagina = _abrir(
+        nova_pagina, site_url, modo, viewport={'width': tamanho[0], 'height': tamanho[1]}
+    )
     player = pagina.locator('dialog.pc .st-player')
-    pagina.mouse.click(*ponto)
-    expect(player.locator('.st-slot.ativo .mn-revelado')).to_have_count(1)
-    expect(player.locator('.st-contador')).to_have_text(re.compile(r'^1/'))
-    player.evaluate("(p) => p.dispatchEvent(new CustomEvent('st-ir', { detail: 4 }))")
-    expect(player.locator('.st-contador')).to_have_text(re.compile(r'^5/'))
-    pagina.mouse.click(*ponto)
-    expect(player.locator('.st-contador')).to_have_text(re.compile(r'^6/'))
+    caixa = player.bounding_box()
+    assert ponto[0] > caixa['x'] + caixa['width'] or ponto[1] > caixa['y'] + caixa['height']
+    contador = player.locator('.st-contador')
+    if modo == 'wrapped':
+        artista = _ir_ao_artista(player)
+        pagina.mouse.click(*ponto)
+        expect(artista).to_have_class(re.compile(r'\bmn-revelado\b'))
+        expect(contador).to_have_text(re.compile(r'^3/'))
+        pagina.mouse.click(*ponto)
+        expect(contador).to_have_text(re.compile(r'^4/'))
+    else:
+        expect(player.locator('.st-slot.ativo .sv-abertura')).to_be_visible()
+        expect(contador).to_have_text('1/7')
+        pagina.mouse.click(*ponto)
+        expect(contador).to_have_text('2/7')
+        expect(player.locator('.st-slot.ativo .s-em_comum')).to_be_visible()
 
 
 def test_avisos_nao_ficam_sobre_o_story(nova_pagina, site_url):

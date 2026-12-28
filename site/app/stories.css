@@ -480,7 +480,7 @@
 .st-mundo[data-faixa="alta"] { --mn-campo: var(--campo-alta); --mn-destaque: #ffd23f; }
 /* --st-borda: a cor das bordas do fundo, que o palco no celular estende até o fim da tela (palco.css). */
 .st-player .st.su-story.st-mundo { --st-borda: var(--mn-tinta); background: var(--mn-tinta); }
-.st-player .st.su-story.st-mundo:is(.s-sintonia, .s-sintonia_musica, .mn-suspense-ameixa, .sb.s-afinada) { --st-borda: var(--mn-sintonia); background: var(--mn-sintonia); }
+.st-player .st.su-story.st-mundo:is(.s-sintonia, .s-sintonia_musica, .sb.s-afinada) { --st-borda: var(--mn-sintonia); background: var(--mn-sintonia); }
 .st-player .st.su-story.st-mundo.s-poster[data-faixa] { --st-borda: var(--mn-campo); background: var(--mn-campo); }
 .st-mundo .st-fundo, .st-mundo .st-veu { display: none; }
 .st-mundo .st-conteudo { justify-content: flex-start; gap: 4cqw; padding: 22cqw 6cqw 18cqw; }
@@ -526,137 +526,18 @@
 .mn-revela { position: absolute; inset: 0; pointer-events: none; }
 .st-mundo:not(.mn-revelado) .mn-revela { visibility: hidden; } /* sem spoiler para o leitor de tela */
 .mn-revela > * { position: absolute; left: 6cqw; right: 6cqw; margin: 0; opacity: 0; }
-.st-mundo .mn-numero { top: 55cqw; left: 3cqw; right: 3cqw; color: var(--mn-destaque); font-size: 46cqw; line-height: .8; font-weight: 900; letter-spacing: -.04em;
-  font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; transform: scale(1.35); }
-.st-mundo .mn-numero[data-digitos="3"] { font-size: 36cqw; }
-.mn-numero small { font-size: .45em; letter-spacing: -.02em; }
-.st-mundo .mn-rotulo { top: 95cqw; text-align: center; font-size: max(13px, 3.6cqw); font-weight: 700; color: #fff; }
-.st-mundo .mn-nomes { top: 104cqw; height: 22cqw; overflow: hidden; overflow-wrap: anywhere; font-size: calc(10cqw * var(--e, 1)); line-height: .95; font-weight: 900; letter-spacing: -.03em; }
 .st-mundo .mn-frase { top: 128cqw; font-size: max(15px, 4.6cqw); line-height: 1.3; font-weight: 700; color: #fff; }
 .mn-frase mark { background: var(--mn-destaque); color: var(--mn-tinta); padding: 0 .2em; font-weight: 800; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .st-mundo .mn-nota { font-size: max(12px, 3cqw); color: rgb(255 255 255 / .72); }
 .mn-revela .mn-nota { top: 148cqw; }
 /* QA-02 (11/12): o texto entra no fim da subida do campo (.55s); com 1,1 s ficava ~0,9 s de preto só com as barras. */
 .mn-revelado .mn-revela > * { opacity: 1; transform: none; transition: opacity .3s .45s, transform .6s .45s var(--sai); }
-.mn-revelado .mn-numero { transition: opacity .15s .35s, transform .7s .35s var(--salta); }
 
-/* Em comum: contador gigante, 3 faixas de encarte com fios de 1 px, capas nítidas e barras-pílula 3D da logo. */
-.st-mundo.s-em_comum .st-conteudo { justify-content: space-between; gap: calc(2.6cqw * var(--e, 1)); padding: 22cqw 6cqw 8cqw; }
-.st-mundo .mn-comum-titulo { margin: 0; display: grid; gap: .6cqw; font-weight: 900; letter-spacing: -.035em; }
-.mn-comum-titulo b { display: block; font-size: 28cqw; line-height: .84; letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: #fff; }
-.mn-comum-titulo span { font-size: 7.6cqw; line-height: .98; color: #fff; text-wrap: balance; }
-.mn-comuns { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid rgb(255 255 255 / .2); }
-.mn-comum-item { display: grid; gap: 2.2cqw; padding: 3.2cqw 0; border-bottom: 1px solid rgb(255 255 255 / .14); }
-.mn-comum-cabeca { display: grid; grid-template-columns: 12cqw minmax(0, 1fr); align-items: center; gap: 3cqw; }
-.mn-comum-capa { width: 12cqw; font-size: 5.4cqw; box-shadow: 0 2cqw 5cqw rgb(0 0 0 / .45); }
-.mn-comum-nome { display: grid; gap: .3cqw; min-width: 0; }
-.s-em_comum .mn-faixa-num { color: rgb(255 255 255 / .68); font-size: 2.8cqw; }
-.mn-comum-nome b { font-size: 5.2cqw; line-height: 1.06; font-weight: 900; letter-spacing: -.025em; overflow-wrap: anywhere; }
-.mn-comum-barras { display: grid; gap: 1.4cqw; }
-.mn-par { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2.8cqw; }
-.mn-trilho { display: flex; align-items: center; min-width: 0; height: 4.4cqw; }
-.mn-par i { display: block; width: max(4.4cqw, calc(var(--valor) * 100%)); height: 4.4cqw; border-radius: 99px; background: var(--verde);
-  box-shadow: inset 0 -1cqw 0 rgb(0 0 0 / .34), inset 0 1px 0 rgb(255 255 255 / .32); transform-origin: left; }
-.mn-par.b i { background: var(--roxo); }
-.mn-par-meta { min-width: 22cqw; font-variant-numeric: tabular-nums; font-size: 3.6cqw; text-align: right; white-space: nowrap; }
-.mn-par small { display: inline-block; max-width: 14cqw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; vertical-align: bottom; font-weight: 700; }
-.mn-par em { font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; }
-.mn-par.a small { color: var(--verde); } .mn-par.b small { color: var(--roxo); }
 @keyframes mn-entra-curto { from { opacity: 0; transform: translateY(5cqw); } }
 @keyframes mn-cresce { from { opacity: .35; transform: scaleX(0); } }
-.st-slot.ativo .mn-comum-titulo { animation: mn-entra-curto .48s var(--sai) both; }
-.st-slot.ativo .mn-comum-item { animation: mn-entra-curto .46s var(--sai) both; animation-delay: 120ms; }
-.st-slot.ativo .mn-comum-item:nth-child(2) { animation-delay: 210ms; }
-.st-slot.ativo .mn-comum-item:nth-child(3) { animation-delay: 275ms; }
-.st-slot.ativo .mn-par i { animation: mn-cresce .72s var(--sai) both; animation-delay: calc(230ms + var(--k, 0) * 75ms); }
-.st-slot.ativo .mn-par.b i { animation-delay: calc(300ms + var(--k, 0) * 75ms); }
-.st-slot.ativo .s-em_comum :is(.mn-fade, .st-marca) { animation: st-aparece .4s ease 340ms both; }
-
-/* Suspenses entre stories (3,6 s; avançam sozinhos ou no toque). */
-.st-player .st.su-story.st-mundo.mn-suspense { --dur-story: 3.6s; }
-.st-mundo.mn-suspense .st-conteudo { display: block; padding: 0; }
-.st-mundo .mn-suspense-pergunta { position: absolute; top: 24cqw; left: 6cqw; right: 6cqw; height: 48cqw; margin: 0; overflow: hidden;
-  overflow-wrap: anywhere; font-size: calc(13cqw * var(--e, 1)); line-height: .92; font-weight: 900; letter-spacing: -.035em; text-wrap: balance; color: #fff; }
-.st-slot.ativo .mn-suspense .mn-suspense-pergunta { animation: mn-entra-curto .45s var(--sai) both; }
-.st-slot.ativo .mn-suspense .mn-grupo { animation: mn-gira 4.2s ease-in-out infinite alternate; }
-.st-mundo .mn-suspense-dica { position: absolute; left: 6cqw; right: 6cqw; bottom: 14cqw; margin: 0; text-align: center;
-  font-size: max(13px, 3.6cqw); font-weight: 800; color: rgb(255 255 255 / .78); }
-.st-slot.ativo .mn-suspense .mn-suspense-dica { animation: mn-chama 1.6s ease-in-out infinite; }
-
-/* Stories 3 a 6 da Dupla: linguagem de encarte com fios de 1 px, capas nítidas, pílulas 3D e ameixa na sintonia. */
-.st-mundo .mn-s-titulo { margin: 0; font-size: calc(8.4cqw * var(--e, 1)); line-height: .96; font-weight: 900; letter-spacing: -.035em; text-wrap: balance; color: #fff; }
-.st-mundo :is(.s-frente, .s-apresentar, .s-relogios, .s-sintonia, .s-sintonia_musica) .st-conteudo,
-.st-mundo:is(.s-frente, .s-apresentar, .s-relogios, .s-sintonia, .s-sintonia_musica) .st-conteudo {
-  justify-content: space-between; gap: calc(2.8cqw * var(--e, 1)); padding: 22cqw 6cqw 8cqw;
-}
-
-/* 3. Frente a frente */
-.mn-frente { display: grid; border-top: 1px solid rgb(255 255 255 / .2); }
-.mn-frente-lado { display: grid; grid-template-columns: 3.4cqw 17cqw minmax(0, 1fr); align-items: stretch; gap: 3.4cqw;
-  padding: calc(4.2cqw * var(--e, 1)) 0; border-bottom: 1px solid rgb(255 255 255 / .14); }
-.mn-barra-v { width: 3.4cqw; border-radius: 99px; background: var(--verde);
-  box-shadow: inset 0 -1cqw 0 rgb(0 0 0 / .34), inset 0 1px 0 rgb(255 255 255 / .32); }
-.mn-frente-lado.b .mn-barra-v { background: var(--roxo); }
-.mn-frente-capa { width: 17cqw; align-self: center; font-size: 7.4cqw; box-shadow: 0 2cqw 5cqw rgb(0 0 0 / .45); }
-.mn-frente-info { display: grid; align-content: center; gap: 1cqw; min-width: 0; }
-.mn-frente-info small.st-a, .mn-frente-info small.st-b { font-size: 3.2cqw; font-weight: 800; letter-spacing: .04em; overflow-wrap: anywhere; }
-.mn-frente-info b { font-size: 6.8cqw; line-height: .98; font-weight: 900; letter-spacing: -.03em; overflow-wrap: anywhere; color: #fff; }
-.mn-frente-sub { font-size: 3.3cqw; color: rgb(255 255 255 / .78); line-height: 1.3; overflow-wrap: anywhere; }
-.mn-frente-horas { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid rgb(255 255 255 / .16); padding-top: calc(2.6cqw * var(--e, 1)); }
-.mn-frente-horas > div { display: grid; gap: .4cqw; min-width: 0; padding-right: 3cqw; }
-.mn-frente-horas > div + div { padding-right: 0; padding-left: 3cqw; border-left: 1px solid rgb(255 255 255 / .16); }
-.mn-frente-horas span { font-size: 3.1cqw; font-weight: 800; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.mn-frente-horas b { font-size: 6.2cqw; line-height: 1; font-weight: 900; font-variant-numeric: tabular-nums; color: #fff; }
-.mn-frente-horas small { font-size: 2.9cqw; color: rgb(255 255 255 / .72); }
-@keyframes mn-lado-a { from { opacity: 0; transform: translateX(-10cqw); } }
-@keyframes mn-lado-b { from { opacity: 0; transform: translateX(10cqw); } }
-.st-slot.ativo .s-frente .mn-s-titulo { animation: mn-entra-curto .45s var(--sai) both; }
-.st-slot.ativo .mn-frente-lado.a { animation: mn-lado-a .55s var(--sai) 120ms both; }
-.st-slot.ativo .mn-frente-lado.b { animation: mn-lado-b .55s var(--sai) 120ms both; }
-.st-slot.ativo .s-frente :is(.mn-frente-horas, .st-marca) { animation: st-aparece .4s ease 320ms both; }
-
-/* 4. Apresentar */
-.mn-pontes { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid rgb(255 255 255 / .2); }
-.mn-ponte-item { display: grid; grid-template-columns: 11.5cqw minmax(0, 1fr); align-items: center; gap: 3cqw;
-  padding: calc(2.4cqw * var(--e, 1)) 0; border-bottom: 1px solid rgb(255 255 255 / .14); }
-.mn-ponte-capa { width: 11.5cqw; font-size: 5cqw; box-shadow: 0 2cqw 5cqw rgb(0 0 0 / .45); }
-.mn-ponte-corpo { display: grid; gap: .3cqw; min-width: 0; }
-.mn-ponte-dir { font-size: 3.1cqw; font-weight: 700; color: rgb(255 255 255 / .78); overflow-wrap: anywhere; }
-.mn-ponte-dir span:first-child { font-weight: 800; }
-.mn-seta { color: rgb(255 255 255 / .56); margin-inline: .4cqw; }
-.mn-ponte-corpo a { display: inline-flex; align-items: center; min-height: 44px; color: #fff; font-size: 5.4cqw; line-height: 1.05;
-  font-weight: 900; letter-spacing: -.02em; text-decoration: underline; text-underline-offset: .18em;
-  text-decoration-color: rgb(255 255 255 / .42); overflow-wrap: anywhere; }
-.mn-ponte-corpo a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 4px; }
-.mn-ponte-plays { font-size: 3cqw; color: rgb(255 255 255 / .72); font-variant-numeric: tabular-nums; }
-.st-slot.ativo .s-apresentar .mn-s-titulo { animation: mn-entra-curto .45s var(--sai) both; }
-.st-slot.ativo .mn-ponte-item { animation: mn-entra-curto .46s var(--sai) both; animation-delay: 110ms; }
-.st-slot.ativo .mn-ponte-item:nth-child(2) { animation-delay: 190ms; }
-.st-slot.ativo .mn-ponte-item:nth-child(3) { animation-delay: 255ms; }
-.st-slot.ativo .mn-ponte-item:nth-child(4) { animation-delay: 305ms; }
-.st-slot.ativo .s-apresentar :is(.mn-fade, .st-marca) { animation: st-aparece .4s ease 360ms both; }
-
-/* 5. Relógios */
-.mn-relogio-palco { align-self: center; width: calc(64cqw * var(--e, 1)); }
 .st-mundo .st-relogio-centro { fill: none; stroke: rgb(255 255 255 / .18); }
-.st-mundo .st-relogio-duplo line.a { stroke: rgba(30, 215, 96, .42); }
-.st-mundo .st-relogio-duplo line.b { stroke: rgba(196, 183, 255, .45); }
-.st-mundo .st-relogio-duplo line.a.pico { stroke: var(--verde); stroke-width: 5; }
-.st-mundo .st-relogio-duplo line.b.pico { stroke: var(--roxo); stroke-width: 5; }
-.mn-relogio-picos { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid rgb(255 255 255 / .2); padding-top: calc(3cqw * var(--e, 1)); }
-.mn-relogio-pico { display: grid; gap: .5cqw; min-width: 0; padding-right: 3cqw; }
-.mn-relogio-pico + .mn-relogio-pico { padding-right: 0; padding-left: 3cqw; border-left: 1px solid rgb(255 255 255 / .16); }
-.mn-pilula-mini { width: 9cqw; height: 2.2cqw; border-radius: 99px; background: var(--verde); margin-bottom: .6cqw;
-  box-shadow: inset 0 -.55cqw 0 rgb(0 0 0 / .34), inset 0 1px 0 rgb(255 255 255 / .32); }
-.mn-pilula-mini.b { background: var(--roxo); }
-.mn-relogio-pico small { font-size: 3.2cqw; font-weight: 800; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.mn-pico-hora { font-size: 9cqw; line-height: .95; font-weight: 900; font-variant-numeric: tabular-nums; color: #fff; }
-.mn-pico-rotulo { font-size: 3cqw; color: rgb(255 255 255 / .74); }
-.st-slot.ativo .s-relogios .mn-s-titulo { animation: mn-entra-curto .45s var(--sai) both; }
-.st-slot.ativo .s-relogios .mn-relogio-palco { animation: st-pop .55s var(--sai) 120ms both; }
-.st-slot.ativo .s-relogios .mn-relogio-picos { animation: st-aparece .4s ease 340ms both; }
 
-/* 6a. Em sintonia */
+/* Barras e placar da dupla mais afinada na Batalha. */
 .mn-sintonia-logo { width: 100%; }
 .st-mundo:is(.s-sintonia, .sb.s-afinada) .mn-palco { position: relative; top: auto; width: 100%; height: calc(20cqw * var(--e, 1)); transition: none; }
 .st-mundo:is(.s-sintonia, .sb.s-afinada) .mn-grupo { top: auto; bottom: 0; height: 30cqw; transform: scale(calc(.66 * var(--e, 1))); transform-origin: 50% 100%; }
@@ -664,45 +545,8 @@
 .mn-sintonia-mega { font-size: calc(28cqw * var(--e, 1)); line-height: .84; font-weight: 900; letter-spacing: -.04em;
   font-variant-numeric: tabular-nums; color: var(--rosa); }
 .mn-sintonia-rotulo { font-size: calc(4cqw * var(--e, 1)); font-weight: 800; color: #fff; }
-.st-mundo .mn-sintonia-desc { margin: 0; font-size: calc(4cqw * var(--e, 1)); line-height: 1.35; color: rgb(255 255 255 / .88); }
-.mn-sintonia-fatos { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 2.4cqw;
-  border-top: 1px solid rgb(255 255 255 / .22); border-bottom: 1px solid rgb(255 255 255 / .16); padding: calc(2.8cqw * var(--e, 1)) 0; }
-.mn-sintonia-fatos > div { display: grid; gap: .4cqw; min-width: 0; }
-.mn-sintonia-fatos b { font-size: calc(5.4cqw * var(--e, 1)); line-height: 1; font-weight: 900; font-variant-numeric: tabular-nums; color: #fff; overflow-wrap: anywhere; }
-.mn-sintonia-fatos span { font-size: calc(2.9cqw * var(--e, 1)); color: rgb(255 255 255 / .76); }
-.st-slot.ativo .s-sintonia .mn-s-titulo { animation: mn-entra-curto .45s var(--sai) both; }
 .st-slot.ativo .mn-sintonia-num { animation: mn-entra-curto .5s var(--sai) 120ms both; }
-.st-slot.ativo .mn-sintonia-desc { animation: mn-entra-curto .45s var(--sai) 210ms both; }
-.st-slot.ativo .mn-sintonia-fatos { animation: st-aparece .4s ease 300ms both; }
-
-/* 6b. A música em sintonia */
-.mn-musica-topo { display: grid; grid-template-columns: calc(25cqw * var(--e, 1)) minmax(0, 1fr); align-items: center; gap: 3.6cqw; }
-.mn-musica-capa { width: calc(25cqw * var(--e, 1)); font-size: calc(11cqw * var(--e, 1)); border-radius: 8px; box-shadow: 0 3cqw 7cqw rgb(0 0 0 / .48); }
-.mn-musica-cabeca { display: grid; gap: 1cqw; min-width: 0; }
-.st-mundo .mn-musica-titulo { margin: 0; font-size: calc(8.4cqw * var(--e, 1)); line-height: .96; font-weight: 900;
-  letter-spacing: -.035em; overflow-wrap: anywhere; color: #fff; }
-.st-mundo .mn-musica-artista { margin: 0; font-size: calc(4cqw * var(--e, 1)); font-weight: 700; color: var(--rosa-claro); overflow-wrap: anywhere; }
-.mn-musica-fatos { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid rgb(255 255 255 / .22);
-  border-bottom: 1px solid rgb(255 255 255 / .16); padding: calc(2.4cqw * var(--e, 1)) 0; }
-.mn-musica-fatos > div { display: grid; gap: .3cqw; min-width: 0; padding-right: 3cqw; }
-.mn-musica-fatos > div + div { padding-right: 0; padding-left: 3cqw; border-left: 1px solid rgb(255 255 255 / .16); }
-.mn-musica-fatos b { font-size: calc(7.4cqw * var(--e, 1)); line-height: .95; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--rosa); }
-.mn-musica-fatos span { font-size: calc(3cqw * var(--e, 1)); color: rgb(255 255 255 / .78); }
-.st-mundo .mn-musica-primeira { margin: 0; font-size: calc(3.6cqw * var(--e, 1)); line-height: 1.35; color: rgb(255 255 255 / .88); }
-.mn-meses { display: grid; gap: 1.4cqw; }
-.mn-meses small { font-size: calc(2.9cqw * var(--e, 1)); font-weight: 700; color: rgb(255 255 255 / .78); }
-.mn-colunas { display: flex; align-items: flex-end; gap: 1cqw; height: calc(18cqw * var(--e, 1)); }
-.mn-colunas > div { flex: 1; display: grid; grid-template-rows: 1fr auto; gap: .8cqw; height: 100%; min-width: 0; text-align: center; }
-.mn-col-trilho { display: flex; align-items: flex-end; justify-content: center; height: 100%; border-bottom: 1px solid rgb(255 255 255 / .24); padding-bottom: 2px; }
-.mn-col-trilho i { display: block; width: min(100%, 7.5cqw); height: calc(var(--valor) * 100%); border-radius: 99px; background: var(--rosa);
-  box-shadow: inset 0 -.7cqw 0 rgb(0 0 0 / .28), inset 0 1px 0 rgb(255 255 255 / .3); transform-origin: bottom; }
-.mn-colunas em { font-style: normal; font-size: calc(2.4cqw * var(--e, 1)); font-weight: 800; color: rgb(255 255 255 / .74); min-height: 3cqw; }
 @keyframes mn-cresce-y { from { opacity: .35; transform: scaleY(0); } }
-.st-slot.ativo .mn-musica-topo { animation: mn-entra-curto .48s var(--sai) both; }
-.st-slot.ativo .mn-musica-fatos { animation: mn-entra-curto .45s var(--sai) 120ms both; }
-.st-slot.ativo .mn-musica-primeira { animation: mn-entra-curto .45s var(--sai) 200ms both; }
-.st-slot.ativo .mn-col-trilho i { animation: mn-cresce-y .65s var(--sai) both; animation-delay: calc(230ms + var(--k, 0) * 45ms); }
-.st-slot.ativo .s-sintonia_musica :is(.mn-fade, .st-marca) { animation: st-aparece .4s ease 320ms both; }
 /* Pôster da Dupla ("capa do disco"): barras 3D na pose da logo, % da faixa e encarte com fios de 1 px. */
 .st-mundo.s-poster .st-conteudo { justify-content: space-between; gap: calc(2.8cqw * var(--e, 1)); padding: 14cqw 6cqw 6.5cqw; }
 .st-mundo .mn-poster-topo { margin: 0; text-align: center; font-size: calc(2.9cqw * var(--e, 1)); font-weight: 700;
@@ -738,14 +582,7 @@
 .mn-poster-pe b { color: #fff; font-weight: 800; }
 
 @media (prefers-reduced-motion: reduce) {
-  .st-slot.ativo .st-mundo .mn-grupo, .st-slot.ativo .mn-toque span, .st-slot.ativo .mn-comum-titulo,
-  .st-slot.ativo .mn-comum-item, .st-slot.ativo .mn-par i, .st-slot.ativo .s-em_comum :is(.mn-fade, .st-marca),
-  .st-slot.ativo .mn-suspense-pergunta, .st-slot.ativo .mn-suspense-dica,
-  .st-slot.ativo .mn-s-titulo, .st-slot.ativo .mn-frente-lado, .st-slot.ativo .mn-ponte-item,
-  .st-slot.ativo .mn-relogio-palco, .st-slot.ativo .mn-sintonia-num, .st-slot.ativo .mn-sintonia-desc,
-  .st-slot.ativo .mn-sintonia-fatos, .st-slot.ativo .mn-musica-topo, .st-slot.ativo .mn-musica-fatos,
-  .st-slot.ativo .mn-musica-primeira, .st-slot.ativo .mn-col-trilho i,
-  .st-slot.ativo :is(.s-frente, .s-apresentar, .s-relogios, .s-sintonia_musica) :is(.mn-frente-horas, .mn-relogio-picos, .mn-fade, .st-marca) { animation: none; }
+  .st-slot.ativo .st-mundo .mn-grupo, .st-slot.ativo .mn-toque span, .st-slot.ativo .mn-sintonia-num { animation: none; }
   .st-mundo * { transition-duration: .01s !important; transition-delay: 0s !important; }
 }
 
@@ -1228,9 +1065,8 @@
 /* Créditos e números do encarte. As medidas acompanham a largura do story. */
 .st-mundo .mn-kicker, .st-kicker { color: rgb(255 255 255 / .87); letter-spacing: .065em; }
 .st-mundo .mn-kicker::before { content: ""; display: inline-block; vertical-align: .15em; width: 1.3em; height: .2em; margin-right: .5em; background: currentColor; }
-.st-mundo .mn-numero, .mn-rank-item em, .mn-desfile-lista em, .mn-duo-nota, .sb-r-valor b { font-variant-numeric: tabular-nums; }
+.mn-rank-item em, .mn-desfile-lista em, .mn-duo-nota, .sb-r-valor b { font-variant-numeric: tabular-nums; }
 .st-mundo .mn-nota, .st-mundo .sb-r-pe p { color: rgb(255 255 255 / .84); }
-.st-player .mn-revela .mn-rotulo { font-size: 3.7cqw; }
 .st-player .mn-revela .mn-nota { top: 154cqw; }
 .mn-desfile-lista .mn-rank-num, .mn-discos-lista .mn-rank-num { color: rgb(255 255 255 / .8); font-size: 3.4cqw; }
 :is(.mn-desfile-lista, .mn-discos-lista) li + li { border-top: 1px solid rgb(255 255 255 / .15); }
@@ -1245,7 +1081,6 @@
 .st-mundo:is(.sm, .sb).s-abertura .st-conteudo { justify-content: center; }
 .st-mundo:is(.sm, .sb).s-abertura .mn-elenco { padding-block: 3cqw; }
 .st-mundo.mn-duo .mn-duo-nota b { color: #faafc9; }
-.st-mundo .mn-comum-item:first-child .mn-faixa-num { color: #faafc9; }
 @container (max-width: 290px) {
   .st-player .st-controles { top: 4.5cqw; }
   .st-player .st-botao { width: 44px; }

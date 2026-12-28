@@ -283,15 +283,8 @@ def test_capas_e_som_decide_o_que_sai_do_aparelho(
     assert bool(pedidos) is ligado, pedidos[:3]
 
 
-@pytest.mark.parametrize('pessoa_a, pessoa_b, artista', [
-    ('Rafa', 'Lu', 'Orquestra Filarmonica Imaginaria de Instrumentos Antigos e Sintetizadores'),
-    ('Maria Eduarda Albuquerque Figueiredo dos Santos', 'Ana Clara Vasconcelos Bittencourt', 'Banda Longa'),
-])  # fmt: skip
-def test_stories_da_dupla_cabem_com_nomes_longos(
-    nova_pagina, site_url, tmp_path, pessoa_a, pessoa_b, artista
-):
-    """R2-04: nenhum texto sai da moldura do story."""
-    pagina = nova_pagina(viewport={'width': 390, 'height': 844}, reduced_motion='reduce')
+def _dupla_completa(pagina, site_url, tmp_path, pessoa_a, pessoa_b, artista):
+    # As escutas iguais geram a sintonia. Os multiplicadores diferentes geram artistas exclusivos dos dois lados.
     pagina.goto(f'{site_url}/app/#dupla')
     pessoas = pagina.locator('#principal section.pessoa:visible')
     for j, nome in enumerate([pessoa_a, pessoa_b]):
@@ -308,6 +301,20 @@ def test_stories_da_dupla_cabem_com_nomes_longos(
     pagina.get_by_role('button', name=re.compile('Comparar hist')).first.click()
     player = pagina.locator('.resultado .st-player:visible').first
     expect(player).to_be_visible(timeout=TEMPO)
+    expect(player.locator('.st-contador')).to_have_text('1/8')
+    return player
+
+
+@pytest.mark.parametrize('pessoa_a, pessoa_b, artista', [
+    ('Rafa', 'Lu', 'Orquestra Filarmonica Imaginaria de Instrumentos Antigos e Sintetizadores'),
+    ('Maria Eduarda Albuquerque Figueiredo dos Santos', 'Ana Clara Vasconcelos Bittencourt', 'Banda Longa'),
+])  # fmt: skip
+def test_stories_da_dupla_cabem_com_nomes_longos(
+    nova_pagina, site_url, tmp_path, pessoa_a, pessoa_b, artista
+):
+    """R2-04: nenhum texto sai da moldura do story."""
+    pagina = nova_pagina(viewport={'width': 390, 'height': 844}, reduced_motion='reduce')
+    player = _dupla_completa(pagina, site_url, tmp_path, pessoa_a, pessoa_b, artista)
     player.focus()
     player.press(' ')
     medir = Path(__file__).with_name('medir_textos.js').read_text(encoding='utf-8')
@@ -315,6 +322,10 @@ def test_stories_da_dupla_cabem_com_nomes_longos(
     for _ in range(int(player.locator('.st-contador').inner_text().split('/')[1])):
         pagina.wait_for_timeout(250)
         ruins += player.evaluate(medir, 'moldura')
+        # A caixa pode estar dentro da moldura e ainda cortar o próprio texto.
+        ruins += player.locator('.st-slot.ativo .sv-cabe:visible').evaluate_all("""caixas => caixas
+          .filter(e => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1)
+          .map(e => e.className + ': ' + e.textContent)""")
         player.press('ArrowRight')
     assert ruins == []
 
@@ -446,11 +457,24 @@ def test_salvar_este_story_baixa_png_1080x1920(page, site_url, modo):
 
 
 @pytest.mark.parametrize(
-    'modo, tipo', [('dupla', 'em_comum'), ('dupla', 'relogios'), ('wrapped', 'eras')]
+    'modo, tipo',
+    [
+        ('dupla', 'abertura'),
+        ('dupla', 'em_comum'),
+        ('dupla', 'frente'),
+        ('dupla', 'apresentar'),
+        ('dupla', 'relogios'),
+        ('dupla', 'sintonia'),
+        ('dupla', 'sintonia_musica'),
+        ('wrapped', 'eras'),
+    ],
 )
-def test_foto_da_cena_no_celular(nova_pagina, site_url, modo, tipo):
+def test_foto_da_cena_no_celular(nova_pagina, site_url, tmp_path, modo, tipo):
     pagina = nova_pagina(viewport={'width': 390, 'height': 844})
-    player = _abrir_exemplo(pagina, site_url, modo)
+    if tipo == 'apresentar':
+        player = _dupla_completa(pagina, site_url, tmp_path, 'Rafa', 'Lu', 'Banda comum')
+    else:
+        player = _abrir_exemplo(pagina, site_url, modo)
     if modo == 'wrapped':
         # As capas do exemplo acrescentam a trilha e remontam o player. Pause o definitivo.
         expect(player.locator('.st-slot .s-trilha')).to_have_count(1, timeout=TEMPO)
@@ -464,6 +488,10 @@ def test_foto_da_cena_no_celular(nova_pagina, site_url, modo, tipo):
         player.press('ArrowRight')
     story = player.locator(f'.st-slot.ativo .s-{tipo}')
     expect(story.locator('.sv-cena')).to_be_visible()
+    if tipo == 'apresentar':
+        expect(story.locator('a.sv-ap-link')).to_have_count(4)
+        artistas = story.locator('.sv-ap-artista').all_inner_texts()
+        assert len(artistas) == 4 and all(artistas)
     # Inspeciona a cópia usada no PNG e detecta até mutações temporárias no original.
     foto = story.evaluate("""async original => {
       const { fotoDoStory } = await import('/app/js/stories/foto.js');
@@ -475,11 +503,12 @@ def test_foto_da_cena_no_celular(nova_pagina, site_url, modo, tipo):
       const promessa = fotoDoStory(original);
       const copia = document.querySelector('.sv-foto .st-slot.ativo.quieto section');
       const controles = copia.querySelectorAll('button, a, [data-interativo], .st-controles, .pc-faixa').length;
+      const artistas = [...copia.querySelectorAll('.sv-ap-artista')].map(e => e.innerText);
       const png = await promessa;
       observador.disconnect();
       const imagem = await createImageBitmap(png);
       const assinatura = [...new Uint8Array(await png.slice(0, 8).arrayBuffer())];
-      const resultado = { assinatura, largura: imagem.width, altura: imagem.height, controles, mudou,
+      const resultado = { assinatura, largura: imagem.width, altura: imagem.height, controles, artistas, mudou,
         ativo: original.isConnected && original.matches('.st-slot.ativo section') };
       imagem.close();
       return resultado;
@@ -487,6 +516,8 @@ def test_foto_da_cena_no_celular(nova_pagina, site_url, modo, tipo):
     assert bytes(foto['assinatura']) == b'\x89PNG\r\n\x1a\n'
     assert (foto['largura'], foto['altura']) == (1080, 1920)
     assert foto['controles'] == 0
+    if tipo == 'apresentar':
+        assert foto['artistas'] == artistas
     assert foto['ativo'] and not foto['mudou']
     expect(story).to_be_visible()
     expect(pagina.locator('.sv-foto')).to_have_count(0)
